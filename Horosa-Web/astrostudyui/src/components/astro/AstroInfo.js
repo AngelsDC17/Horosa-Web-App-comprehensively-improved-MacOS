@@ -330,8 +330,8 @@ class AstroInfo extends Component{
 			}
 			let dom = (
 				<div key={idx} style={{fontFamily: AstroConst.AstroFont}}>
-					<span>{this.planetLabel(obj[0], chart)}</span>&nbsp;与&nbsp;
-					<span>{this.planetLabel(obj[1], chart)}</span>&nbsp;成映点&nbsp;
+					<span>{this.planetLabel(obj[0], chart)}</span><span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
+					<span>{this.planetLabel(obj[1], chart)}</span><span data-horosa-i18n="aspattail">&nbsp;成映点&nbsp;</span>
 					<span style={{fontFamily: AstroConst.NormalFont}}>误差{Math.round(obj[2] * 1000) / 1000}</span>
 				</div>
 			);
@@ -345,8 +345,8 @@ class AstroInfo extends Component{
 			}
 			let dom = (
 				<div key={idx+sz} style={{fontFamily: AstroConst.AstroFont}}>
-					<span>{this.planetLabel(obj[0], chart)}</span>&nbsp;与&nbsp;
-					<span>{this.planetLabel(obj[1], chart)}</span>&nbsp;成反映点&nbsp;
+					<span>{this.planetLabel(obj[0], chart)}</span><span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
+					<span>{this.planetLabel(obj[1], chart)}</span><span data-horosa-i18n="aspattail">&nbsp;成反映点&nbsp;</span>
 					<span style={{fontFamily: AstroConst.NormalFont}}>误差{Math.round(obj[2] * 1000) / 1000}</span>
 				</div>
 			);
@@ -399,8 +399,8 @@ class AstroInfo extends Component{
 
 			let dom = (
 				<div key={idx} style={{fontFamily: AstroConst.AstroFont}}>
-					<span>{this.planetLabel(item.beneficiary, this.props.value)}</span>&nbsp;被&nbsp;
-					<span>{this.planetLabel(item.supplier, this.props.value)}</span>&nbsp;接纳&nbsp;
+					<span>{this.planetLabel(item.beneficiary, this.props.value)}</span><span data-horosa-i18n="aspinfo">&nbsp;被&nbsp;</span>
+					<span>{this.planetLabel(item.supplier, this.props.value)}</span><span data-horosa-i18n="aspattail">&nbsp;接纳&nbsp;</span>
 					<span style={{fontFamily: AstroConst.NormalFont}}>({ruleship})</span>{this.purityTag(item.beneficiary, item.supplier)}
 					{
 						refuse && (<span>&nbsp;拒绝</span>)
@@ -427,8 +427,8 @@ class AstroInfo extends Component{
 			let dom = (
 				<div key={idx} style={{fontFamily: AstroConst.AstroFont}}>
 					<span>{this.planetLabel(item.beneficiary, this.props.value)}</span>&nbsp;
-					<span style={{fontFamily: AstroConst.NormalFont}}>({diginty})</span>&nbsp;被&nbsp;
-					<span>{this.planetLabel(item.supplier, this.props.value)}</span>&nbsp;接纳&nbsp;
+					<span style={{fontFamily: AstroConst.NormalFont}}>({diginty})</span><span data-horosa-i18n="aspinfo">&nbsp;被&nbsp;</span>
+					<span>{this.planetLabel(item.supplier, this.props.value)}</span><span data-horosa-i18n="aspattail">&nbsp;接纳&nbsp;</span>
 					<span style={{fontFamily: AstroConst.NormalFont}}>({ruleship})</span>{this.purityTag(item.beneficiary, item.supplier)}
 					{
 						refuse && (<span>&nbsp;拒绝</span>)
@@ -472,7 +472,7 @@ class AstroInfo extends Component{
 			let rsB = this.getRuleShipText(objB.rulerShip);
 			let dom = (
 				<div key={idx} style={{fontFamily: AstroConst.AstroFont}}>
-					<span>{this.planetLabel(objA.id, this.props.value)}</span>&nbsp;<span style={{fontFamily: AstroConst.NormalFont}}>({rsA})</span>&nbsp;与&nbsp;
+					<span>{this.planetLabel(objA.id, this.props.value)}</span>&nbsp;<span style={{fontFamily: AstroConst.NormalFont}}>({rsA})</span><span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
 					<span>{this.planetLabel(objB.id, this.props.value)}</span>&nbsp;<span style={{fontFamily: AstroConst.NormalFont}}>({rsB})</span>&nbsp;互容{this.purityTag(objA.id, objB.id)}
 				</div>
 			);
@@ -489,7 +489,7 @@ class AstroInfo extends Component{
 			let rsB = this.getRuleShipText(objB.rulerShip);
 			let dom = (
 				<div key={idx} style={{fontFamily: AstroConst.AstroFont}}>
-					<span>{this.planetLabel(objA.id, this.props.value)}</span>&nbsp;<span style={{fontFamily: AstroConst.NormalFont}}>({rsA})</span>&nbsp;与&nbsp;
+					<span>{this.planetLabel(objA.id, this.props.value)}</span>&nbsp;<span style={{fontFamily: AstroConst.NormalFont}}>({rsA})</span><span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
 					<span>{this.planetLabel(objB.id, this.props.value)}</span>&nbsp;<span style={{fontFamily: AstroConst.NormalFont}}>({rsB})</span>&nbsp;互容{this.purityTag(objA.id, objB.id)}
 				</div>
 			);
@@ -573,7 +573,7 @@ class AstroInfo extends Component{
 			if(this.canDisplayPlanet(MinDelta[0].id) && this.canDisplayPlanet(MinDelta[1].id)){
 				let dom = (
 					<div key={`s5-${key}`} style={{fontFamily: AstroConst.AstroFont}}>
-						<span>{this.planetLabel(key, this.props.value)}</span>&nbsp;被&nbsp;
+						<span>{this.planetLabel(key, this.props.value)}</span><span data-horosa-i18n="aspbes">&nbsp;被&nbsp;</span>
 						<span>
 							{this.planetLabel(MinDelta[0].id, this.props.value)}&nbsp;
 							<span style={{fontFamily: AstroConst.NormalFont}}>
@@ -581,7 +581,7 @@ class AstroInfo extends Component{
 								(通过{MinDelta[0].aspect}相位)
 								</Popover>
 							</span>
-						</span>&nbsp;与&nbsp;
+						</span><span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
 						<span>
 							{this.planetLabel(MinDelta[1].id, this.props.value)}&nbsp;
 							<span style={{fontFamily: AstroConst.NormalFont}}>
@@ -589,7 +589,7 @@ class AstroInfo extends Component{
 								(通过{MinDelta[1].aspect}相位)
 								</Popover>
 							</span>
-						</span>&nbsp;围攻&nbsp;
+						</span><span data-horosa-i18n="aspattail">&nbsp;围攻&nbsp;</span>
 					</div>
 				);
 				divs.push(dom);	
@@ -598,7 +598,7 @@ class AstroInfo extends Component{
 			if(MarsSaturn.length > 0 && this.canDisplayPlanet(MarsSaturn[0].id) && this.canDisplayPlanet(MarsSaturn[1].id)){
 				let dom = (
 					<div key={`s6-${key}`} style={{fontFamily: AstroConst.AstroFont}}>
-						<span>{this.planetLabel(key, this.props.value)}</span>&nbsp;被&nbsp;
+						<span>{this.planetLabel(key, this.props.value)}</span><span data-horosa-i18n="aspbes">&nbsp;被&nbsp;</span>
 						<span>
 							{this.planetLabel(MarsSaturn[0].id, this.props.value)}&nbsp;
 							<span style={{fontFamily: AstroConst.NormalFont}}>
@@ -606,7 +606,7 @@ class AstroInfo extends Component{
 								(通过{MarsSaturn[0].aspect}相位)
 								</Popover>
 							</span>
-						</span>&nbsp;与&nbsp;
+						</span><span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
 						<span>
 							{this.planetLabel(MarsSaturn[1].id, this.props.value)}&nbsp;
 							<span style={{fontFamily: AstroConst.NormalFont}}>
@@ -614,7 +614,7 @@ class AstroInfo extends Component{
 								(通过{MarsSaturn[1].aspect}相位)
 								</Popover>
 							</span>
-						</span>&nbsp;围攻&nbsp;
+						</span><span data-horosa-i18n="aspattail">&nbsp;围攻&nbsp;</span>
 					</div>
 				);
 				divs.push(dom);
@@ -622,7 +622,7 @@ class AstroInfo extends Component{
 			if(SunMoon.length > 0 && this.canDisplayPlanet(SunMoon[0].id) && this.canDisplayPlanet(SunMoon[1].id)){
 				let dom = (
 					<div key={`s7-${key}`} style={{fontFamily: AstroConst.AstroFont}}>
-						<span>{this.planetLabel(key, this.props.value)}</span>&nbsp;被&nbsp;
+						<span>{this.planetLabel(key, this.props.value)}</span><span data-horosa-i18n="aspbes">&nbsp;被&nbsp;</span>
 						<span>
 							{this.planetLabel(SunMoon[0].id, this.props.value)}&nbsp;
 							<span style={{fontFamily: AstroConst.NormalFont}}>							
@@ -630,7 +630,7 @@ class AstroInfo extends Component{
 								(通过{SunMoon[0].aspect}相位)
 								</Popover>
 							</span>
-						</span>&nbsp;与&nbsp;
+						</span><span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
 						<span>
 							{this.planetLabel(SunMoon[1].id, this.props.value)}&nbsp;
 							<span style={{fontFamily: AstroConst.NormalFont}}>
@@ -638,7 +638,7 @@ class AstroInfo extends Component{
 								(通过{SunMoon[1].aspect}相位)
 								</Popover>
 							</span>
-						</span>&nbsp;围攻&nbsp;
+						</span><span data-horosa-i18n="aspattail">&nbsp;围攻&nbsp;</span>
 					</div>
 				);
 				divs.push(dom);
@@ -646,7 +646,7 @@ class AstroInfo extends Component{
 			if(VenusJupiter.length > 0 && this.canDisplayPlanet(VenusJupiter[0].id) && this.canDisplayPlanet(VenusJupiter[1].id)){
 				let dom = (
 					<div key={`s8-${key}`} style={{fontFamily: AstroConst.AstroFont}}>
-						<span>{this.planetLabel(key, this.props.value)}</span>&nbsp;被&nbsp;
+						<span>{this.planetLabel(key, this.props.value)}</span><span data-horosa-i18n="aspbes">&nbsp;被&nbsp;</span>
 						<span>
 							{this.planetLabel(VenusJupiter[0].id, this.props.value)}&nbsp;
 							<span style={{fontFamily: AstroConst.NormalFont}}>
@@ -654,7 +654,7 @@ class AstroInfo extends Component{
 								(通过{VenusJupiter[0].aspect}相位)
 								</Popover>
 							</span>
-						</span>&nbsp;与&nbsp;
+						</span><span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
 						<span>
 							{this.planetLabel(VenusJupiter[1].id, this.props.value)}&nbsp;
 							<span style={{fontFamily: AstroConst.NormalFont}}>
@@ -662,7 +662,7 @@ class AstroInfo extends Component{
 								(通过{VenusJupiter[1].aspect}相位)
 								</Popover>
 							</span>
-						</span>&nbsp;围攻&nbsp;
+						</span><span data-horosa-i18n="aspattail">&nbsp;围攻&nbsp;</span>
 					</div>
 				);
 				divs.push(dom);
@@ -691,8 +691,8 @@ class AstroInfo extends Component{
 			}
 			let dom = (
 				<div key={`s9-${key}`} style={{fontFamily: AstroConst.AstroFont}}>
-					<span>{this.planetLabel(obj[0].id, this.props.value)}</span>&nbsp;与&nbsp;
-					<span>{this.planetLabel(obj[1].id, this.props.value)}</span>&nbsp;夹&nbsp;
+					<span>{this.planetLabel(obj[0].id, this.props.value)}</span><span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
+					<span>{this.planetLabel(obj[1].id, this.props.value)}</span><span data-horosa-i18n="aspattail">&nbsp;夹&nbsp;</span>
 					<span>{this.planetLabel(key, this.props.value)}</span>
 				</div>
 			);
@@ -718,8 +718,8 @@ class AstroInfo extends Component{
 			if(key === 'BySunMoon' && this.canDisplayPlanet(obj.id)){
 				let dom = (
 					<div key={`s10-${key}`} style={{fontFamily: AstroConst.AstroFont}}>
-						<span>{this.planetLabel(AstroConst.SUN, this.props.value)}</span>&nbsp;与&nbsp;
-						<span>{this.planetLabel(AstroConst.MOON, this.props.value)}</span>&nbsp;夹&nbsp;
+						<span>{this.planetLabel(AstroConst.SUN, this.props.value)}</span><span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
+						<span>{this.planetLabel(AstroConst.MOON, this.props.value)}</span><span data-horosa-i18n="aspattail">&nbsp;夹&nbsp;</span>
 						<span>{this.planetLabel(obj.id, this.props.value)}</span>
 					</div>
 				);
@@ -732,8 +732,8 @@ class AstroInfo extends Component{
 				if(obj.SunMoon){
 					dom = (
 						<div key={`s11-${key}`} style={{fontFamily: AstroConst.AstroFont}}>
-							<span>{this.planetLabel(obj.SunMoon[0].id, this.props.value)}</span>&nbsp;与&nbsp;
-							<span>{this.planetLabel(obj.SunMoon[1].id, this.props.value)}</span>&nbsp;夹&nbsp;
+							<span>{this.planetLabel(obj.SunMoon[0].id, this.props.value)}</span><span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
+							<span>{this.planetLabel(obj.SunMoon[1].id, this.props.value)}</span><span data-horosa-i18n="aspattail">&nbsp;夹&nbsp;</span>
 							<span>{this.planetLabel(key, this.props.value)}</span>
 						</div>
 					);	
@@ -742,8 +742,8 @@ class AstroInfo extends Component{
 				if(dom === null && this.canDisplayPlanet(obj[0].id) && this.canDisplayPlanet(obj[1].id)){
 					dom = (
 						<div key={`s12-${key}`} style={{fontFamily: AstroConst.AstroFont}}>
-							<span>{this.planetLabel(obj[0].id, this.props.value)}</span>&nbsp;与&nbsp;
-							<span>{this.planetLabel(obj[1].id, this.props.value)}</span>&nbsp;夹&nbsp;
+							<span>{this.planetLabel(obj[0].id, this.props.value)}</span><span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>
+							<span>{this.planetLabel(obj[1].id, this.props.value)}</span><span data-horosa-i18n="aspattail">&nbsp;夹&nbsp;</span>
 							<span>{this.planetLabel(key, this.props.value)}</span>
 						</div>
 					);	
@@ -784,7 +784,7 @@ class AstroInfo extends Component{
 				if(!this.canDisplayPlanet(left.id) || !this.canDisplayPlanet(right.id) || !this.canDisplayPlanet(mid.id)){ continue; }   // 仅渲染层隐藏,不改几何
 				rows.push(
 					<div key={`s13-${i}`} className="horosa-classical-line">
-						{this.planetLabel(left.id, this.props.value)}&nbsp;与&nbsp;{this.planetLabel(right.id, this.props.value)}&nbsp;围绕&nbsp;{this.planetLabel(mid.id, this.props.value)}
+						{this.planetLabel(left.id, this.props.value)}<span data-horosa-i18n="aspinfo">&nbsp;与&nbsp;</span>{this.planetLabel(right.id, this.props.value)}<span data-horosa-i18n="aspattail">&nbsp;围绕&nbsp;</span>{this.planetLabel(mid.id, this.props.value)}
 						<span style={{color: 'var(--horosa-muted, #999)', marginLeft: 6}}>（跨 {span.toFixed(1)}°）</span>
 					</div>
 				);
@@ -1030,7 +1030,8 @@ class AstroInfo extends Component{
 		perchart.objects.forEach((obj)=>{
 			if(!obj || !obj.outOfBounds){ return; }
 			if(!this.canDisplayPlanet(obj.id)){ return; }
-			let modeTxt = (obj.id === 'Moon' && obj.oobMode) ? (obj.oobMode === 'going' ? '（远行）' : '（回归）') : '';
+			// 月亮出界的去 / 回(英文档分区 oob:这里的「回归」不是回归黄道)
+			let modeTxt = (obj.id === 'Moon' && obj.oobMode) ? <span data-horosa-i18n='oob'>{obj.oobMode === 'going' ? '（远行）' : '（回归）'}</span> : '';
 			rows.push(
 				<div key={randomStr(8)} className="horosa-classical-line">
 					{this.planetLabel(obj.id, this.props.value)}&nbsp;出界&nbsp;+{Number(obj.oobDelta).toFixed(2)}°{modeTxt}
@@ -1144,7 +1145,7 @@ class AstroInfo extends Component{
 			// 玄谋世俗·互换」)超出值列时 note 折到下一行,绝不溢出卡片遮挡相邻内容。
 			const renderOvItem = (it, i)=> (
 				<span key={`ovi-${i}`} style={{ display: 'inline-flex', flexWrap: 'wrap', alignItems: 'baseline', maxWidth: '100%' }}>
-					<span style={{ whiteSpace: 'nowrap' }}>{(it.parts || []).map((p, j)=> p.g ? <span key={j}>{astroSymbol(p.g)}</span> : <span key={j} style={{ fontFamily: AstroConst.NormalFont, margin: '0 1px' }}>{p.t}</span>)}</span>
+					<span style={{ whiteSpace: 'nowrap' }}>{(it.parts || []).map((p, j)=> p.g ? <span key={j}>{astroSymbol(p.g)}</span> : <span key={j} data-horosa-i18n={p.sc || undefined} style={{ fontFamily: AstroConst.NormalFont, margin: '0 1px' }}>{p.t}</span>)}</span>
 					{it.note ? <span className="horosa-legacy-wrap-anywhere" style={{ fontFamily: AstroConst.NormalFont, color: TONE_COL[it.tone] || 'var(--horosa-muted, #999)', marginLeft: 3, fontSize: 11, overflowWrap: 'anywhere', whiteSpace: 'normal' }}>{it.note}</span> : null}
 				</span>
 			);

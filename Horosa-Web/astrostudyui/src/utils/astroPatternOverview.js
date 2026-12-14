@@ -250,7 +250,8 @@ export function toOverviewRows(data){
 	if(!data || data.empty){ return []; }
 	const rows = [];
 	const g = (id)=> ({ g: id });
-	const t = (txt)=> ({ t: txt });
+	// sc:英文界面的显示分区(连接字「与 / 被」与句尾「接纳」按句式另译;中文显示不受影响)
+	const t = (txt, sc)=> (sc ? { t: txt, sc } : { t: txt });
 
 	// 配色只认有情/无情(成格局):有情=good(绿)/无情=bad(红)。拒绝(supplier 陷/落)是另一回事,
 	// 仅在 note 文本标「·拒绝」,绝不据此染红——否则「有情却拒绝」的联结会被错染成红(用户指认)。
@@ -258,11 +259,11 @@ export function toOverviewRows(data){
 	// 互容
 	const mu = (data.connections && data.connections.mutual) || [];
 	rows.push({ key: 'mutual', label: '互容', empty: mu.length ? null : '无',
-		items: mu.map((c)=> ({ parts: [g(c.a), t('与'), g(c.b)], note: purityNote(c.purity), tone: tone(c.purity) })) });
+		items: mu.map((c)=> ({ parts: [g(c.a), t('与', 'aspat'), g(c.b)], note: purityNote(c.purity), tone: tone(c.purity) })) });
 	// 接纳
 	const rc = (data.connections && data.connections.reception) || [];
 	rows.push({ key: 'reception', label: '接纳', empty: rc.length ? null : '无',
-		items: rc.map((c)=> ({ parts: [g(c.beneficiary), t('被'), g(c.supplier), t('接纳')], note: `${c.dign ? c.dign : ''}${c.refuse ? '·拒绝' : ''}${purityNote(c.purity, true)}`, tone: tone(c.purity) })) });
+		items: rc.map((c)=> ({ parts: [g(c.beneficiary), t('被', 'aspat'), g(c.supplier), t('接纳', 'aspattail')], note: `${c.dign ? c.dign : ''}${c.refuse ? '·拒绝' : ''}${purityNote(c.purity, true)}`, tone: tone(c.purity) })) });
 	// 先验权力(8·12 / 8·1 联结;夜生=八杀朝天大贵)
 	const ap = data.apriori || {};
 	rows.push({ key: 'apriori', label: '先验权力', empty: ap.has ? null : '无',

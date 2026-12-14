@@ -38,6 +38,7 @@ const ALLOWED = {
 	'components/dianji/reader/selection.js': [3, '只量字数(选区落在段内第几个字:文字节点长度、外字占位是否为空),简繁一字对一字等长,不比字面;另取选区原文(古籍正文 horosa-script-keep 不转换,克隆出来的片段不挂进文档,读到的就是原文)'],
 	'utils/dianjiEpub.js': [2, '读的是 EPUB 文件解析出的文档(DOMParser 新建、不挂进页面),界面简繁转换碰不到,永远是书里的原文'],
 	'components/common/QuickDockBar.js': [1, '底栏按钮标签只作宽度缓存的键(量的是渲染出来的字宽,显示的是哪种字就量哪种),不比字面'],
+	'utils/svgDesignBox.js': [2, '只比「这段字跟上次收字号时是不是同一串」(变了才按原字号重收),不拿字面去认常量;简繁 / 英文都一样比'],
 	'utils/chartTextFloor.js': [2, '只判「这段字是不是空的」(盘面最小字号量的是字号,不读字面),简繁等价'],
 	'utils/accessibleToasts.js': [1, '只判通知卡关闭钮有没有读屏名(空就补「关闭」),不比字面'],
 	'utils/mountAuditDebug.js': [2, '调试钩(缺省不装载):量导出 PDF 版式节点的段名与正文供核对,节点是不挂进文档的临时节点(观察者看不到,永远是原文)'],

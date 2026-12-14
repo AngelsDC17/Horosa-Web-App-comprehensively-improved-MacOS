@@ -6,6 +6,8 @@ import * as Constants from '../../utils/constants';
 import {Gan, Zi} from '../../msg/bazimsg';
 import { twoTextOneLine } from '../../utils/helper';
 import styles from '../../css/styles.less';
+// 口诀原文:英文档保持原文(各 ul 挂 EN_KEEP_CLASS;分节标题照常翻译)
+import { EN_KEEP_CLASS } from '../../utils/scriptMode';
 
 import { getLayoutViewportHeight } from '../../utils/shellZoom';   // 版面尺寸一律读布局域(壳缩放下 documentElement.client* 恒为物理域)
 export default class BaziPithy extends Component{
@@ -49,7 +51,7 @@ export default class BaziPithy extends Component{
         let col = (
             <Col span={8} key={randomStr(8)}>
                 <Divider orientation='left'>{key}</Divider>
-                <ul>
+                <ul className={EN_KEEP_CLASS}>
                     {lis}
                 </ul>
             </Col>
@@ -135,23 +137,23 @@ export default class BaziPithy extends Component{
             <Row gutter={6}>
                 <Col span={8}>
                     <Divider orientation='left'>四柱加三垣</Divider>
-                    <ul>{colword3}</ul>
+                    <ul className={EN_KEEP_CLASS}>{colword3}</ul>
                 </Col>
                 <Col span={5}>
                     <Divider orientation='left'>四柱加三垣</Divider>
-                    <ul>{colword3zi}</ul>
+                    <ul className={EN_KEEP_CLASS}>{colword3zi}</ul>
                 </Col>
                 <Col span={5}>
                     <Divider orientation='left'>四柱加三垣</Divider>
-                    <ul>{colword4}</ul>
+                    <ul className={EN_KEEP_CLASS}>{colword4}</ul>
                 </Col>
                 <Col span={6}>
                     <Divider orientation='left'>日柱纳音见大运地支</Divider>
-                    <ul>{nayin}</ul>
+                    <ul className={EN_KEEP_CLASS}>{nayin}</ul>
                 </Col>
                 <Col span={24}>
                     <Divider orientation='left'>五行颠倒</Divider>
-                    <ul>{wxdom}</ul>
+                    <ul className={EN_KEEP_CLASS}>{wxdom}</ul>
                 </Col>
                 {cols}
             </Row>

@@ -550,9 +550,10 @@ function RefRow({ k, v, hi, i, n }){
 }
 // 爻位象:三分栏表(身/宅/人事列头分色),取代原「足｜宅基｜…」挤压一格。
 function YaoWeiXiangBlock(){
-	const cols = '46px 1fr 1fr 1.15fr';
+	// 内容列 minmax(0, …):英文「Ancestors/Highest/End of the matter」这类斜杠连写的长串不把列撑出卡外(中文逐字可折,列宽不变)
+	const cols = '46px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr)';
 	return (
-		<div style={{ marginBottom: 12 }}>
+		<div className="horosa-yaowei-table" style={{ marginBottom: 12 }}>
 			<div style={{ fontSize: 12, fontWeight: 600, color: C.accent, margin: '4px 0 6px' }}>爻位象<span style={{ color: C.muted, fontWeight: 400 }}>（身 / 宅 / 人事）</span></div>
 			<div style={{ border: `1px solid ${C.line}`, borderRadius: 8, overflow: 'hidden' }}>
 				<div style={{ display: 'grid', gridTemplateColumns: cols, fontSize: 11, fontWeight: 600, background: 'rgba(127,127,127,0.07)', borderBottom: `1px solid ${C.line}` }}>

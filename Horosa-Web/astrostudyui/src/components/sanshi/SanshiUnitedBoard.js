@@ -528,7 +528,7 @@ export default function SanshiUnitedBoard(props){
 					tianGanTip
 				)}
 				{wrapWithMeaning(
-					<div className={styles.qmGod} data-meaning-placement="top" style={{ fontSize: qimenFont, lineHeight: `${qimenFont}px` }}>{safe(cell.god, ' ')}</div>,
+					<div className={styles.qmGod} data-meaning-placement="top" {...qimenGlyphScriptAttrs('god', cell.god)} style={{ fontSize: qimenFont, lineHeight: `${qimenFont}px` }}>{safe(cell.god, ' ')}</div>,
 					showMeaning,
 					godTip
 				)}

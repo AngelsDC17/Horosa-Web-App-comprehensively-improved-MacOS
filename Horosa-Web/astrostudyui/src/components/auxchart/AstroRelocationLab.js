@@ -403,7 +403,7 @@ class AstroRelocationLab extends Component{
 						<button type="button" className="horosa-unified-field horosa-place-field">
 							<XQIcon name="locastro" />
 							<span>
-								<strong>{placeStrong}</strong>
+								<strong title={typeof placeStrong === 'string' ? placeStrong : undefined}>{placeStrong}</strong>
 								<small>{formatLatDms(this.state.relocLat)} · {formatLonDms(this.state.relocLon)}</small>
 							</span>
 							<XQIcon name="globe" />

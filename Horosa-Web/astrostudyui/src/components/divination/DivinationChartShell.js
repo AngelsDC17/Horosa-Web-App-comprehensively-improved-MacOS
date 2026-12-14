@@ -598,7 +598,7 @@ class DivinationChartShell extends Component{
 						<button type="button" className="horosa-unified-field horosa-place-field">
 							<XQIcon name="locastro" />
 							<span>
-								<strong>{pos}</strong>
+								<strong title={typeof pos === 'string' ? pos : undefined}>{pos}</strong>
 								<small>{lon} · {lat}</small>
 							</span>
 							<XQIcon name="globe" />

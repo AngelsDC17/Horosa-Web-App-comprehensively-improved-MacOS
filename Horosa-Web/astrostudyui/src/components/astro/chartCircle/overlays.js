@@ -208,12 +208,19 @@ export const overlayMethods = {
 			.text(function(d){return d});
 		// 原先按「每行 ≤ 200px」放在右上角,经纬度那一行比它宽 → 越出 svg 右边。画完量最宽一行,
 		// 整块左移到恰好放得下(仍左对齐;放得下时不动)。量不到(无布局环境)按原位
-		let maxW = 0;
-		txtg.selectAll('text').each(function(){
-			try{ maxW = Math.max(maxW, this.getComputedTextLength ? this.getComputedTextLength() : 0); }catch(e){ /* 无布局 */ }
-		});
-		const shift = maxW > 0 ? Math.min(0, (width - margin) - (width - 200 - margin) - maxW) : 0;
-		if(shift < 0){ txtg.attr('transform', `translate(${shift},0)`); }
+		const fit = (again)=>{
+			let maxW = 0;
+			txtg.selectAll('text').each(function(){
+				try{ maxW = Math.max(maxW, this.getComputedTextLength ? this.getComputedTextLength() : 0); }catch(e){ /* 无布局 */ }
+			});
+			// 下一帧那次量不到(盘所在窗格已被切走 / 节点已被重画替换)时保留首量结果,不把已移好的位置清掉
+			if(again && maxW <= 0){ return; }
+			const shift = maxW > 0 ? Math.min(0, (width - margin) - (width - 200 - margin) - maxW) : 0;
+			txtg.attr('transform', shift < 0 ? `translate(${shift},0)` : null);
+		};
+		fit(false);
+		// 英文界面:显示层在这之后才把字换成英文(更长),下一帧按换好的字再量一次(中文两次量得一样,不变)
+		if(typeof requestAnimationFrame === 'function'){ requestAnimationFrame(()=>fit(true)); }
 	},
 
 	drawDoubleChart(chartid, chartObj, rStep, chartDisplay, planetDisplay, termHighlight){

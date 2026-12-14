@@ -138,7 +138,7 @@ class AstroFirdaria extends Component{
 			const cell = (
 				<div key={`s2-${i}`}>
 					{interp ? (
-						<div style={{ fontSize: 11, opacity: 0.78, lineHeight: '16px', margin: '0 0 4px', padding: '4px 8px', background: 'var(--horosa-accent-soft, rgba(184,134,11,0.08))', borderRadius: 6 }}>
+						<div className="horosa-firdaria-interp" style={{ fontSize: 11, opacity: 0.78, lineHeight: '16px', margin: '0 0 4px', padding: '4px 8px', background: 'var(--horosa-accent-soft, rgba(184,134,11,0.08))', borderRadius: 6 }}>
 							<b>{interp.mainShort}主限</b> · {interp.mainTheme}
 						</div>
 					) : null}

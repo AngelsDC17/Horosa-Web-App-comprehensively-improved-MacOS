@@ -12,6 +12,7 @@ import { XQButton as Button, XQTabs as Tabs, XQSideSection, XQInput, XQSpin } fr
 import { saveModuleAISnapshotLazy, saveModuleAISnapshot, clearModuleAISnapshot } from '../../utils/moduleAiSnapshot';
 import { rareSafeDeep } from '../../utils/rareChars';
 import { castSourceKey, castFailureKeeps } from '../../utils/derivedChartSource';
+import { EN_KEEP_CLASS } from '../../utils/scriptMode';
 import { postKentang } from '../../services/kentangPost';
 import { openKentangCaseDrawer, getKentangSavedCasePayload } from '../../utils/kentangCaseSave';
 import { formatHumanValue } from '../../utils/humanReadableFields';
@@ -532,12 +533,12 @@ class TaiXuanMain extends Component{
 					</div>
 					<div className="horosa-taixuan-text-card">
 						<span>首辞</span>
-						<strong>{fmtValue(tx.gua && tx.gua.text)}</strong>
+						<strong className={EN_KEEP_CLASS}>{fmtValue(tx.gua && tx.gua.text)}</strong>
 						<div className="horosa-taixuan-selected-lines">
 							{(tx.selectedLines || []).map((item)=>(
 								<div key={item.name}>
 									<em>{item.name}</em>
-									<p>{fmtValue(item.content)}</p>
+									<p className={EN_KEEP_CLASS}>{fmtValue(item.content)}</p>
 								</div>
 							))}
 						</div>
@@ -552,13 +553,14 @@ class TaiXuanMain extends Component{
 		if(!list.length){
 			return <div className="horosa-huangji-empty">暂无数据</div>;
 		}
+		// 「表」一节的取值是《太玄》赞辞原文:英文档保持原文(与其它典籍原文同口径);节名、赞位名照常翻译
 		return list.map((section)=>(
 			<div className="horosa-huangji-info-card" key={section.title}>
 				<div className="horosa-huangji-info-heading">{section.title}</div>
 				{(section.rows || []).map((row, idx)=>(
 					<div className="horosa-huangji-info-row" key={`${section.title}_${row.label}_${idx}`}>
 						<span>{row.label}</span>
-						<strong>{fmtValue(row.value)}</strong>
+						<strong className={section.title === '表' ? EN_KEEP_CLASS : undefined}>{fmtValue(row.value)}</strong>
 					</div>
 				))}
 			</div>
@@ -575,7 +577,7 @@ class TaiXuanMain extends Component{
 				{lines.map((item)=>(
 					<div className="horosa-huangji-classic-section" key={item.name}>
 						<strong>{item.name}</strong>
-						<p>{fmtValue(item.content)}</p>
+						<p className={EN_KEEP_CLASS}>{fmtValue(item.content)}</p>
 					</div>
 				))}
 			</div>

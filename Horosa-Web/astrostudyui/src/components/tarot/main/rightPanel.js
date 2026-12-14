@@ -76,7 +76,7 @@ export const rightPanelMethods = {
 						<tbody>{draws.map((d) => (
 							<tr key={d.position.i}>
 								<td>{d.position.i}. {d.position.label}</td>
-								<td>{d.card ? `${this.cardLabel(d.card)}${d.card.symbol}` : '-'}</td>
+								<td>{d.card ? <>{this.cardLabel(d.card)}{d.card.symbol}</> : '-'}</td>
 								<td className={d.isReversed ? 'is-reversed' : ''} style={labelCellStyle(this.orientLabel(d))}>{this.orientLabel(d)}</td>
 								<td>{d.position.meaning}{d.position.slotElement && d.card ? `；${this.elements4Note(d)}` : ''}</td>
 							</tr>
@@ -89,7 +89,7 @@ export const rightPanelMethods = {
 						<tbody>{draws.map((d) => {
 							return (
 								<tr key={d.position.i}>
-									<td style={{ whiteSpace: 'nowrap' }}>{d.card ? <a onClick={() => this.setState({ detailCard: d.card })} title="牌详情">{`${isTarot ? displayNameCn(d.card, deck) : d.card.name_cn}${d.card.symbol}`}</a> : '-'}</td>
+									<td style={{ whiteSpace: 'nowrap' }}>{d.card ? <a onClick={() => this.setState({ detailCard: d.card })} title="牌详情">{isTarot ? displayNameCn(d.card, deck) : d.card.name_cn}{d.card.symbol}</a> : '-'}</td>
 									{caps.reversals !== false ? <td className={d.isReversed ? 'is-reversed' : ''} style={labelCellStyle(this.orientLabel(d))}>{this.orientLabel(d)}</td> : null}
 									{isTarot ? <td className="horosa-tarot-td-corr">{d.card ? correspondenceCell(d.card, deck, this.state, caps) : '-'}</td> : null}
 									{caps.dignities ? <td style={labelCellStyle(d.dignity ? d.dignity.strength : '—')}>{d.dignity ? d.dignity.strength : '—'}</td> : null}

@@ -224,7 +224,7 @@ class AstroAgePoint extends Component {
 		const echo = ap.settings || null;
 		const eventNode = (a, i) => (
 			<span key={i} style={{ marginRight: 8, whiteSpace: 'nowrap' }}>
-				<span style={{ fontFamily: AstroConst.NormalFont, fontSize: 11.5 }}>{apAspectText(a.aspect !== undefined ? a.aspect : a.aspectType, a.side)}</span>
+				<span data-horosa-i18n='aspect' style={{ fontFamily: AstroConst.NormalFont, fontSize: 11.5 }}>{apAspectText(a.aspect !== undefined ? a.aspect : a.aspectType, a.side)}</span>
 				<span style={{ fontFamily: 'AstroFont', color: 'var(--horosa-danger)', marginLeft: 2 }}>{sym(a.aspectTo)}</span>
 				{Number.isFinite(Number(a.aspectAge !== undefined ? a.aspectAge : a.age)) ? <span style={{ color: 'var(--horosa-text-secondary)', marginLeft: 2 }}>{fmtAge(a.aspectAge !== undefined ? a.aspectAge : a.age)}岁</span> : null}
 			</span>

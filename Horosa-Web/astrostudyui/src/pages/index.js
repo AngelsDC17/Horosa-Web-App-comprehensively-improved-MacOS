@@ -274,7 +274,7 @@ function mainTab(label, group, options = {}){
         >
             <span className="horosa-main-tab-icon">{icon}</span>
             <span className="horosa-main-tab-copy">
-                {group ? <span className="horosa-main-tab-group">{group}</span> : null}
+                {group ? <span className="horosa-main-tab-group" data-horosa-i18n="nav">{group}</span> : null}
                 <span className="horosa-main-tab-text">{label}</span>
             </span>
         </span>
@@ -743,6 +743,7 @@ function AstroIndex({dispatch, astro, app, user, rules, }){
         <XQSpin spinning={false} wrapperClassName="horosa-main-spin">
             <React.Suspense fallback={<div style={{padding:40,textAlign:'center'}}><XQSpin size="large" tip="加载中…" /></div>}>
             <XQTabs
+                id="horosa-main" /* 页面面板 id = horosa-main-panel-页键:英文界面按页取对照分区(utils/scriptMode.js i18nScopeOf) */
                 defaultActiveKey="astrochart" tabPosition='left' rail={false} onChange={changeTab}
                 activeKey={activeMainTab}
                 className={`mainRootTabs horosa-nav-in-drawer horosa-unified-shell-active${isFullHeightWorkspaceTab ? ' horosa-astro-shell-active' : ''}${activeMainTab === 'bazi' ? ' horosa-bazi-shell-active' : ''}${activeMainTab === 'dunjia' ? ' horosa-dunjia-shell-active' : ''}${activeMainTab === 'sanshiunited' ? ' horosa-sanshi-shell-active' : ''}`}

@@ -119,7 +119,7 @@ class AstroLots extends Component{
 											), obj.sign)}
 											<span>{signdeg[1]+"'；"}</span>
 											{this.withSignMeaning((
-												<span style={{fontFamily: AstroConst.AstroFont}}>位于&nbsp;{AstroHelper.whichTerm(obj.sign, signdeg[0], _termsTable)}&nbsp;界</span>
+												<span style={{fontFamily: AstroConst.AstroFont}}><span data-horosa-i18n="aspterm">位于&nbsp;</span>{AstroHelper.whichTerm(obj.sign, signdeg[0], _termsTable)}<span data-horosa-i18n="aspterm">&nbsp;界</span></span>
 											), obj.sign)}
 										</div>
 									</Col>

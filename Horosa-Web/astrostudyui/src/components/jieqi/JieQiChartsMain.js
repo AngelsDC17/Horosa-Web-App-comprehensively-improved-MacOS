@@ -680,7 +680,7 @@ export class JieQiChartsMain extends Component{
 							{
 								yearCol && (
 									<Col span={24} style={{textAlign:'center'}}>
-										<Row gutter={6}>
+										<Row gutter={6} className='horosa-jieqi-pillar-row'>
 											<Col span={6}>
 												{yearCol.ganzi}
 											</Col>
@@ -700,7 +700,7 @@ export class JieQiChartsMain extends Component{
 							{
 								yearCol && (
 									<Col span={24} style={{textAlign:'center'}}>
-										<Row gutter={6}>
+										<Row gutter={6} className='horosa-jieqi-pillar-row is-nayin'>
 											<Col span={6}>
 												{yearCol.naying}
 											</Col>

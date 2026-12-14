@@ -317,7 +317,7 @@ export const HELP_BOOK = {
 								{kv('特性', '这一项随盘一起算好了,切过去不用等')}</div>
 							<div style={card}><div style={ct}>AKKG（AK 播种）</div>
 								{kv('方法', 'Karaka Kendrādi Graha:拿 Ātmakāraka 所在的座当种子,按角宫顺序展开,二轮补足')}
-								{kv('显示', '平铺表:主星 / 轮次 / 年数 / 起讫;不再逐级细分')}
+								{kv('显示', '平铺表:主星 / 第几轮 / 年数 / 起讫;不再逐级细分')}
 								{kv('特性', '这一项随盘一起算好了,切过去不用等')}</div>
 
 							<div style={h}>条件大运（仅起算条件满足时为「主用」，否则仍列全表备览）</div>

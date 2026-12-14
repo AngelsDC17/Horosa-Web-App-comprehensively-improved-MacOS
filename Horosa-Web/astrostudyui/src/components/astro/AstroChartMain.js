@@ -546,7 +546,7 @@ class AstroChartMain extends Component{
 							<button type="button" className="horosa-unified-field horosa-place-field">
 								<XQIcon name="locastro" />
 								<span>
-									<strong>{meta.location}</strong>
+									<strong title={typeof meta.location === 'string' ? meta.location : undefined}>{meta.location}</strong>
 									<small>{this.props.fields.lon.value} · {this.props.fields.lat.value}</small>
 								</span>
 								<XQIcon name="globe" />

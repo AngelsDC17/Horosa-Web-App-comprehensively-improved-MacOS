@@ -6,6 +6,7 @@ import { spreadAngles } from '../../utils/circleSpread';
 import * as AstroConst from '../../constants/AstroConst';
 import * as AstroText from '../../constants/AstroText';
 import { astroSymbolStyle } from '../astro/AstroExtraCommon';
+import { svgFitRef } from '../../utils/svgDesignBox';
 
 const norm = (x)=>(((x % 360) + 360) % 360);
 const SIGN_IDS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
@@ -82,7 +83,18 @@ export default class ZodiacRing extends React.Component {
 							<path d={bandPath(pt, seg.start, seg.length, inner, outer)} fill={c.signFill(sid)} fillOpacity={sid ? c.fillOpacity : 0.08} stroke={c.stroke} strokeWidth={0.8} strokeOpacity={0.7}>
 								<title>{`${seg.sign} · ${Number(seg.start).toFixed(2)}° 起 · 长 ${Number(seg.length).toFixed(2)}°`}</title>
 							</path>
-							{labelAt(seg.start + seg.length / 2, (inner + outer) / 2, seg.sign, sid ? c.signInk(sid) : 'var(--horosa-text)', segFont(seg.length), `n${i}`, false, { letterSpacing: '0.08em' })}
+							{labelAt(seg.start + seg.length / 2, (inner + outer) / 2, seg.sign, sid ? c.signInk(sid) : 'var(--horosa-text)', segFont(seg.length), `n${i}`, false, {
+								letterSpacing: '0.08em',
+								// 段名限宽 = 段在环中线处的弦长,且横排字两头不出画布(左右两侧的段字横跨环带、贴着画布边);
+								// 中文两三字按原字号本来宽放行(不因此收小),界面译成英文后(Ophiuchus / Sagittarius)放不下就按实测收字号
+								ref: svgFitRef(Math.max(
+									Math.min(
+										2 * ((inner + outer) / 2) * Math.sin(seg.length * Math.PI / 360) * 0.92,
+										2 * (Math.min(pt(seg.start + seg.length / 2, (inner + outer) / 2)[0], size - pt(seg.start + seg.length / 2, (inner + outer) / 2)[0]) - 3),
+									),
+									`${seg.sign || ''}`.length * segFont(seg.length) * 1.1,
+								), 7),
+							})}
 						</g>
 					);
 				})}

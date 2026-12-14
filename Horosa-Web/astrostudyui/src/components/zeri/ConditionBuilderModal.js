@@ -9,7 +9,7 @@ import ConditionParamsForm from './ConditionParamsForm';
 import { CONDITION_TYPES, newLeaf, newGroup, JOINER_CN, auditTreeAgainstRegistry } from '../../divination/zeri/conditionTypes';
 import { emptyNumberFieldError } from '../../divination/zeri/conditionFieldCheck';   // 空数字框统一校验
 import { formatGpsDms } from '../../divination/zeri/tianxingSnapshot';
-import { conditionSummary, conditionSummaryText } from '../../divination/zeri/conditionGlyph';
+import { displayConditionSegs as conditionSummary, displayConditionText as conditionSummaryText } from './conditionSummaryDisplay';
 import { fetchChart } from '../../services/astro';
 import AstroChart from '../astro/AstroChart';
 import ZeriFloatPanel from './ZeriFloatPanel';

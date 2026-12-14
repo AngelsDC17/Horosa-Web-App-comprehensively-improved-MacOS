@@ -454,7 +454,7 @@ export const westernCardMethods = {
 						<div style={{ fontSize: 15, fontWeight: 700, color: 'var(--horosa-hue-purple)' }}>{v.victorCn} · 年主星</div>
 						<div style={{ fontSize: 11, opacity: 0.7 }}>{v.victorMundane ? v.victorMundane.powerRole : ''}</div>
 					</div>
-					<span style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--horosa-text-secondary)' }}>累分 {v.maxScore}</span>
+					<span style={{ marginLeft: 'auto', flexShrink: 0, whiteSpace: 'nowrap', fontSize: 11, color: 'var(--horosa-text-secondary)' }}>累分 {v.maxScore}</span>
 				</div>
 				<div style={{ fontSize: 11, color: 'var(--horosa-text-secondary)', marginBottom: 6 }}>取点：{v.points.join(' / ')}（各 5 重尊贵 + 宫位 + 偶然状态增减）</div>
 				{top.map((x) => (

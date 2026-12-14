@@ -26,7 +26,7 @@ import {
 	XQSettingRow,
 	XQToolbar, XQInputNumber, XQDropdown } from '../xq-ui';
 import XQIcon from '../xq-icons';
-import { SCRIPT_HANT, SCRIPT_APPLIED_EVENT, currentScriptMode, setScriptMode } from '../../utils/scriptMode';
+import { SCRIPT_HANT, UI_EN, SCRIPT_KEEP_CLASS, SCRIPT_APPLIED_EVENT, currentScriptMode, setScriptMode } from '../../utils/scriptMode';
 import { normalizeDayBoundary, DAY_BOUNDARY_AFTER23, DAY_BOUNDARY_AFTER24, normalizeLateZiHourMode, LATE_ZI_HOUR_NEXT_DAY, LATE_ZI_HOUR_TODAY, announceDayBoundaryChange, announceLateZiHourChange } from '../../utils/dayBoundary';
 import { normalizeZeriSnapshotMaxRows, normalizeZeriSnapshotExplainRows, ZERI_SNAPSHOT_MAX_ROWS_MIN, ZERI_SNAPSHOT_MAX_ROWS_MAX, ZERI_SNAPSHOT_EXPLAIN_ROWS_MIN, ZERI_SNAPSHOT_EXPLAIN_ROWS_MAX } from '../../utils/zeriSnapshotPrefs';
 import { openExternalUrl, hasTauriInvoke, invokeDesktopCommand } from '../../utils/aiAnalysisDesktop';
@@ -36,6 +36,10 @@ import { HOROSA_OFFICIAL_REPO, HOROSA_LEGAL_URL, HOROSA_RELEASES_URL } from '../
 import { createDeferredResizeObserver } from '../../utils/deferredResizeObserver';
 import { focusIsLost, focusSoft } from '../../utils/focusReturn';
 import { getLayoutViewportWidth } from '../../utils/shellZoom';
+
+// 界面文字切换:请求序号(加载期间连点只认最后一次)/ 切英文之前用的中文档
+let uiScriptSeq = 0;
+let lastChineseScript = null;
 
 // 操作手册正文懒加载:手册注册表连带全部技法手册,打开弹窗才拉(不进首屏)
 // 加载态占住手册成品的高度(HelpBook 缺省 72% 布局视口)+ 骨架:此前先出一个 190px 的「加载中」小框,分包到了再跳到全高
@@ -156,13 +160,17 @@ function PageHeader(props){
 		setScriptModeState(currentScriptMode());
 		return ()=>window.removeEventListener(SCRIPT_APPLIED_EVENT, onApplied);
 	}, []);
-	function toggleScript(){
-		const want = currentScriptMode() === SCRIPT_HANT ? 'hans' : SCRIPT_HANT;
+	function applyUiScript(want){
+		const seq = (uiScriptSeq += 1);
 		setScriptMode(want).then(({ mode: actual, persisted })=>{
+			if(seq !== uiScriptSeq){ return; }   // 加载期间又换了档:以后一次为准,这次的结果不报
 			setScriptModeState(actual);
-			if(actual !== want){ message.error('繁体字库加载失败,界面保持简体'); }
+			if(actual !== want){ message.error(want === UI_EN ? '英文对照加载失败,界面保持中文' : '繁体字库加载失败,界面保持简体'); }
 			else if(!persisted){ message.warning('设置没能保存(本机存储写不进去),重启后会恢复原样'); }
 		});
+	}
+	function toggleScript(){
+		applyUiScript(currentScriptMode() === SCRIPT_HANT ? 'hans' : SCRIPT_HANT);
 	}
 	// 下一档按页面上实际生效的那档算(组件 state 可能是旧的:别的窗口改过 / 恢复备份后还没刷新)
 	React.useEffect(()=>{
@@ -460,10 +468,17 @@ function PageHeader(props){
 	},{
 		key: 'globalsettings',
 		label: menuLabel('settings', '全局设置')
-	},{
+	}].concat(scriptMode === UI_EN ? [{
+		// 语言名按惯例用它自己的文字写(英文界面下也显示「中文」):整项不进英文对照
+		key: 'uiChinese',
+		label: menuLabel('script', <span className={SCRIPT_KEEP_CLASS}>中文</span>)
+	}] : [{
 		key: 'toggleScript',
 		label: menuLabel('script', scriptMode === SCRIPT_HANT ? '切换简体' : '切换繁体')
-	}].concat(hasUpdateBridge() ? [{
+	},{
+		key: 'uiEnglish',
+		label: menuLabel('script', 'English')
+	}]).concat(hasUpdateBridge() ? [{
 		key: 'checkUpdate',
 		label: menuLabel('sync', '检查更新')
 	}] : []).concat(hasDesktopBridge() ? [{
@@ -482,6 +497,16 @@ function PageHeader(props){
 	function handleAstroSettingsKey({key}){
 		if(key === 'toggleScript'){
 			toggleScript();
+			return;
+		}
+		if(key === 'uiEnglish'){
+			const cur = currentScriptMode();
+			if(cur !== UI_EN){ lastChineseScript = cur; }
+			applyUiScript(UI_EN);
+			return;
+		}
+		if(key === 'uiChinese'){
+			applyUiScript(lastChineseScript || 'hans');   // 回到切英文之前的简 / 繁(本次运行内记得;重开后回简体)
 			return;
 		}
 		if(key === 'globalsettings'){

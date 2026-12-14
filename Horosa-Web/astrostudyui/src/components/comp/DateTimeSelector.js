@@ -47,6 +47,9 @@ function addUnit(dt, unit, n){
 	return dt;
 }
 
+// 步进单位下拉(年 / 月 / 天)的单字挂专属译名分区:下拉列表浮在 body 上、取不到页签分区,而「月」在占星页是月亮
+const stepUnit = (ch)=>(<span data-horosa-i18n='stepunit'>{ch}</span>);
+
 class DateTimeSelector extends Component{
 	constructor(props) {
 		super(props);
@@ -880,9 +883,9 @@ class DateTimeSelector extends Component{
 				value={this.state.timeType} 
 				size='small' 
 				onChange={this.changeTimeType}>
-				<Option value='y'>年</Option>
-				<Option value='M'>月</Option>
-				<Option value='d'>天</Option>
+				<Option value='y'>{stepUnit('年')}</Option>
+				<Option value='M'>{stepUnit('月')}</Option>
+				<Option value='d'>{stepUnit('天')}</Option>
 				<Option value='h'>小时</Option>
 				<Option value='m'>四分钟</Option>
 			</Select>
@@ -894,9 +897,9 @@ class DateTimeSelector extends Component{
 					value={['y', 'M', 'd'].indexOf(this.state.timeType) >= 0 ? this.state.timeType : 'd'}
 					size='small'
 					onChange={this.changeTimeType}>
-					<Option value='y'>年</Option>
-					<Option value='M'>月</Option>
-					<Option value='d'>天</Option>
+					<Option value='y'>{stepUnit('年')}</Option>
+					<Option value='M'>{stepUnit('月')}</Option>
+					<Option value='d'>{stepUnit('天')}</Option>
 				</Select>
 			);
 		}
@@ -906,7 +909,7 @@ class DateTimeSelector extends Component{
 					value={this.state.timeType} 
 					size='small' 
 					onChange={this.changeTimeType}>
-					<Option value='y'>年</Option>
+					<Option value='y'>{stepUnit('年')}</Option>
 				</Select>
 			);
 		}else if(this.props.onlyMonthAdjust || this.props.yearMonth){
@@ -915,8 +918,8 @@ class DateTimeSelector extends Component{
 					value={this.state.timeType} 
 					size='small' 
 					onChange={this.changeTimeType}>
-					<Option value='y'>年</Option>
-					<Option value='M'>月</Option>
+					<Option value='y'>{stepUnit('年')}</Option>
+					<Option value='M'>{stepUnit('月')}</Option>
 				</Select>
 			);
 		}

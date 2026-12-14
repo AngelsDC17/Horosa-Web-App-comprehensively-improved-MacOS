@@ -933,8 +933,8 @@ function XQTabRailBar({ tabs, activeKey, onSelect, tabsId, extra, style }){
 				</div>
 			</div>
 			{extra ? <div className="ant-tabs-extra-content">{extra}</div> : null}
-			{hidden.up > 0 ? <button type="button" className="xq-tab-rail-more is-up" tabIndex={-1} aria-hidden="true" onClick={()=>page(-1)}>还有 {hidden.up} 项</button> : null}
-			{hidden.down > 0 ? <button type="button" className="xq-tab-rail-more is-down" tabIndex={-1} aria-hidden="true" onClick={()=>page(1)}>还有 {hidden.down} 项</button> : null}
+			{hidden.up > 0 ? <button type="button" className="xq-tab-rail-more is-up" tabIndex={-1} aria-hidden="true" onClick={()=>page(-1)}>{`还有 ${hidden.up} 项`}</button> : null}
+			{hidden.down > 0 ? <button type="button" className="xq-tab-rail-more is-down" tabIndex={-1} aria-hidden="true" onClick={()=>page(1)}>{`还有 ${hidden.down} 项`}</button> : null}
 		</div>
 	);
 }

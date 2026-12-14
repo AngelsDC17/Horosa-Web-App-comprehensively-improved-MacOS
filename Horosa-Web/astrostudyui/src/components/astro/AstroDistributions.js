@@ -222,7 +222,7 @@ class AstroDistributions extends Component {
 		const hl = (row) => (row === curRow || row === curP ? { background: 'var(--horosa-accent-soft, rgba(215,173,105,.14))' } : undefined);
 		const echo = r.distSettings || null;
 		const partnerCell = (p) => (
-			<span key={`${p.planet}${p.aspect}${p.side}`} style={{ marginRight: 6, whiteSpace: 'nowrap' }}>{sym(p.planet)}<span style={{ fontSize: 11, fontFamily: AstroConst.NormalFont }}>{partnerAspectText(p.aspect, p.side)}</span></span>
+			<span key={`${p.planet}${p.aspect}${p.side}`} style={{ marginRight: 6, whiteSpace: 'nowrap' }}>{sym(p.planet)}<span data-horosa-i18n='aspect' style={{ fontSize: 11, fontFamily: AstroConst.NormalFont }}>{partnerAspectText(p.aspect, p.side)}</span></span>
 		);
 		return (
 			// keep-stale:局部 Spin 只留给首次加载(无旧表可显);重取期间旧表原样可读,右上角「更新中…」角标提示。
@@ -293,7 +293,7 @@ class AstroDistributions extends Component {
 								rowStyle={hl}
 								columns={[
 									{ key: 'planet', title: '伙伴星', render: (v) => sym(v) },
-									{ key: 'aspect', title: '相位点', render: (v, row) => <span style={{ whiteSpace: 'nowrap' }}>{partnerAspectText(v, row.side)}（{Number(row.lon).toFixed(2)}°）</span> },
+									{ key: 'aspect', title: '相位点', render: (v, row) => <span style={{ whiteSpace: 'nowrap' }}><span data-horosa-i18n='aspect'>{partnerAspectText(v, row.side)}</span>（{Number(row.lon).toFixed(2)}°）</span> },
 									{ key: 'startYears', title: '起始岁', render: (v) => fmtYears(v) },
 									{ key: 'years', title: '时长(年)', render: (v) => fmtYears(v) },
 									{ key: 'startDate', title: '起', render: (v) => v || '-' },

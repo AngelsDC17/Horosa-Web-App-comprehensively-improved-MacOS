@@ -231,7 +231,7 @@ class AstroPlanet extends Component{
 											), obj.sign)}
 											<span>{signdeg[1]+"'；"}</span>
 											{this.withSignMeaning((
-												<span style={{fontFamily: AstroConst.AstroFont}}>位于&nbsp;{AstroHelper.whichTerm(obj.sign, signdeg[0], _termsTable)}&nbsp;界</span>
+												<span style={{fontFamily: AstroConst.AstroFont}}><span data-horosa-i18n="aspterm">位于&nbsp;</span>{AstroHelper.whichTerm(obj.sign, signdeg[0], _termsTable)}<span data-horosa-i18n="aspterm">&nbsp;界</span></span>
 											), obj.sign)}
 											<span>{signdeg[0] === 29 ? '；位于歧度。' : null}</span>
 										{
@@ -272,7 +272,7 @@ class AstroPlanet extends Component{
 											), obj.antisciaPoint.sign)}
 											<span>{antisigndeg[1]+"'；"}</span>
 											{this.withSignMeaning((
-												<span style={{fontFamily: AstroConst.AstroFont}}>位于&nbsp;{AstroHelper.whichTerm(obj.antisciaPoint.sign, antisigndeg[0], _termsTable)}&nbsp;界</span>
+												<span style={{fontFamily: AstroConst.AstroFont}}><span data-horosa-i18n="aspterm">位于&nbsp;</span>{AstroHelper.whichTerm(obj.antisciaPoint.sign, antisigndeg[0], _termsTable)}<span data-horosa-i18n="aspterm">&nbsp;界</span></span>
 											), obj.antisciaPoint.sign)}
 										</div>
 									</Col>
@@ -287,7 +287,7 @@ class AstroPlanet extends Component{
 											), obj.cantisciaPoint.sign)}
 											<span>{cantisigndeg[1]+"'；"}</span>
 											{this.withSignMeaning((
-												<span style={{fontFamily: AstroConst.AstroFont}}>位于&nbsp;{AstroHelper.whichTerm(obj.cantisciaPoint.sign, cantisigndeg[0], _termsTable)}&nbsp;界</span>
+												<span style={{fontFamily: AstroConst.AstroFont}}><span data-horosa-i18n="aspterm">位于&nbsp;</span>{AstroHelper.whichTerm(obj.cantisciaPoint.sign, cantisigndeg[0], _termsTable)}<span data-horosa-i18n="aspterm">&nbsp;界</span></span>
 											), obj.cantisciaPoint.sign)}
 										</div>
 									</Col>
@@ -400,7 +400,7 @@ class AstroPlanet extends Component{
 									<Row gutter={12}>
 										<Col span={titleSpan}>出界</Col>
 										<Col span={ctSpan} style={{fontFamily: AstroConst.NormalFont}}>
-											+{Number(obj.oobDelta).toFixed(2)}°{obj.id === 'Moon' && obj.oobMode ? (obj.oobMode === 'going' ? '（远行）' : '（回归）') : ''}
+											+{Number(obj.oobDelta).toFixed(2)}°{obj.id === 'Moon' && obj.oobMode ? <span data-horosa-i18n='oob'>{obj.oobMode === 'going' ? '（远行）' : '（回归）'}</span> : ''}
 										</Col>
 									</Row>
 								)

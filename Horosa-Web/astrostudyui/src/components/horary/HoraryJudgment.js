@@ -27,6 +27,7 @@ const CHALDEAN_SEQ = ['saturn', 'jupiter', 'mars', 'sun', 'venus', 'mercury', 'm
 // 映点表实现收编至 divination/horary/antisciaTable.js(快照/UI 单源,orb 同吃 opts.antisciaOrb)。
 
 const TabPane = XQTabs.TabPane;
+// 「完成」(成局与否)、「时空」(应期与方位)在卜卦里另有所指:页签字标英文档分区 horary,不跟全站的「完成 / 时空(时柱旬空)」
 // 古典·接纳/互容（卜卦右栏「古典」tab）：直接读排盘引擎已算的后端 chart.receptions / chart.mutuals，
 // 与「占星·古典」同一套成熟数据（正/邪接纳、正/邪互容、庙旺三分界面尊贵 + 拒绝），不再用前端近似引擎。
 const RECEPTION_REFUSE_TOKENS = ['exile', 'fall'];
@@ -397,7 +398,7 @@ class HoraryJudgment extends Component{
 					</div>
 				</TabPane>
 
-				<TabPane tab="完成" key="perfection">
+				<TabPane tab={<span data-horosa-i18n='horary'>完成</span>} key="perfection">
 					<div className="horosa-divi-judge">
 						<div className="horosa-divi-legend">「完成法」＝两颗征象星怎样接通：① <b>入相位</b>（直接成相）；② <b>光线传递</b>（第三颗星先离开 A、再去接 B，当中间人）；③ <b>光线汇集</b>（两星都去接同一颗较重星）；④ <b>落位</b>。接不上 / 被抢先 / 燃烧 / 刚出相＝难成。下面把所有线索摆出，供你自行判断。</div>
 						<div className="horosa-divi-card">
@@ -544,7 +545,7 @@ class HoraryJudgment extends Component{
 						</div>
 					</TabPane>
 
-					<TabPane tab="时空" key="timing">
+					<TabPane tab={<span data-horosa-i18n='horary'>时空</span>} key="timing">
 					<div className="horosa-divi-judge">
 						<div className="horosa-divi-card">
 							<div className="horosa-divi-card-head">何时（应期）</div>

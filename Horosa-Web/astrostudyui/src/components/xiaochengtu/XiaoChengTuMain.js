@@ -658,7 +658,7 @@ class XiaoChengTuMain extends Component {
 								<div key={g} className={`horosa-cnx-item horosa-xct-gong${g === g0 ? ' is-yong' : ''}`}>
 									<div className="horosa-xct-gong-head">
 										<span className="horosa-xct-gong-num">{g}</span>
-										<span className="horosa-xct-gong-name">{info.gua || DI_PAN[g]}宫</span>
+										<span className="horosa-xct-gong-name">{`${info.gua || DI_PAN[g]}宫`}</span>
 										<span className="horosa-xct-gong-meta">{info.fangwei} · {info.yue}</span>
 										{g === g0 ? <span className="horosa-xct-gong-tag">用宫</span> : null}
 									</div>

@@ -527,7 +527,8 @@ class AstroPrimaryDirection extends Component{
 							<Option value={4}>Field Plane</Option>
 						</Select>
 					</span>
-					<span style={checkGroupStyle}>
+					{/* 顺 / 逆 在这里是主限的顺推 / 逆推(direct / converse),不是行星顺行 / 逆行:单独分区 */}
+					<span style={checkGroupStyle} data-horosa-i18n='pdmotion direction'>
 						<span style={labelStyle}>向运</span>
 						<XQCheckbox
 							style={{ ...checkboxStyle, ...(this.pdInertReason('pdDirect') ? { opacity: 0.5 } : null) }}

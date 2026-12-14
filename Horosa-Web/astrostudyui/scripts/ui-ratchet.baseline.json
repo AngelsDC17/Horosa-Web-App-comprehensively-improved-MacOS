@@ -43,6 +43,7 @@
    "layouts/app/18-ziwei.less": 3,
    "layouts/app/19-cnx-divination.less": 4,
    "layouts/app/20-india-prashna.less": 7,
+   "layouts/app/21b-english.less": 8,
    "layouts/app/22b-tail-fixes.less": 46
   },
   "zIndexLiteral": {},
@@ -53,7 +54,7 @@
    "components/aianalysis/chat/advanced.less": 1,
    "components/astro/IndiaSbcChart.less": 6,
    "components/astro/IndiaTripatakiChart.less": 4,
-   "components/babylon/babylon.less": 2,
+   "components/babylon/babylon.less": 4,
    "components/geomancy/GeomancyMain.less": 35,
    "components/guolao/GuoLaoMoiraPanel.less": 5,
    "components/homepage/PageHeader.less": 10,
@@ -92,6 +93,7 @@
    "layouts/app/19-cnx-divination.less": 22,
    "layouts/app/20-india-prashna.less": 5,
    "layouts/app/21-lingqi.less": 21,
+   "layouts/app/21b-english.less": 6,
    "layouts/app/22b-tail-fixes.less": 9
   },
   "colorLiteral": {

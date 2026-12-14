@@ -155,7 +155,8 @@ class GeomancyMain extends Component{
 		}
 		return (
 			<TechniqueErrorBoundary label="天文地占">
-			<div className={`horosa-huangji-page horosa-astro-redesign horosa-huangji-redesign horosa-geomancy-redesign${embedded ? ' horosa-huangji-embedded' : ''}`} style={pageStyle}>
+			{/* 英文档显示分区:地占十六图名(大吉 / 小吉等)与同页组金口诀的月将同名,先查本页 */}
+			<div data-horosa-i18n='geomancy cnyibu' className={`horosa-huangji-page horosa-astro-redesign horosa-huangji-redesign horosa-geomancy-redesign${embedded ? ' horosa-huangji-embedded' : ''}`} style={pageStyle}>
 				<div className="horosa-astro-layout horosa-astro-redesign-layout horosa-huangji-redesign-layout">
 					<XQSpin spinning={this.state.loading}>
 						<div className="horosa-astro-redesign-grid horosa-huangji-redesign-grid">

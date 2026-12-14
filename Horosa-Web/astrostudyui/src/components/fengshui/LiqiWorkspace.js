@@ -636,7 +636,7 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 		const card = (title, children)=>(<div className="horosa-fengshui-liqi-card"><div className="horosa-fengshui-liqi-card-title">{title}</div>{deepInlineBold(children, 'card')}</div>);
 		// k 兼作默认 key；同一列表内 k 可能重复（如一柱既生扶又冲克）→ 传 rk 显式指定。
 		// v 走行内加粗解析:各派条文数据用 `**要点**` 标重点,直出 JSX 会把星号原样画出来。
-		const row = (k, v, jx, rk)=>(<div className="horosa-fengshui-liqi-row" key={rk || k}><span>{renderInlineBold(k, `k-${rk || k}`)}</span><strong className={JX_CLASS(jx)}>{renderInlineBold(v, `v-${rk || k}`)}</strong></div>);
+		const row = (k, v, jx, rk, i18n)=>(<div className="horosa-fengshui-liqi-row" key={rk || k} data-horosa-i18n={i18n}><span>{renderInlineBold(k, `k-${rk || k}`)}</span><strong className={JX_CLASS(jx)}>{renderInlineBold(v, `v-${rk || k}`)}</strong></div>);
 		// p/patch 亦传右栏：几何自动检测之「采纳此条」须能回写勾选（其余派忽略即可）。
 		if (impl) { return <impl.Panel result={result} ui={{ card, row }} p={regP} patch={regPatch} />; }
 		if (school === 'xuankong') { return renderXuankongPanel(card, row); }
@@ -1088,7 +1088,7 @@ export default function LiqiWorkspace({ school, geo = null, active = true }) {
 					{row('本年犯忌', chk.text, chk.hits.length ? 'bad' : 'good')}
 				</>);
 			})()}
-			{result.course ? card(`日课（${result.course.dayGanZhi}）`, <>{row('建除', result.course.jianChu.name, result.course.jianChu.jx)}{row('黄黑道', `${result.course.huangHei.shen}·${result.course.huangHei.dao}`, result.course.huangHei.jx)}{row('值宿', `${result.course.xiu.name}宿（${result.course.xiu.xiang}）`, result.course.xiu.jx)}</>) : null}
+			{result.course ? card(`日课（${result.course.dayGanZhi}）`, <>{row('建除', result.course.jianChu.name, result.course.jianChu.jx, undefined, 'jianchu')}{row('黄黑道', `${result.course.huangHei.shen}·${result.course.huangHei.dao}`, result.course.huangHei.jx)}{row('值宿', `${result.course.xiu.name}宿（${result.course.xiu.xiang}）`, result.course.xiu.jx)}</>) : null}
 			{/* 日课与造命都须先启用候选日课并选日期；来龙/主命再决定四纲评几纲。未启用时明说缺什么。 */}
 			{!result.zaoming ? card('日课 / 杨公造命', <>
 				{row('尚缺', '候选日课未启用——在左栏切到启用并选定日期后，出建除·黄黑道·值宿日课与造命四纲评分')}

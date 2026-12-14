@@ -722,7 +722,7 @@ class IndiaChartMain extends Component{
 										const EXTRA_AFTER = { jaimini: [karakaField], avastha: [yuddhaField] };
 										const groupBox = (key, title, items)=>(
 											<div key={key} className="horosa-india-variant-group">
-												<div className="horosa-india-variant-group-title">{title}<em className="horosa-india-variant-count">{items.length} 项</em></div>
+												<div className="horosa-india-variant-group-title">{title}<em className="horosa-india-variant-count">{`${items.length} 项`}</em></div>
 												{items}
 											</div>
 										);

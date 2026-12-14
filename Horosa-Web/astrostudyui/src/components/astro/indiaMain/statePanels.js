@@ -390,7 +390,7 @@ export const statePanelMethods = {
 					<div className="horosa-india-av-grid">
 						{rows.map((item)=>(
 							<div className="horosa-india-av-cell" key={item.sign}>
-								<span>{item.label}</span>
+								<span title={item.label}><span data-horosa-i18n='signabbr indiachart'>{item.label}</span></span>
 								<strong>{item.bindu}</strong>
 							</div>
 						))}
@@ -398,8 +398,8 @@ export const statePanelMethods = {
 				</div>
 				<div className="horosa-info-card">
 					<div className="horosa-info-card-title">Bhinna Ashtakavarga（12宫×7曜全展示）</div>
-					<div className="horosa-india-bav-matrix">
-						<div className="horosa-india-bav-row horosa-india-bav-head">
+					<div className="horosa-india-bav-matrix" data-horosa-i18n='bavplanet indiachart'>
+						<div className="horosa-india-bav-row horosa-india-bav-head" data-horosa-i18n='bavsign indiachart'>
 							<span className="horosa-india-bav-rowlabel" />
 							{SIGN_SHORT.map((s, i)=>(<span className="horosa-india-bav-cell is-head" key={`h${i}`}>{s}</span>))}
 						</div>
@@ -424,8 +424,8 @@ export const statePanelMethods = {
 				<div className="horosa-info-card">
 					<div className="horosa-info-card-title">Sodhana 缩减 BAV（Trikona + Ekadhipatya）</div>
 					{sodhana ? (
-						<div className="horosa-india-bav-matrix">
-							<div className="horosa-india-bav-row horosa-india-bav-head">
+						<div className="horosa-india-bav-matrix" data-horosa-i18n='bavplanet indiachart'>
+							<div className="horosa-india-bav-row horosa-india-bav-head" data-horosa-i18n='bavsign indiachart'>
 								<span className="horosa-india-bav-rowlabel" />
 								{SIGN_SHORT.map((s, i)=>(<span className="horosa-india-bav-cell is-head" key={`soh${i}`}>{s}</span>))}
 							</div>
@@ -458,9 +458,9 @@ export const statePanelMethods = {
 						<div className="horosa-info-card-title">Kakshya 分区 prastara（每座 8 段主管是否贡献 bindu · 过运落段命中=吉）</div>
 						<div className="horosa-india-card-note">段序主管:{kakshyaLords.map((l, i)=>`${i + 1}${KAK_LORD_SHORT[l] || l}`).join(' · ')}</div>
 						{BPHS_PLANETS.filter((p)=>Array.isArray(kakshya[p])).map((p)=>(
-							<div className="horosa-india-bav-matrix" key={`kak${p}`}>
-								<div className="horosa-india-bav-row horosa-india-bav-head">
-									<span className="horosa-india-bav-rowlabel">{BAV_PLANET_SHORT[p] || p}</span>
+							<div className="horosa-india-bav-matrix" data-horosa-i18n='bavplanet indiachart' key={`kak${p}`}>
+								<div className="horosa-india-bav-row horosa-india-bav-head" data-horosa-i18n='bavsign indiachart'>
+									<span className="horosa-india-bav-rowlabel" data-horosa-i18n='bavplanet indiachart'>{BAV_PLANET_SHORT[p] || p}</span>
 									{SIGN_SHORT.map((s, i)=>(<span className="horosa-india-bav-cell is-head" key={`kh${p}${i}`}>{s}</span>))}
 								</div>
 								{kakshyaLords.map((lord, li)=>(

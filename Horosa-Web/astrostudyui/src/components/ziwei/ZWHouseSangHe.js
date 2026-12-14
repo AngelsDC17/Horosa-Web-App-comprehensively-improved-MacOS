@@ -6,6 +6,7 @@ import * as GraphHelper from '../graph/GraphHelper';
 import ZWCommHouse from './ZWCommHouse';
 import { isLaiyinPalace } from './ziweiSchools';
 import {randomStr,} from '../../utils/helper';
+import { enFitFontSize, enFitBadgeText } from './zwEnFit';
 // 注:getYearJiang/getTaisui 原用于「点宫后把本命将前/岁前十二神改写成流年神煞」,
 // 该逻辑已按 BUG-H 移除(本命神煞应恒定),故不再 import。
 
@@ -232,7 +233,7 @@ class ZWHouseSangHe extends ZWCommHouse {
 	drawHouseTitleText(group, ord){
 		const name = `${this.effectiveHouseName()}`.replace(/[宫宮]$/, '');   // 活盘:太极点重排后的人事宫名(基类共用)
 		const ganzi = this.houseObj.ganzi || '';
-		const nameSize = Math.max(14, Math.min(ord.w * 0.46, ord.h * 0.54));
+		const nameSize = enFitFontSize(name, ord.w, Math.max(14, Math.min(ord.w * 0.46, ord.h * 0.54)));
 		const ganziSize = Math.max(9, Math.min(ord.w * 0.30, ord.h * 0.28));
 		const cx = ord.x + ord.w / 2;
 		const nameY = ord.y + ord.h * 0.36;
@@ -450,6 +451,7 @@ class ZWHouseSangHe extends ZWCommHouse {
 				.attr('stroke-width', 0.55)
 				.attr('paint-order', 'stroke')
 				.attr('font-weight', 850);
+			enFitBadgeText(huasvg, hua, badgeSize, badgeSize - 2);
 			cursorY += badgeSize + 2;
 		}
 
@@ -480,7 +482,7 @@ class ZWHouseSangHe extends ZWCommHouse {
 				.attr('stroke', 'var(--horosa-gold)')
 				.attr('stroke-width', 1.25)
 				.attr('stroke-linejoin', 'round');
-			const flyFont = Math.max(14, Math.min(17, Math.round(flyW * 0.72)));
+			const flyFont = enFitFontSize(flyBranch, flyW, Math.max(14, Math.min(17, Math.round(flyW * 0.72))));
 			group.append('text')
 				.attr('class', 'horosa-ziwei-kinastro-fly-text')
 				.attr('x', flyMidX)

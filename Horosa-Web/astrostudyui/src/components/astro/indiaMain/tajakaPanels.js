@@ -304,6 +304,8 @@ export const tajakaPanelMethods = {
 					<div className="horosa-info-card-title">星座相位矩阵（Jaimini Rāśi Dṛṣṭi · 行=看方 列=被看 · 每行恰 3 座）</div>
 					{(()=>{
 						const SS = ['白羊', '金牛', '双子', '巨蟹', '狮子', '处女', '天秤', '天蝎', '射手', '摩羯', '水瓶', '双鱼'];
+						// 列头单字与本页八分力矩阵同一套(秤 / 蝎 / 瓶 / 鱼 各自区分;取首字会出两个「天」两个「双」)
+						const SS_SHORT = ['白', '金', '双', '巨', '狮', '处', '秤', '蝎', '射', '摩', '瓶', '鱼'];
 						const MOV = [0, 3, 6, 9], FIX = [1, 4, 7, 10];
 						const aspectsOf = (i)=>{
 							if(MOV.indexOf(i) >= 0){ return FIX.filter((f)=>f !== (i + 1) % 12); }
@@ -312,15 +314,15 @@ export const tajakaPanelMethods = {
 						};
 						return (
 							<div className="horosa-india-bav-matrix is-sign-rows">
-								<div className="horosa-india-bav-row horosa-india-bav-head">
+								<div className="horosa-india-bav-row horosa-india-bav-head" data-horosa-i18n='bavsign indiachart'>
 									<span className="horosa-india-bav-rowlabel" />
-									{SS.map((x, i)=>(<span className="horosa-india-bav-cell is-head" key={`rh${i}`}>{x[0]}</span>))}
+									{SS_SHORT.map((x, i)=>(<span className="horosa-india-bav-cell is-head" title={SS[i]} key={`rh${i}`}>{x}</span>))}
 								</div>
 								{SS.map((rowName, i)=>{
 									const hits = aspectsOf(i);
 									return (
 										<div className="horosa-india-bav-row" key={`rr${i}`}>
-											<span className="horosa-india-bav-rowlabel">{rowName}</span>
+											<span className="horosa-india-bav-rowlabel" title={rowName}><span data-horosa-i18n='signabbr indiachart'>{rowName}</span></span>
 											{SS.map((_, j)=>(
 												<span className="horosa-india-bav-cell" style={{ '--bav': hits.indexOf(j) >= 0 ? 1 : 0 }} key={`rc${i}_${j}`}>
 													{hits.indexOf(j) >= 0 ? '●' : ''}

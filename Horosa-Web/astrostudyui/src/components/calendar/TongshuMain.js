@@ -8,6 +8,7 @@ import { yongshiVerdict } from './tongshuData';
 import { loadTongshuSettings, saveTongshuSettings } from './tongshuStore';
 import { buildTongshuSnapshotText } from './tongshuSnapshot';
 import { buildHuangliDay } from './huangliDay';
+import { EN_KEEP_CLASS } from '../../utils/scriptMode';
 import { donggongDay } from './tongshu/donggong';
 import { qimenDieShuDay } from './tongshu/qimenDieShu';
 import { sanyuanLiexiuDay, sanyuanYearPoints } from './tongshu/sanyuanLiexiu';
@@ -78,7 +79,8 @@ function DonggongDetail({ y, m, d, event }) {
 			<div className='horosa-huangli-section'>
 				<div className='horosa-huangli-section-title'>董公断语{hitEvent ? `（含「${event}」）` : ''}</div>
 				<div className='horosa-huangli-section-body'>
-					<div className={`horosa-tongshu-banyu ${hitEvent ? 'is-hit' : ''}`}>{r.text || '（无）'}</div>
+					{/* 董公断语是古书原文:英文档保持原文(与其它典籍原文同口径);没有断语时的「（无）」照常翻译 */}
+					<div className={`horosa-tongshu-banyu ${hitEvent ? 'is-hit' : ''}${r.text ? ` ${EN_KEEP_CLASS}` : ''}`}>{r.text || '（无）'}</div>
 				</div>
 			</div>
 

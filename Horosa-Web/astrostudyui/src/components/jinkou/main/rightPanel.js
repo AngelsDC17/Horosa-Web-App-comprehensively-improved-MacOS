@@ -305,7 +305,7 @@ export const rightPanelMethods = {
 				{all.map((d, i)=>(
 					<div className={`horosa-jinkou-dong-row ${d.yong ? 'is-yong' : ''}`} key={`dong_${i}`}>
 						<div className="horosa-jinkou-dong-head">
-							<span className="horosa-jinkou-dong-name">{d.type}动{d.kong ? ' · 逢空' : ''}</span>
+							<span className="horosa-jinkou-dong-name">{`${d.type}动${d.kong ? ' · 逢空' : ''}`}</span>
 							<em className="horosa-jinkou-dong-path">{d.group}　{d.from}→{d.to}</em>
 						</div>
 						<div className="horosa-jinkou-dong-text">{d.text}{d.kong ? '（逢空则力减、应迟或事不成）' : ''}</div>
