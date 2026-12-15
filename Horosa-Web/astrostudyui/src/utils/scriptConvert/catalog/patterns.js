@@ -63,6 +63,8 @@ function geoCardPatterns(){
 }
 
 export const PATTERNS = [
+	// 地支相对:合 / 冲 / 刑 / 害 / 破(不是星体相位)
+	[/^([子丑寅卯辰巳午未申酉戌亥])(六合|合|冲|刑|害|破)([子丑寅卯辰巳午未申酉戌亥])$/, (m)=>`${BRANCH_PY[m[1]]} ${{ 六合: 'combines with', 合: 'combines with', 冲: 'clashes with', 刑: 'punishes', 害: 'harms', 破: 'breaks' }[m[2]]} ${BRANCH_PY[m[3]]}`],
 	// 129 年系统的口径行
 	[/^起始星=(.+?)、次序=(.+?)、年制=(.+?)、子限=(.+)$/, (m, tr)=>{
 		const sect = m[1].match(/^区分光体 → (.+)$/);

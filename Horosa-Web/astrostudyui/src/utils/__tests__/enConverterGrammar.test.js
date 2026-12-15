@@ -23,7 +23,8 @@ describe('只写死一个汉字的句式不拆词', ()=>{
 		['运行中', '行运时间', '目标日期'].forEach((s)=>{ expect(toEn(s, 'direction')).not.toMatch(/Period|Travels/); });
 	});
 	it('干支关系照译', ()=>{
-		expect(toEn('亥合寅', 'cnyibu')).toMatch(/^Hai .+ Yin$/);
+		expect(toEn('亥合寅', 'cnyibu')).toBe('Hai combines with Yin');
+		expect(toEn('子刑卯', 'cnyibu')).toBe('Zi punishes Mao');
 		expect(toEn('己日', 'cnyibu')).toBe('Ji Day');
 	});
 });
