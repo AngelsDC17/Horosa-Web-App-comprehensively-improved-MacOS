@@ -3,7 +3,7 @@
 // 读源码的检查读「子模块 + 门面」全集(scripts/source-sets.json)。
 import React from 'react';
 import { AstroFont } from '../../../constants/AstroConst';
-import { signGlyph, PLANET_GLYPH_BY_EN, MALAGASY_NAMES, FIGURE_SLOTS, FIGURE_GROUPS, TENANCY_GRADE_ZH, TENANCY_GRADE_MARK, ELEMENT_ZH_BY_EN, VIA_LINE_ZH, VIA_SIDE_ZH } from './tables';
+import { figureAltName, signGlyph, PLANET_GLYPH_BY_EN, MALAGASY_NAMES, FIGURE_SLOTS, FIGURE_GROUPS, TENANCY_GRADE_ZH, TENANCY_GRADE_MARK, ELEMENT_ZH_BY_EN, VIA_LINE_ZH, VIA_SIDE_ZH } from './tables';
 
 export const shieldViewMethods = {
 	// 当前记号样式:传本设置优先,回落点阵。dots 点阵 / lines 单双线 / bindu_rekha 点线 / tablets 开合片。
@@ -89,7 +89,7 @@ export const shieldViewMethods = {
 											{this.renderDots(f.dots)}
 											<div className="horosa-geomancy-shield-name">
 												<strong>{f.nameZh || f.nameEn || '—'}</strong>
-												<em>{f.displayName || f.nameEn || ''}</em>
+												{figureAltName(f) ? <em>{figureAltName(f)}</em> : null}
 											</div>
 										</div>
 									);

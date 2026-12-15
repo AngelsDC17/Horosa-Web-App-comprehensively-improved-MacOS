@@ -7,6 +7,7 @@ import { fieldsToParams, indiaTransitEventParams } from '../IndiaChart';
 import IndiaTransitEvents from './IndiaTransitEvents';
 import * as AstroConst from '../../../constants/AstroConst';
 import { XQSegmented as Segmented, XQDatePicker as DatePicker, XQInputNumber as InputNumber } from '../../xq-ui';
+import { isUiEnglish } from '../../../utils/uiEnglish';
 import { indiaSnapshotScope } from './optionState';
 import { getJyotish, formatDegree, resolveJyotishChartObj, tajikaYearLordViaLabel, gocharaVedhaBlocker } from './jyotishData';
 
@@ -147,7 +148,7 @@ export const tajakaPanelMethods = {
 							{Object.keys(tj.harshaBala).map((p)=>(
 								<div className="horosa-india-data-row" key={`hb_${p}`}>
 									<strong>{pc(p)}</strong>
-									<span>{Number(tj.harshaBala[p].total).toFixed(1)} 分</span>
+									<span>{`${Number(tj.harshaBala[p].total).toFixed(1)} 分`}</span>
 									<em>{(tj.harshaBala[p].sources || []).map((s)=>Number(s).toFixed(0)).join(' / ')}</em>
 								</div>
 							))}
@@ -369,7 +370,7 @@ export const tajakaPanelMethods = {
 						{rem.table.map((g)=>(
 							<div className="horosa-india-data-row horosa-india-remedy-row" key={g.planet}>
 								<strong>{g.planetCn || g.planet}</strong>
-								<span>{g.gem}（{g.gemEn}）{g.finger ? ` · ${g.finger}` : ''}</span>
+								<span>{isUiEnglish() ? g.gem : <>{g.gem}（{g.gemEn}）</>}{g.finger ? ` · ${g.finger}` : ''}</span>
 								<em>
 									{g.metal || ''}{g.day ? ` · ${g.day}` : ''}{g.mantraCount ? ` · 诵${g.mantraCount}` : ''}
 									{Array.isArray(g.deity) && g.deity.length ? ` · 守护 ${g.deity.join('/')}` : ''}
@@ -665,7 +666,7 @@ export const tajakaPanelMethods = {
 								<div className="horosa-india-data-row" key={it.key}>
 									<strong>{it.label}</strong>
 									<span>{it.signLabel || it.sign}</span>
-									<em>{it.key === 'induLagna' && it.sumKala ? `Kala和 ${it.sumKala} · 第${it.stepS}座` : (it.key === 'varnadaLagna' && it.step ? `A${it.countLagna}/B${it.countHora} · N${it.step}${it.altDiffers ? ` · V法:${it.altSignLabel || it.altSign}` : ''}` : it.sign)}</em>
+									<em>{it.key === 'induLagna' && it.sumKala ? `Kala和 ${it.sumKala} · 第${it.stepS}座` : (it.key === 'varnadaLagna' && it.step ? `A${it.countLagna}/B${it.countHora} · N${it.step}${it.altDiffers ? ` · V法:${it.altSignLabel || it.altSign}` : ''}` : (isUiEnglish() ? '' : it.sign))}</em>
 								</div>
 							))}
 						</div>

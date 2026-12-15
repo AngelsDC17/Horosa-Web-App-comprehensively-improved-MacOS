@@ -428,7 +428,7 @@ export function LiuYaoManualCards({ analysis }){
 		<MCard title="世应 · 卦变 · 动态 · 间爻">
 			{sy ? (
 				<div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '3px 0', flexWrap: 'wrap' }}>
-					<div style={{ width: 60, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>世应关系</div>
+					<div style={{ minWidth: 60, maxWidth: 96, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>世应关系</div>
 					<div style={{ flex: 1 }}>
 						{yaoBox(sy.shiYao, `世${sy.shiPos}`, C.cinnabar)}
 						<MHit tone={REL_TONE[sy.rel]}>{sy.rel || '—'}</MHit>
@@ -440,7 +440,7 @@ export function LiuYaoManualCards({ analysis }){
 			) : null}
 			{gb ? (
 				<div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '3px 0', flexWrap: 'wrap' }}>
-					<div style={{ width: 60, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>卦变</div>
+					<div style={{ minWidth: 60, maxWidth: 96, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>卦变</div>
 					<div style={{ flex: 1 }}>
 						<span style={{ color: C.accent }}>{gb.ben}</span><span style={{ color: C.muted, margin: '0 4px' }}>→</span><span style={{ color: C.accent }}>{gb.bian}</span>
 						<MHit tone={gb.duan.indexOf('成') >= 0 && gb.duan.indexOf('后成') >= 0 ? 'good' : undefined}>{gb.duan}</MHit>
@@ -449,16 +449,17 @@ export function LiuYaoManualCards({ analysis }){
 			) : null}
 			{dt ? (
 				<div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '3px 0', flexWrap: 'wrap' }}>
-					<div style={{ width: 60, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>动态</div>
+					<div style={{ minWidth: 60, maxWidth: 96, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>动态</div>
 					<div style={{ flex: 1 }}>
 						<MHit tone={dt.tai === '独发' ? 'good' : undefined}>{dt.tai}</MHit>
-						<span style={{ color: C.muted, fontSize: 12 }}>{dt.count}爻动{dt.note ? `　${dt.note}` : ''}</span>
+						<span style={{ color: C.muted, fontSize: 'var(--horosa-fs-small)' }}>{`${dt.count} 个爻动`}</span>
+						{dt.note ? <span style={{ color: C.muted, fontSize: 'var(--horosa-fs-small)', marginLeft: 8 }}>{dt.note}</span> : null}
 					</div>
 				</div>
 			) : null}
 			{jy.length ? (
 				<div style={{ display: 'flex', alignItems: 'baseline', gap: 8, padding: '3px 0', flexWrap: 'wrap' }}>
-					<div style={{ width: 60, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>间爻</div>
+					<div style={{ minWidth: 60, maxWidth: 96, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>间爻</div>
 					<div style={{ flex: 1 }}>
 						{jy.map((j) => (
 							<span key={j.pos} style={{ marginRight: 12 }}>
@@ -543,7 +544,7 @@ function RefBlock({ title, children }){
 function RefRow({ k, v, hi, i, n }){
 	return (
 		<div style={{ display: 'flex', padding: '5px 9px', fontSize: 12, background: hi ? C.accentSoft : (i % 2 ? 'transparent' : 'rgba(127,127,127,0.04)'), borderBottom: i < n - 1 ? `1px solid ${C.line}` : 'none' }}>
-			<div style={{ width: 92, flex: '0 0 auto', color: hi ? C.cinnabar : C.label, fontWeight: 600 }}>{k}{hi ? <span style={{ marginLeft: 4 }}><XQCurrentMark />持世</span> : ''}</div>
+			<div style={{ width: 92, flex: '0 0 auto', color: hi ? C.cinnabar : C.label, fontWeight: 600 }}>{k}{hi ? <span style={{ marginLeft: 4 }} data-horosa-i18n="liuyaocurrent"><XQCurrentMark />持世</span> : ''}</div>
 			<div style={{ flex: 1, color: C.text }}>{v}</div>
 		</div>
 	);

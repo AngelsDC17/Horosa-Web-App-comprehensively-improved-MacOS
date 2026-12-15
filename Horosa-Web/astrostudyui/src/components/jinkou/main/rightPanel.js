@@ -421,7 +421,7 @@ export const rightPanelMethods = {
 		return jinkouData.plates.map((row)=>(
 			<div className="horosa-jinkou-info-row" key={`plate_${row.index || row.di}`}>
 					<span>{row.di}</span>
-				<strong>{`天${fmtValue(row.tian)} · 将${fmtValue(row.jiang)} · 神${fmtValue(row.shen)} · 贵${fmtValue(row.gui)}`}</strong>
+				<strong data-horosa-i18n="jkplate cnyibu">{`天${fmtValue(row.tian)} · 将${fmtValue(row.jiang)} · 神${fmtValue(row.shen)} · 贵${fmtValue(row.gui)}`}</strong>
 			</div>
 		));
 	},
@@ -734,7 +734,7 @@ export const rightPanelMethods = {
 		const validPanelTabs = ['overview', 'gods', 'analysis', 'aux', 'topic', 'ref'];
 		const activeKey = validPanelTabs.indexOf(this.state.rightPanelTab) >= 0 ? this.state.rightPanelTab : 'overview';
 		return (
-			<div className="horosa-jinkou-rightpanel-wrap">
+			<div className="horosa-jinkou-rightpanel-wrap" data-horosa-i18n="cnyibu jinkoupanel">
 			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-jinkou-tabs">
 				<TabPane tab="概览" key="overview">
 					{this.renderOverviewAll(jinkouData, displayRunYear, appliedBirth, chartFields)}

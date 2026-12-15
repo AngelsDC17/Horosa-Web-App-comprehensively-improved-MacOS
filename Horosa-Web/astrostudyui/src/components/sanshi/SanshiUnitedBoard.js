@@ -769,7 +769,7 @@ export default function SanshiUnitedBoard(props){
 			<div className={styles.middleWrap} style={shrink < 1 ? { width: shownSize, height: shownSize, maxWidth: '100%', overflow: 'hidden' } : { width: boardSize, maxWidth: '100%' }}>
 				<div className={styles.middleBoard} style={shrink < 1 ? { width: boardSize, height: boardSize, transform: `scale(${shrink})`, transformOrigin: '0 0' } : { width: boardSize, height: boardSize }}>
 					{renderBoardSvg()}
-					<div className={styles.boardLayer}>
+					<div className={`${styles.boardLayer} horosa-glyph-board`}>
 						{renderOuterMarks(outerData, midFont, boardSize)}
 						{renderLiuRengMarks(lrLayout, midFont, boardSize)}
 						{qmBlocks}

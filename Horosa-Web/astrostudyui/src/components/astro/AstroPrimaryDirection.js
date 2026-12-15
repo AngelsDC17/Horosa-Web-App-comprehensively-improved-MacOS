@@ -18,6 +18,7 @@ import { settingsStateMethods } from './primaryDirection/settingsState';
 import { lensMethods } from './primaryDirection/lens';
 import { filterMethods } from './primaryDirection/filters';
 import { rowTextMethods } from './primaryDirection/rowText';
+import { subscribeUiScript } from '../../utils/uiEnglish';
 export { pdPromFilterMatch, directionRowAspectHand } from './primaryDirection/rowLabels';
 
 const Option = Select.Option;
@@ -117,7 +118,13 @@ class AstroPrimaryDirection extends Component{
 
 		}
 
+	componentDidMount(){
+		// 促发 / 应星两列英文档按英文语序出整句:切换显示语言要重画
+		this._detachScript = subscribeUiScript(()=>this.forceUpdate());
+	}
+
 	componentWillUnmount(){
+		if(this._detachScript){ this._detachScript(); this._detachScript = null; }
 		if(this._toolbarRO){
 			try{ this._toolbarRO.disconnect(); }catch(e){ /* noop */ }
 			this._toolbarRO = null;

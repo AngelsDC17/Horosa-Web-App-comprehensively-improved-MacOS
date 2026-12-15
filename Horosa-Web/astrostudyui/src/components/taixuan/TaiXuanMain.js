@@ -503,9 +503,9 @@ class TaiXuanMain extends Component{
 					<div className="horosa-huangji-board-time">{`${fmtValue(pan.dateStr)} ${fmtValue(pan.hour)}时`}</div>
 				</div>
 				<div className="horosa-huangji-meta-grid horosa-taixuan-meta-grid">
-					<div><span>首</span><strong>{fmtValue(tx.gua && tx.gua.name)}</strong></div>
+					<div><span>首</span><strong data-horosa-i18n='txhead cnyibu'>{fmtValue(tx.gua && tx.gua.name)}</strong></div>
 					<div><span>起筮时段</span><strong>{fmtValue(tx.period)}</strong></div>
-					<div><span>玄首</span><strong>{fmtValue(xh.number)}，{fmtValue(xh.relation)}</strong></div>
+					<div><span data-horosa-i18n='txlabel cnyibu'>玄首</span><strong>{fmtValue(xh.number)}，{fmtValue(xh.relation)}</strong></div>
 					<div><span>星宿</span><strong>{fmtValue(tx.starLodge && tx.starLodge.text)}</strong></div>
 					<div><span>方州部家</span><strong>{fmtValue(tx.head)}</strong></div>
 					<div><span>休咎</span><strong>{fmtValue(xh.judgment)}</strong></div>
@@ -559,8 +559,8 @@ class TaiXuanMain extends Component{
 				<div className="horosa-huangji-info-heading">{section.title}</div>
 				{(section.rows || []).map((row, idx)=>(
 					<div className="horosa-huangji-info-row" key={`${section.title}_${row.label}_${idx}`}>
-						<span>{row.label}</span>
-						<strong className={section.title === '表' ? EN_KEEP_CLASS : undefined}>{fmtValue(row.value)}</strong>
+						<span data-horosa-i18n={section.title === '玄首' ? 'txlabel cnyibu' : undefined}>{row.label}</span>
+						<strong className={section.title === '表' ? EN_KEEP_CLASS : undefined} data-horosa-i18n={row.label === '首' ? 'txhead cnyibu' : undefined}>{fmtValue(row.value)}</strong>
 					</div>
 				))}
 			</div>

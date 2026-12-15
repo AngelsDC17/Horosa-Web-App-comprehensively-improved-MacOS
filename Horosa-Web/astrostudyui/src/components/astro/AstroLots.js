@@ -128,7 +128,7 @@ class AstroLots extends Component{
 									<Col span={titleSpan}>落宫</Col>
 									<Col span={ctSpan} style={{fontFamily: AstroConst.NormalFont}}>
 										{this.withHouseMeaning((
-											<span>{AstroText.AstroMsg[obj.house]}</span>
+											<span data-horosa-i18n="housenum">{AstroText.AstroMsg[obj.house]}</span>
 										), obj.house)}
 									</Col>
 								</Row>

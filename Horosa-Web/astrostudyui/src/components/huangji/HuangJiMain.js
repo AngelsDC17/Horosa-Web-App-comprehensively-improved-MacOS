@@ -981,7 +981,7 @@ class HuangJiMain extends Component{
 			pageStyle = { height, minHeight: height, overflow: 'hidden' };
 		}
 		return (
-			<div className={`horosa-huangji-page horosa-astro-redesign horosa-huangji-redesign${embedded ? ' horosa-huangji-embedded' : ''}`} style={pageStyle}>
+			<div className={`horosa-huangji-page horosa-astro-redesign horosa-huangji-redesign${embedded ? ' horosa-huangji-embedded' : ''}`} style={pageStyle} data-horosa-i18n='huangji cnyibu'>
 				<div className="horosa-astro-layout horosa-astro-redesign-layout horosa-huangji-redesign-layout">
 					<XQSpin spinning={this.state.loading}>
 						<div className="horosa-astro-redesign-grid horosa-huangji-redesign-grid">

@@ -3,6 +3,7 @@ import { Button, Card, Checkbox, DatePicker, TimePicker, Drawer, Empty, Input, I
 import moment from 'moment';
 import XQIcon from '../xq-icons';
 import { scriptFilterBy } from '../../utils/scriptMode';
+import { useUiEnglish } from '../../utils/uiEnglish';
 import { safeJsonParseFromStorage, safeJsonStringifyToStorage } from '../../utils/safeStorage';
 import { parseQuickDigitsForFormat, pickerDigitsLength, QUICK_DIGITS_ERROR_PREFIX } from '../../utils/quickDateTimeDigits';
 import { pointerLocalRatio } from '../../utils/zoomDomain';
@@ -283,6 +284,17 @@ export function useSegmentedWrap(containerRef, deps = []){
 		const measure = ()=>{
 			const btns = el.querySelectorAll('.ant-radio-button-wrapper');
 			if(!btns.length){ return; }
+			// 已换成下拉(英文档放不下时,见 XQSegmented):各项按单行自然宽隐藏排着,合计放得下一行就换回分段
+			if(el.classList.contains('xq-segmented-select-mode')){
+				const avail = el.getBoundingClientRect().width;
+				if(avail > 0){
+					let sum = 0;
+					btns.forEach((b)=>{ sum += b.getBoundingClientRect().width; });
+					const next = sum <= avail - 1 ? 0 : 2;
+					setWrapped((w)=>(w === next ? w : next));
+				}
+				return;
+			}
 			// 有排版引擎(控件真有布局宽):试排定档
 			if(el.clientWidth > 0){
 				const next = segmentedTrialLevel(el);
@@ -347,6 +359,10 @@ export function XQSegmented({value, options, onChange, className = '', size = 's
 	const thumb = useSlidingIndicator(groupRef, '.ant-radio-button-wrapper-checked', [value, optionCount, wrapped]);
 	const folded = wrapped === 1 || wrapped === 2;
 	const sliding = thumb.ready && !folded;
+	// 英文档:一行放不下(要折成两列 / 一项一行)就整组换成单选下拉 —— 英文译名常比中文长两三倍,折行的分段既难读又占高。
+	// 各项照旧排在组里(隐藏、按单行自然宽),供上面的量法判断什么时候又放得下;值与 onChange(e.target.value)口径不变
+	const en = useUiEnglish();
+	const selectMode = en && folded;
 	return (
 		<Radio.Group
 			ref={groupRef}
@@ -358,7 +374,7 @@ export function XQSegmented({value, options, onChange, className = '', size = 's
 			style={style}
 			name={name}
 			{...ariaProps}
-			className={`xq-segmented ${sliding ? 'xq-segmented-sliding' : ''} ${disabled ? 'xq-segmented-disabled' : ''} ${segmentedLevelClass(wrapped)} ${className}`.trim().replace(/\s+/g, ' ')}
+			className={`xq-segmented ${sliding ? 'xq-segmented-sliding' : ''} ${disabled ? 'xq-segmented-disabled' : ''} ${selectMode ? 'xq-segmented-select-mode' : segmentedLevelClass(wrapped)} ${className}`.trim().replace(/\s+/g, ' ')}
 		>
 			{sliding ? (
 				<span
@@ -368,8 +384,24 @@ export function XQSegmented({value, options, onChange, className = '', size = 's
 				/>
 			) : null}
 			{(options || []).map((item)=>(
-				<Radio.Button key={item.value} value={item.value} disabled={item.disabled}>{item.label}</Radio.Button>
+				<Radio.Button key={item.value} value={item.value} disabled={item.disabled} tabIndex={selectMode ? -1 : undefined}>{item.label}</Radio.Button>
 			))}
+			{selectMode ? (
+				<XQSelect
+					key="__xq-segmented-select"
+					className="xq-segmented-select"
+					size={size === 'small' ? 'small' : undefined}
+					value={value}
+					disabled={disabled}
+					aria-label={ariaProps['aria-label']}
+					aria-labelledby={ariaProps['aria-labelledby']}
+					onChange={(v)=>{ if(onChange){ onChange({ target: { value: v } }); } }}
+				>
+					{(options || []).map((item)=>(
+						<Select.Option key={item.value} value={item.value} disabled={item.disabled}>{item.label}</Select.Option>
+					))}
+				</XQSelect>
+			) : null}
 		</Radio.Group>
 	);
 }

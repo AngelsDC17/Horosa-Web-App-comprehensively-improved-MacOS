@@ -233,8 +233,8 @@ describe('对照器 toEn', ()=>{
 		expect(toEn('12.5 岁')).toBe('age 12.5');
 		expect(toEn('小限上升落本命第 3 宫')).toBe('Profected Ascendant in natal House 3');
 		expect(toEn('权杖一')).toBe('Ace of Wands');
-		expect(toEn('钱币三')).toBe('3 of Pentacles');
-		expect(toEn('圣杯十')).toBe('10 of Cups');
+		expect(toEn('钱币三')).toBe('Three of Pentacles');
+		expect(toEn('圣杯十')).toBe('Ten of Cups');
 		expect(toEn('宝剑王后')).toBe('Queen of Swords');
 		expect(toEn('未時')).toBe('Wei Hour');
 		expect(toEn('癸未时')).toBe('Gui Wei Hour');
@@ -294,7 +294,7 @@ describe('对照器 toEn', ()=>{
 		expect(toEn('癸命进禄', 'calendar')).toBe('Gui Chart Advancing Lu');
 		expect(toEn('坎(北)、离(南)、中宫', 'calendar')).toBe('Kan (N), Li (S), Center Palace');
 		expect(toEn('离(南)（午）', 'calendar')).toBe('Li (S) (Wu)');
-		expect(toEn('坎(北)、甲', 'calendar')).toBe('坎(北)、甲');   // 列表里混进非方位的不吃
+		expect(toEn('坎(北)、某某', 'calendar')).toBe('坎(北)、某某');   // 列表里混进认不出的词:整条不动
 		// 宿度 / 太玄方州部家 / 农历日期带「日」/ 印占民用日
 		expect(toEn('軫十五度')).toBe('Zhen 15°');
 		expect(toEn('三方一州二部二家')).toBe('Region 3, Province 1, Department 2, Family 2');
@@ -332,7 +332,7 @@ describe('对照器 toEn', ()=>{
 		expect(toEn('丑克癸', 'liureng')).toBe('Chou controls Gui');
 		expect(toEn('三传丑→寅→卯尽入四课上神', 'liureng')).toBe("Three Transmissions Chou→Yin→Mao all among the Four Lessons' upper spirits");
 		expect(toEn('丑克癸', 'astrochart')).toBe('丑克癸');
-		expect(toEn('始擊內宮擊', 'taiyi')).toBe('Shi Ji (Inner Palace)');
+		expect(toEn('始擊內宮擊', 'taiyi')).toBe('Shi Ji strikes Tai Yi from the inner palace');
 		expect(toEn('客大將與客參將提太乙', 'taiyi')).toBe('Guest Great General and Guest Aide General flank Tai Yi');
 		expect(toEn('陰遁六十二局', 'taiyi')).toBe('Yin Dun Ju 62');
 		expect(toEn('7驚', 'taiyi')).toBe('7驚');
@@ -358,7 +358,7 @@ describe('对照器 toEn', ()=>{
 		expect(toEn('2宫主与4宫主同座')).toBe('Lords of H2 and H4 in the same sign');
 		expect(toEn('或金星在角宫')).toBe('or Venus in a kendra');
 		expect(toEn('第2宫主水星位于第4宫')).toBe('Lord of H2 (Mercury) in H4');
-		expect(toEn('太阳与火星星座交换')).toBe('Sun–Mars sign exchange');
+		expect(toEn('太阳与火星星座交换')).toBe('Sun and Mars exchange signs');
 		// 八字五行三维小签、运限条十神缩写与小运竖字;印占矩阵缩写按分区;性别「女」在宿名页不译成 Female
 		expect(toEn('得令(旺)')).toBe('In Season (Prosperous)');
 		expect(toEn('失令(囚)')).toBe('Out of Season (Confined)');
@@ -411,7 +411,7 @@ describe('对照器 toEn', ()=>{
 		expect(toEn('-2度56分')).toBe('-2°56′');
 		expect(toEn('4.4岁-14.4岁')).toBe('age 4.4–14.4');
 		expect(toEn('双子1')).toBe('Gemini 1');
-		expect(toEn('权杖2')).toBe('2 of Wands');
+		expect(toEn('权杖2')).toBe('Two of Wands');
 		expect(toEn('下午9')).toBe('9 PM');
 		expect(toEn('6爻')).toBe('Line 6');
 		expect(toEn('第27旬')).toBe('Decan 27');
@@ -422,8 +422,8 @@ describe('对照器 toEn', ()=>{
 		expect(toEn('设置。显示')).toBe('Settings. Display');
 	});
 
-	it('纪年「2026 年」不套「n 年」;中文序数宫只认一到十二', ()=>{
-		expect(toEn('2026 年')).toBe('2026 年');
+	it('纪年「2026 年」按公历年、不套「n 年」(年数);中文序数宫只认一到十二', ()=>{
+		expect(toEn('2026 年')).toBe('2026');
 		expect(toEn('第十二宫')).toBe('House 12');
 		expect(toEn('第十宫')).toBe('House 10');
 		expect(toEn('第一二宫')).toBe('第一二宫');
@@ -504,7 +504,7 @@ describe('英文档:页面分区与符号字体', ()=>{
 		expect(document.getElementById('out').textContent).toBe('日');
 		expect(seen).toContainEqual(['日', 'astrochart']);
 		expect(seen).toContainEqual(['日', 'nav']);      // 显式分区盖过所在面板
-		expect(seen).toContainEqual(['日', 'bazi']);
+		expect(seen).toContainEqual(['日', 'bazi glyphtext']);   // 盘图以外的节点带「单字也译」标记
 		expect(seen).toContainEqual(['日', undefined]);
 	});
 
@@ -524,9 +524,9 @@ describe('英文档:页面分区与符号字体', ()=>{
 			+ '<div role="tab" id="horosa-main-tab-ziwei" aria-selected="true"></div><span id="chrome">月</span>'
 			+ '<div id="horosa-main-panel-ziwei"><span>日</span></div></div><div class="ant-tooltip"><span id="tip">星</span></div>';
 		await applyScriptMode(UI_EN);
-		expect(seen).toContainEqual(['星', 'ziwei']);
+		expect(seen).toContainEqual(['星', 'ziwei glyphtext']);
 		expect(seen).toContainEqual(['月', undefined]);
-		expect(seen).toContainEqual(['日', 'ziwei']);
+		expect(seen).toContainEqual(['日', 'ziwei glyphtext']);
 	});
 
 	it('对照器:分区对照先于全站对照,只在该区生效', ()=>{
@@ -534,7 +534,7 @@ describe('英文档:页面分区与符号字体', ()=>{
 		expect(toEn('六合', 'liureng')).toBe('Liu He');   // 六壬里是天将
 		expect(toEn('六合')).toBe('六合');                 // 区外不猜
 		expect(toEn('太阳', 'ziwei')).toBe('Tai Yang');    // 紫微里是星曜
-		expect(toEn('火', 'astrochart')).toBe('火');       // 西洋页不认单字五行
+		expect(toEn('火', 'astrochart')).toBe('Mars');     // 西洋页的单字「火」是火星,不是五行
 		expect(toEn('火', 'bazi')).toBe('Fire');
 		expect(toEn('命', 'nav')).toBe('Destiny');
 		expect(toEn('命')).toBe('命');

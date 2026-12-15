@@ -27,7 +27,7 @@ import XQIcon from '../xq-icons';
 import { getLayoutViewportHeight } from '../../utils/shellZoom';   // 版面尺寸一律读布局域(壳缩放下 documentElement.client* 恒为物理域)
 import { matchesUserQuery } from '../../utils/scriptMode';
 import { renderBirthPlaceCell } from '../common/BirthPlaceCell';
-import { renderRecordNameCell } from '../common/RecordNameCell';
+import { renderRecordNameCell, renderTrashNameCell } from '../common/RecordNameCell';
 const Option = XQSelect.Option;
 
 const primaryActionIconStyle = {
@@ -1124,7 +1124,7 @@ class ChartList extends Component{
 								pagination={false}
 								scroll={{ y: 320 }}
 								columns={[
-									{ title: '姓名', dataIndex: 'name', key: 'name' },
+									{ title: '姓名', dataIndex: 'name', key: 'name', render: renderTrashNameCell },
 									{ title: '出生时间', dataIndex: 'birth', key: 'birth', width: 165 },
 									{ title: '删除时间', dataIndex: 'deletedAt', key: 'deletedAt', width: 165 },
 									{ title: '操作', key: 'op', width: 140, render: (text, rec)=>(

@@ -8,6 +8,7 @@ import { appendPlanetHouseInfoById, splitPlanetHouseInfoText, } from '../../util
 import { buildMeaningTipByCategory, } from './AstroMeaningData';
 import { termsTableForVariant } from '../../divination/data/hellenisticData';
 import { isMeaningEnabled, wrapWithMeaning, } from './AstroMeaningPopover';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import styles from '../../css/styles.less';
 import { XQCard as Card } from '../xq-ui';
 import { readGlobalSetupField } from '../../utils/globalSetupStore';
@@ -18,6 +19,15 @@ const PLANET_PHASE_LABEL = { cazimi: '核心', combust: '焦伤', underBeams: '�
 const PLANET_PHASIS_EVENT_LABEL = { morningRising: '晨星初现', eveningSetting: '昏星初没' };
 
 class AstroPlanet extends Component{
+
+	componentDidMount(){
+		// 英文档的恒星名按西文通名出(见 genPlanetsDom),切显示语言要重画
+		this._offUiScript = subscribeUiScript(()=>this.forceUpdate());
+	}
+
+	componentWillUnmount(){
+		if(this._offUiScript){ this._offUiScript(); }
+	}
 
 	constructor(props) {
 		super(props);
@@ -61,7 +71,7 @@ class AstroPlanet extends Component{
 			<span>
 				<span style={{fontFamily: AstroConst.AstroFont}}>{one.label}</span>
 				{one.info ? <span style={{fontFamily: AstroConst.NormalFont}}>{`(${one.info})`}</span> : null}
-				<span style={{fontFamily: AstroConst.NormalFont}}>{`(${AstroText.AstroTxtMsg[objid] || objid})`}</span>
+				<span data-horosa-i18n="astropt" style={{fontFamily: AstroConst.NormalFont}}>{`(${AstroText.AstroTxtMsg[objid] || objid})`}</span>
 			</span>
 		);
 		return this.withPlanetMeaning(titleNode, objid);
@@ -193,7 +203,8 @@ class AstroPlanet extends Component{
 			if(stars){
 				starsDom = stars.map((item)=>{
 					let stardeg = AstroHelper.splitDegree(item[2])
-					let sname = item.length > 4 ? item[4] : AstroText.AstroMsg[item[0]];
+					// 英文档用恒星的西文通名(中文星官名如「侯」不再译一遍)
+					let sname = (item.length > 4 && !isUiEnglish()) ? item[4] : (isUiEnglish() ? item[0] : AstroText.AstroMsg[item[0]]);
 					return (
 						<div key={item[0]}>
 							{sname}：
@@ -247,7 +258,7 @@ class AstroPlanet extends Component{
 									<Col span={titleSpan}>落宫</Col>
 									<Col span={ctSpan} style={{fontFamily: AstroConst.NormalFont}}>
 										{this.withHouseMeaning((
-											<span>{AstroText.AstroMsg[obj.house]}</span>
+											<span data-horosa-i18n="housenum">{AstroText.AstroMsg[obj.house]}</span>
 										), obj.house)}
 									</Col>
 								</Row>

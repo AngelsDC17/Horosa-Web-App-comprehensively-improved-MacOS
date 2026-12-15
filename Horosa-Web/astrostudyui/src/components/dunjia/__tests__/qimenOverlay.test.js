@@ -346,7 +346,7 @@ describe('十二建星外环(奇门页)', ()=>{
 		const on = panAt({ showJianChu: true });
 		const html = renderToStaticMarkup(<DunJiaBoard pan={on} boardScale={0.85} onToggleJianChu={()=>{}} />);
 		expect((html.match(/data-jianchu="/g) || []).length).toBe(12);
-		expect(html).toMatch(/horosa-dunjia-grid-wrap has-ring" style="position:relative;width:662px;height:662px/);
+		expect(html).toMatch(/horosa-dunjia-grid-wrap [^"]*has-ring" style="position:relative;width:662px;height:662px/);
 		expect(html).toMatch(/horosa-qimen-ring-stage" style="position:absolute;left:0;top:0;width:742px;height:742px;transform:scale\(0\.892/);
 		expect(html).toMatch(/aria-pressed="true"[^>]*>(<span>)?十二建星/);
 		const off = renderToStaticMarkup(<DunJiaBoard pan={panAt({})} boardScale={0.85} onToggleJianChu={()=>{}} />);

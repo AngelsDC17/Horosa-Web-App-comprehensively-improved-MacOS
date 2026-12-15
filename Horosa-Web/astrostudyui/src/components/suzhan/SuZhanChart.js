@@ -6,6 +6,7 @@ import * as SZConst from './SZConst';
 import SZChart from './SZChart';
 import { chartDrawGuardEnabled } from '../../utils/perfFlags';
 import { buildChartDrawSig, sameChartDrawSig, chartDrawnAtNonZeroSize, watchChartAppearance } from '../../utils/chartDrawGuard';
+import { subscribeUiScript } from '../../utils/uiEnglish';
 import { getEffectiveScale, visualFloorPx } from '../../utils/zoomDomain';
 import { createDeferredResizeObserver } from '../../utils/deferredResizeObserver';
 import { viewportRemainHeight } from '../../utils/viewportCap';   // 「盘按窗口底封顶」单源(整页可滚时不封顶)
@@ -260,6 +261,8 @@ class SuZhanChart extends Component{
 		this.mounted = true;
 		// 主题重画(单源订阅):forceUpdate 刷新 svg 底色内联样式,render 内 drawChart 按新调色板重建
 		this._detachAppearance = watchChartAppearance(()=>{ if(!this.mounted){ return; } this._lastDrawnSig = null; this.forceUpdate(); });
+		// 中宫文字中 / 英两档行数不同:切换显示语言要重画
+		this._detachScript = subscribeUiScript(()=>{ if(!this.mounted){ return; } this._lastDrawnSig = null; this.drawChart(); });
 		window.addEventListener('resize', this.handleResize);
 		d3.select('body').append('div').attr('id', this.state.tooltipId);
 		this.updateSquareSide();
@@ -281,6 +284,7 @@ class SuZhanChart extends Component{
 	componentWillUnmount() {
 		this.mounted = false;
 		if(this._detachAppearance){ this._detachAppearance(); this._detachAppearance = null; }
+		if(this._detachScript){ this._detachScript(); this._detachScript = null; }
 		window.removeEventListener('resize', this.handleResize);
 		if(this.squareMeasureFrame !== null && window.cancelAnimationFrame){
 			window.cancelAnimationFrame(this.squareMeasureFrame);
@@ -351,6 +355,7 @@ class SuZhanChart extends Component{
 			return (
 				<svg
 					id={this.state.chartid}
+					data-horosa-i18n='suzhan'
 					className={chartClassName}
 					width={isSquareChart ? (this.state.lockedSide || 740) : undefined}
 					height={isSquareChart ? (this.state.lockedSide || 740) : undefined}

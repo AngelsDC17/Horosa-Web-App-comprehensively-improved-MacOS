@@ -150,14 +150,14 @@ export default class ZodiacRing extends React.Component {
 					return (
 						<g data-zodiac-gc="1">
 							<line x1={x0} y1={y0} x2={x1} y2={y1} stroke={ACCENT} strokeWidth={2.2}><title>银心</title></line>
-							<text x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(12, Math.max(10, outer * 0.022))} fill={ACCENT}>银心</text>
+							<text x={lx} y={ly} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(12, Math.max(10, outer * 0.022))} fill={ACCENT} data-horosa-i18n="gcshort">银心</text>
 						</g>
 					);
 				})() : null}
 				{versionLabel ? (
 					<g>
-						<text x={center} y={center - outer * 0.04} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(24, Math.max(14, outer * 0.042))} fontWeight={600} fill="var(--horosa-text)" letterSpacing="0.06em">{versionLabel}</text>
-						<text x={center} y={center + outer * 0.045} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(13, Math.max(11, outer * 0.024))} fill="var(--horosa-text-soft)">外圈所选版本 · 内圈回归十二座</text>
+						<text ref={svgFitRef(2 * (tropicalInner - outer * 0.17), 10)} x={center} y={center - outer * 0.04} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(24, Math.max(14, outer * 0.042))} fontWeight={600} fill="var(--horosa-text)" letterSpacing="0.06em">{versionLabel}</text>
+						<text ref={svgFitRef(2 * (tropicalInner - outer * 0.17), 8)} x={center} y={center + outer * 0.045} textAnchor="middle" dominantBaseline="central" fontSize={Math.min(13, Math.max(11, outer * 0.024))} fill="var(--horosa-text-soft)">外圈所选版本 · 内圈回归十二座</text>
 					</g>
 				) : null}
 			</svg>

@@ -514,7 +514,7 @@ class XiaoChengTuMain extends Component {
 								<HexGlyph hex={qi.ben} dongYaos={qi.dongYaos}/>
 								<HexGlyph hex={qi.zhi}/>
 							</span>
-							本卦 {qi.ben.name} 之 {qi.zhi.name}
+							<span data-horosa-i18n='xctseq cnyibu'>本卦 {qi.ben.name} 之 {qi.zhi.name}</span>
 						</div>
 						<div className="horosa-cnx-board-kicker">洛书九宫 · 天盘布卦{(qi.dongYaos || []).length ? ` · 动爻 ${qi.dongYaos.join('、')}` : ' · 无动爻'}</div>
 					</div>
@@ -535,7 +535,7 @@ class XiaoChengTuMain extends Component {
 						return (
 							<div key={g} className={`horosa-cnx-cell horosa-xct-cell${isYong || step ? ' is-active' : ''}`}>
 								{(isYong || step) ? (
-									<div className="horosa-cnx-cell-seqs">
+									<div className="horosa-cnx-cell-seqs" data-horosa-i18n="xctseq cnyibu">
 										{isYong ? <span className="horosa-cnx-seq is-1">用宫</span> : null}
 										{step ? <span className={`horosa-cnx-seq is-step is-${Math.min(step, 3)}`}>推{step}</span> : null}
 									</div>

@@ -25,6 +25,7 @@ import { tajakaPanelMethods } from './indiaMain/tajakaPanels';
 import { statePanelMethods } from './indiaMain/statePanels';
 import { prashnaPanelMethods } from './indiaMain/prashnaPanels';
 import { shortOptionLabel } from '../../utils/shortOptionLabel';
+import { subscribeUiScript } from '../../utils/uiEnglish';
 // 对外导出面不变:搬进子模块的导出原样重导出
 export { DASHA_SEED_OPTIONS, INDIA_OPTION_FIELD_STATE_MAP, seedIndiaOptionState } from './indiaMain/optionState';
 
@@ -362,6 +363,7 @@ class IndiaChartMain extends Component{
 
 	componentDidMount(){
 		this._mounted = true;
+		this._offUiScript = subscribeUiScript(()=>{ if(this._mounted){ this.forceUpdate(); } });   // 大运 / 占问 / 状态各栏的英文整句随语言重出
 		let hook = this.state.hook;
 		if(hook[this.state.currentTab].fun){
 			hook[this.state.currentTab].fun()
@@ -373,6 +375,7 @@ class IndiaChartMain extends Component{
 
 	componentWillUnmount(){
 		this._mounted = false;
+		if(this._offUiScript){ this._offUiScript(); this._offUiScript = null; }
 	}
 
 	componentDidUpdate(prevProps, prevState){

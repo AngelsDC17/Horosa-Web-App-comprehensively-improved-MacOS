@@ -555,7 +555,7 @@ class DateTimeSelector extends Component{
 		let opts = []
 		for(let i=0; i<60; i++){
 			let opt = (
-				<Option value={i} key={i}>{i}分</Option>
+				<Option value={i} key={i}><span data-horosa-i18n='dtminute'>{`${i}分`}</span></Option>
 			);
 			opts.push(opt);
 		}
@@ -566,7 +566,8 @@ class DateTimeSelector extends Component{
 				placeholder='分' showSearch
 				value={this.datetime.minute} 
 				onChange={this.changeMinute} 
-				filterOption={this.filterOption}
+				// 分钟项的文字包在标记层里(按分钟译),搜索按数值配
+				filterOption={(input, option)=>matchesUserQuery(`${option.props.value}分`, input)}
 			>
 				{opts}
 			</Select>

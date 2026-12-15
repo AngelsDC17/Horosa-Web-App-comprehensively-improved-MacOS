@@ -6,8 +6,25 @@
 /* eslint-disable quote-props */
 // 星盘释义浮窗的长文(AstroMeaningData 两段参考文)逐行对照:浮窗渲染前整行换(见 AstroMeaningPopover),键是原文一行
 import ASTRO_MEANING_LINES from './en/astroMeaning.json';
+import { BRANCH_PY, ELEM5_EN, TY_GOD12, HEX_PY } from './catalog/common';
+export { PATTERN_MISS } from './catalog/common';
+export { TPL_MAPS, TEMPLATES } from './catalog/templates';
+export { PATTERNS } from './catalog/patterns';
 
 export const PHRASES = {
+	// 古典页「围攻详断」的短标签(框里一行放得下)
+	'日木制约·凶减半': '☉/♃ restraint · harm halved',
+	// 择日红线标题(整句按「：」切出的前半)与状态词
+	陷弱: 'debilitated', '月亮逢冲（180°）': 'Moon opposed (180°)', '临近新/满月': 'Near new / full Moon', 火星合命度: 'Mars conjunct the Ascendant degree',
+	火星刑命度: 'Mars square the Ascendant degree', 南交点近上升: 'South Node near the Ascendant', '天王星在 1 或 7 宫': 'Uranus in the 1st or 7th',
+	'埃及凶日（中世纪历书 24 凶日之一）': 'Egyptian day (one of the 24 unlucky days of medieval almanacs)',
+	'凶星交映日/月/用事星须防': 'beware of malefic parans with the Sun, Moon or significator',
+	// 中文不同、英文本会撞成同一词的几组:按学术通行写法分开(同页并见时读者分不清)
+	食分: 'Eclipse Magnitude',                                  // 星等 = (stellar) Magnitude
+	天荫: 'Tian Yin (Shade)', 天印: 'Tian Yin (Seal)',          // 七政十二天星里两颗不同的星,拼音同音
+	的杀: 'Di Sha (Target)', 地杀: 'Di Sha (Earth)',
+	玉林市: 'Yulin (Guangxi)', 榆林市: 'Yulin (Shaanxi)',
+	近世学派置换: 'Golden Dawn Permutation',
 	// ── 品牌 / 导航分组 ─────────────────────────────────────────────
 	'星阙': 'Horosa',
 	'星阙 Horosa': 'Horosa',
@@ -411,7 +428,7 @@ export const PHRASES = {
 	'核心': 'Core',
 	'亲属': 'Relatives',
 	'野逸': 'Feral',
-	'游走': 'Wandering',
+	'游走': 'Peregrine',
 	'围攻': 'Besieged',
 	'宫主': 'House ruler',
 	'托勒密': 'Ptolemy',
@@ -469,7 +486,7 @@ export const PHRASES = {
 	'宫头座': 'Cusp sign',
 	'宫主落宫': 'Ruler’s house',
 	'相位动态': 'Aspect dynamics',
-	'纬照': 'Latitude aspect',
+	'纬照': 'Declination Parallels',
 	'状态': 'State',
 	'喜乐': 'Joy',
 	'无行星处其喜乐宫': 'No planet in its joy',
@@ -515,314 +532,23 @@ export const PHRASES = {
 	'旬 ·': 'Decan ·',
 };
 
-// 模板:[正则, 替换串或函数(m, tr)];tr(片段) = 再查一次对照(整段 / 模板),对不上回 undefined
-const CN_DIGIT = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
-// 一 ~ 九十九的中文数字 → 阿拉伯数字
-// 一 ~ 九十九;写法不合(一二 / 十十 / 九九)→ undefined,调用方据此不出译文
-const CN_NUM_RE = /^(?:[一二三四五六七八九]|十[一二三四五六七八九]?|[二三四五六七八九]十[一二三四五六七八九]?)$/;
-function cnNum(t){
-	if(!CN_NUM_RE.test(t)){ return undefined; }
-	if(t === '十'){ return 10; }
-	const i = t.indexOf('十');
-	if(i < 0){ return CN_DIGIT[t]; }
-	return (i === 0 ? 1 : CN_DIGIT[t[0]]) * 10 + (t[i + 1] ? CN_DIGIT[t[i + 1]] : 0);
-}
-const SPEED = { 平均: 'average', 慢速: 'slow', 快速: 'fast', 停滞: 'stationary' };
-const DIR = { 东: 'E', 西: 'W', 南: 'S', 北: 'N' };
-// 盘面单字简称(盘上单字不换,带度数的标签里才换)
-const POINT = { 日: 'Sun', 月: 'Moon', 水: 'Mercury', 金: 'Venus', 火: 'Mars', 木: 'Jupiter', 土: 'Saturn',
-	天: 'Uranus', 海: 'Neptune', 冥: 'Pluto', 北交: 'North Node', 南交: 'South Node', 福点: 'Fortune' };
-const SIGN = { 白羊: 'Aries', 金牛: 'Taurus', 双子: 'Gemini', 巨蟹: 'Cancer', 狮子: 'Leo', 处女: 'Virgo',
-	天秤: 'Libra', 天蝎: 'Scorpio', 射手: 'Sagittarius', 摩羯: 'Capricorn', 水瓶: 'Aquarius', 双鱼: 'Pisces' };
-const SUIT = { 权杖: 'Wands', 圣杯: 'Cups', 宝剑: 'Swords', 星币: 'Pentacles', 钱币: 'Pentacles' };
-const PAIR_HEAD_VERB = /^[不未非无没入选拿把对向从用含连按跟]/;
-const PAIR_TAIL_PARTICLE = /[与和及或问入含于以在对向的给跟]$/;
-const COURT = { 侍从: 'Page', 骑士: 'Knight', 王后: 'Queen', 皇后: 'Queen', 国王: 'King' };
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const pad2 = (n)=>`${n}`.padStart(2, '0');
-// 公历年月日 → ISO(月日不合法的不认;二月一律放宽到 29,不按年份判闰,历史年份另有儒略历口径)
-const MONTH_DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-function isoDate(y, mo, d){
-	const M = +mo; const D = +d;
-	return M >= 1 && M <= 12 && D >= 1 && D <= MONTH_DAYS[M - 1] ? `${y}-${pad2(M)}-${pad2(D)}` : undefined;
-}
-const HAS_OWN = Object.prototype.hasOwnProperty;
-// 农历:月名(正 / 冬 / 腊 与数字月)、日名(初一 ~ 三十)、〇 写的年份
-const LUNAR_MON = { 正: 1, 冬: 11, 腊: 12 };
-const ordinal = (n)=>`${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
-const lunarMonth = (t)=>(HAS_OWN.call(LUNAR_MON, t) ? LUNAR_MON[t] : cnNum(t));
-function lunarDay(t){
-	if(t[0] === '初'){ return cnNum(t.slice(1)); }
-	if(t[0] === '廿'){ return 20 + cnNum(t.slice(1)); }
-	return t === '二十' ? 20 : t === '三十' ? 30 : cnNum(t);
-}
-const STEM_PY = { 甲: 'Jia', 乙: 'Yi', 丙: 'Bing', 丁: 'Ding', 戊: 'Wu', 己: 'Ji', 庚: 'Geng', 辛: 'Xin', 壬: 'Ren', 癸: 'Gui' };
-const BRANCH_PY = { 子: 'Zi', 丑: 'Chou', 寅: 'Yin', 卯: 'Mao', 辰: 'Chen', 巳: 'Si', 午: 'Wu', 未: 'Wei', 申: 'Shen', 酉: 'You', 戌: 'Xu', 亥: 'Hai' };
-const LUNAR_M_RE = '(闰)?(正|冬|腊|十[一二]|[二三四五六七八九十])月';
-const LUNAR_D_RE = '(初[一二三四五六七八九十]|十[一二三四五六七八九]|二十|廿[一二三四五六七八九]|三十)';
-const CN_YEAR_DIGIT = { 〇: 0, 零: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
-const cnYear = (t)=>Array.from(t).map((c)=>CN_YEAR_DIGIT[c]).join('');
-const pointName = (t, tr)=>(HAS_OWN.call(POINT, t) ? POINT[t] : tr(t));
-// 两段都译得出来才拼句(任一段对不上 → undefined,整段保持原文);第二段传 '' = 只要第一段
-const ZODIAC_EN = { 鼠: 'Rat', 牛: 'Ox', 虎: 'Tiger', 兔: 'Rabbit', 龙: 'Dragon', 蛇: 'Snake', 马: 'Horse', 羊: 'Goat', 猴: 'Monkey', 鸡: 'Rooster', 狗: 'Dog', 猪: 'Pig' };
-// 后天八卦方位(九宫):坎(北) / 乾(西北)…;五黄入中时记作「中宫」
-const TRI_DIR = '(?:[乾坎艮震巽离坤兑]\\((?:东|南|西|北|东北|东南|西北|西南)\\)|中宫)';
-const ok = (v)=>v !== undefined && v !== null;
-const both = (a, b, fn)=>(ok(a) && (b === '' || ok(b)) ? fn(a, b) : undefined);
-const orLead = (o, t)=>(o ? `or ${t.replace(/^Lord/, 'lord')}` : t);   // 星名首字母照旧大写
-const ELEM4_EN = { 火: 'Fire', 水: 'Water', 风: 'Air', 土: 'Earth' };   // 塔罗四元素
-const GUA8_PY = { 乾: 'Qian', 坎: 'Kan', 艮: 'Gen', 震: 'Zhen', 巽: 'Xun', 离: 'Li', 坤: 'Kun', 兑: 'Dui' };
-const MODE3_EN = { 本位: 'Cardinal', 固定: 'Fixed', 变动: 'Mutable' };
-const GRAHA_EN = { 日: 'Sun', 月: 'Moon', 火: 'Mars', 水: 'Mercury', 木: 'Jupiter', 金: 'Venus', 土: 'Saturn', 命: 'Lagna' };
-const ORD = (n)=>{ const k = Number(n); const t = k % 100; return `${k}${t >= 11 && t <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[k % 10] || 'th'}`; };
-const TRAD_XIU = { 婁: '娄', 參: '参', 張: '张', 虛: '虚', 畢: '毕', 軫: '轸' };
-const GZ_PY = (c)=>STEM_PY[c] || BRANCH_PY[c];
-const TAIYI_T2S = { 擊: '击', 內: '内', 將: '将', 參: '参', 驚: '惊', 傷: '伤', 開: '开', 沒: '没', 廢: '废', 陰: '阴', 陽: '阳', 筭: '算', 與: '与', 東: '东', 際: '际', 會: '会', 國: '国', 師: '师', 帥: '帅', 單: '单', 宮: '宫', 對: '对', 於: '于' };
-const TAROT_RANK = { 一: 'Ace', 二: 'Two', 三: 'Three', 四: 'Four', 五: 'Five', 六: 'Six', 七: 'Seven', 八: 'Eight', 九: 'Nine', 十: 'Ten' };
-const ELEM5_EN = { 木: 'Wood', 火: 'Fire', 土: 'Earth', 金: 'Metal', 水: 'Water' };
-const WXQ_EN = { 旺: 'Prosperous', 相: 'Strong', 休: 'Resting', 囚: 'Imprisoned', 死: 'Dead' };
-const XIU_PY = { 角: 'Jiao', 亢: 'Kang', 氐: 'Di', 房: 'Fang', 心: 'Xin', 尾: 'Wei', 箕: 'Ji', 斗: 'Dou', 牛: 'Niu', 女: 'Nü', 虚: 'Xu', 危: 'Wei', 室: 'Shi', 壁: 'Bi',
-	奎: 'Kui', 娄: 'Lou', 胃: 'Wei', 昴: 'Mao', 毕: 'Bi', 觜: 'Zi', 参: 'Shen', 井: 'Jing', 鬼: 'Gui', 柳: 'Liu', 星: 'Xing', 张: 'Zhang', 翼: 'Yi', 轸: 'Zhen' };
-
-export const PATTERNS = [
-	[/^第(十[一二]?|[一二三四五六七八九])宫$/, (m)=>`House ${cnNum(m[1])}`],
-	[/^(-?[\d.]+|NaN)度$/, '$1°'],
-	[/^<\s*([\d.]+)度$/, '<$1°'],
-	[/^(-?[\d.]+|NaN)度(；逆行)?;\s*(平均|慢速|快速|停滞)$/, (m)=>`${m[1]}°/day${m[2] ? '; retrograde' : ''}; ${SPEED[m[3]]}`],
-	[/^(-?[\d.]+|NaN)度；逆行$/, '$1°/day; retrograde'],
-	[/^([\d.]+)º，(东|西|南|北)偏(东|西|南|北)([\d.]+)º$/, (m)=>`${m[1]}°, ${DIR[m[2]]} ${m[4]}° ${DIR[m[3]]}`],
-	[/^\(距日\s*([\d.]+)°\)$/, '($1° from Sun)'],
-	[/^第\s*(\d+)\s*宫$/, 'House $1'],
-	[/^(\d+)\s*宫$/, 'H$1'],
-	[/^共\s*(\d+)\s*条$/, '$1 items'],
-	[/^(\d+(?:\.\d+)?)\s*岁$/, 'age $1'],
-	[/^([\d.]+)\s*岁\s*[-–~]\s*([\d.]+)\s*岁$/, 'age $1–$2'],
-	// 印占大运:出生前已历的首段 / 出生余额(至多两位年数,不吃「2026年11月」这类年月)
-	[/^出生前([\d.]+)年\s*[-–~]\s*([\d.]+)\s*岁$/, '$1 yr before birth – age $2'],
-	[/^出生前([\d.]+)年$/, '$1 yr before birth'],
-	[/^(\d{1,2})年(\d{1,2})月$/, '$1 yr $2 mo'],
-	[/^日\/年[(（]全大运族统一取用[)）]$/, 'days/yr (shared by all dasha systems)'],
-	// 主限法星点:★名 + 右 / 左(dexter / sinister)+ 度
-	[/^(★?)(.+?)(左|右)(\d+(?:\.\d+)?)°$/, (m, tr)=>{
-		const nm = pointName(m[2], tr);
-		return nm === undefined || nm === null ? undefined : `${m[1]}${nm} ${m[3] === '右' ? 'dexter' : 'sinister'} ${m[4]}°`;
-	}],
-	[/^(\d+)年(\d+)个月$/, '$1 yr $2 mo'],
-	// 农历日期:二〇二六年冬月初四 / 正月初十 / 闰四月初一(可带「日」:二零二六年冬月初七日)
-	[new RegExp(`^(?:([〇零一二三四五六七八九]{4})年)?${LUNAR_M_RE}${LUNAR_D_RE}日?$`),
-		(m)=>`${m[1] ? `${cnYear(m[1])}, ` : ''}${m[2] ? 'Leap ' : ''}${ordinal(lunarMonth(m[3]))} Month, Day ${lunarDay(m[4])}`],
-	// 干支 + 年 / 月 / 日 / 时(整串一个文字节点时):壬戌日 → Ren Xu Day;属相:属马 → Year of the Horse
-	[/^([甲乙丙丁戊己庚辛壬癸])([子丑寅卯辰巳午未申酉戌亥])([年月日时])$/, (m)=>`${STEM_PY[m[1]]} ${BRANCH_PY[m[2]]} ${({ 年: 'Year', 月: 'Month', 日: 'Day', 时: 'Hour' })[m[3]]}`],
-	[/^属([鼠牛虎兔龙蛇马羊猴鸡狗猪])$/, (m)=>`Year of the ${ZODIAC_EN[m[1]]}`],
-	// 黄历:冲煞的「冲X」、日禄的「X命互禄 / X命进禄」(几干同进禄时以逗号分开,逐段走这里)
-	[/^冲([鼠牛虎兔龙蛇马羊猴鸡狗猪])$/, (m)=>`Clash ${ZODIAC_EN[m[1]]}`],
-	// 宿度:轸十五度 → Zhen 15°(古籍原文的繁体「軫」同)
-	[/^([角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸婁參張虛畢軫])([一二三四五六七八九十]{1,3})度$/, (m)=>{ const n = cnNum(m[2]); return n === undefined ? undefined : `${XIU_PY[TRAD_XIU[m[1]] || m[1]]} ${n}°`; }],
-	// 只写度数的中文数字:三度 / 十五度
-	[/^([一二三四五六七八九十]{1,3})度$/, (m)=>{ const n = cnNum(m[1]); return n === undefined ? undefined : `${n}°`; }],
-	// 太玄方州部家:三方一州二部二家 → Region 3, Province 1, Department 2, Family 2
-	[/^([一二三])方([一二三])州([一二三])部([一二三])家$/, (m)=>`Region ${cnNum(m[1])}, Province ${cnNum(m[2])}, Department ${cnNum(m[3])}, Family ${cnNum(m[4])}`],
-	// 印占星期:日界取日出时民用日另记 —— 民用日为星期二 → civil day is Tuesday
-	[/^民用日为(星期[一二三四五六日天])$/, (m, tr)=>{ const w = tr(m[1]); return ok(w) ? `civil day is ${w}` : undefined; }],
-	// 寿命推算的释放位判定:第 3 宫非释放位
-	[/^第(\d+|\?)宫非释放位$/, 'House $1 is not a releasing place'],
-	// 塔罗四要素互动:火+水=相制费力 / 火+风=气机相生 / 单独的「火+水」;缺火、土=缺该性质;风中土 = Earth of Air
-	[/^([火水风土])\+([火水风土])(?:=(气机相生|相制费力))?$/, (m)=>`${ELEM4_EN[m[1]]}+${ELEM4_EN[m[2]]}${m[3] ? `=${m[3] === '气机相生' ? 'Mutually Generating' : 'Conflicting & Strained'}` : ''}`],
-	[/^缺([火水风土])$/, (m)=>`No ${ELEM4_EN[m[1]]}`],
-	[/^(缺)?([火水风土])=缺该性质$/, (m)=>`${m[1] ? 'No ' : ''}${ELEM4_EN[m[2]]} = that quality is missing`],
-	[/^([火水风土])中([火水风土])$/, (m)=>`${ELEM4_EN[m[2]]} of ${ELEM4_EN[m[1]]}`],
-	// 牌名 + 花色记号拼成一串(宝剑侍从♠):牌名译得出来才拼
-	[/^(.*[^♠♥♦♣◆♢✦\s])([♠♥♦♣◆♢✦])$/, (m, tr)=>{ const n = tr(m[1]); return ok(n) ? `${n}${m[2]}` : undefined; }],
-	// —— 以下只在指定页面分区里用(第三项)——
-	// 塔罗判定行:元素:火2 水1 风0 土1 / 三态:本位1 固定2 变动0→偏固定
-	[/^([火水风土])(\d+)$/, (m)=>`${ELEM4_EN[m[1]]} ${m[2]}`, ['tarot']],
-	[/^(本位|固定|变动)(\d+)(?:→偏(本位|固定|变动))?$/, (m)=>`${MODE3_EN[m[1]]} ${m[2]}${m[3] ? ` → leans ${MODE3_EN[m[3]]}` : ''}`, ['tarot']],
-	// 印占:曜 + 力量值(金20.025×2)/ 序号 + 曜(1土 … 8命)/ 第 N 足 / 特殊相位「7视」/ 宫N / 主 + 英文曜名 / 星座 + 吉凶
-	[/^([日月火水木金土])(\d+(?:\.\d+)?)(?:×(\d+))?$/, (m)=>`${GRAHA_EN[m[1]]} ${m[2]}${m[3] ? ` ×${m[3]}` : ''}`, ['indiachart']],
-	[/^([1-9])([日月火水木金土命])$/, (m)=>`${m[1]} ${GRAHA_EN[m[2]]}`, ['indiachart']],
-	[/^第([1-4])pada$/, 'Pada $1', ['indiachart']],
-	[/^(\d{1,2})视$/, (m)=>`${ORD(m[1])} aspect`, ['indiachart']],
-	[/^宫(\d{1,2})$/, 'House $1', ['indiachart']],
-	[/^主([A-Z][a-z]+)$/, 'ruler $1', ['indiachart']],
-	[/^(白羊|金牛|双子|巨蟹|狮子|处女|天秤|天蝎|射手|摩羯|水瓶|双鱼)(吉|凶)$/, (m, tr)=>{ const a = tr(m[1]); const b = tr(m[2]); return ok(a) && ok(b) ? `${a} ${b}` : undefined; }, ['indiachart']],
-	// 印占:月亮–火星 一类曜对 / 上升第12宫 = 自上升起第 12 宫 / 11宫主在6
-	[/^(太阳|月亮|火星|水星|木星|金星|土星|罗睺|计都)–(太阳|月亮|火星|水星|木星|金星|土星|罗睺|计都)$/, (m, tr)=>{ const a = tr(m[1]); const b = tr(m[2]); return ok(a) && ok(b) ? `${a}–${b}` : undefined; }, ['indiachart']],
-	[/^(上升|太阳|月亮)第(\d{1,2})宫$/, (m, tr)=>{ const a = tr(m[1]); return ok(a) ? `${ORD(m[2])} from ${a}` : undefined; }, ['indiachart']],
-	[/^(\d{1,2})宫主在(\d{1,2})$/, 'lord of $1 in $2', ['indiachart']],
-	// 太乙:始击临3艮(宫数 + 卦名)
-	[/^(始击|太乙|文昌|计神|合神|定目)临([1-9])([乾坎艮震巽离坤兑])$/, (m, tr)=>{ const a = tr(m[1]); return ok(a) ? `${a} at ${m[2]} ${GUA8_PY[m[3]]}` : undefined; }, ['taiyi']],
-	// 八字:天干 + 十神简称(辛枭)
-	[/^([甲乙丙丁戊己庚辛壬癸])(枭|印|官|杀|财|才|食|伤|比|劫)$/, (m, tr)=>{ const g = tr(m[2]); return ok(g) ? `${STEM_PY[m[1]]} ${g}` : undefined; }, ['bazi']],
-	// 玄史:卷 N;星盘:地平上 N 星
-	[/^卷(\d+)$/, 'Vol. $1', ['xuanshi']],
-	[/^地平(上|下)(\d+)星$/, (m)=>`${m[2]} ${m[2] === '1' ? 'planet' : 'planets'} ${m[1] === '上' ? 'above' : 'below'} the horizon`, ['astrochart']],
-	// 八字杂格破格条件:子填实 / 午冲开拱口 / 日支亥时支丑虚拱禄位子 / 时支丑 / 时干癸
-	[/^([子丑寅卯辰巳午未申酉戌亥])填实$/, (m)=>`${BRANCH_PY[m[1]]} fills it`, ['bazi']],
-	[/^([子丑寅卯辰巳午未申酉戌亥])冲开拱口$/, (m)=>`${BRANCH_PY[m[1]]} clashes the enclosed gap open`, ['bazi']],
-	[/^日支([子丑寅卯辰巳午未申酉戌亥])时支([子丑寅卯辰巳午未申酉戌亥])虚拱禄位([子丑寅卯辰巳午未申酉戌亥])$/, (m)=>`Day Branch ${BRANCH_PY[m[1]]} and Hour Branch ${BRANCH_PY[m[2]]} enclose the empty Lu position ${BRANCH_PY[m[3]]}`, ['bazi']],
-	[/^时支([子丑寅卯辰巳午未申酉戌亥])$/, (m)=>`Hour Branch ${BRANCH_PY[m[1]]}`, ['bazi']],
-	[/^时干([甲乙丙丁戊己庚辛壬癸])$/, (m)=>`Hour Stem ${STEM_PY[m[1]]}`, ['bazi']],
-	[/^(\d+)-(\d+)岁$/, '$1-$2 yrs', ['bazi']],
-	// 太乙三算厄会:主算重阴厄 / 定算无门厄
-	[/^(主算|客算|定算)(重阴厄|重阳厄|无门厄)$/, (m, tr)=>{ const a = tr(m[1]); const b = tr(m[2]); return ok(a) && ok(b) ? `${a} ${b}` : undefined; }, ['taiyi']],
-	// 六爻手动起卦:几个背面
-	[/^([0-3])背$/, (m)=>`${m[1]} ${m[1] === '1' ? 'back' : 'backs'}`, ['guazhan']],
-	// 卦象符号 + 卦名(☳雷)
-	[/^([☰☱☲☳☴☵☶☷])\s?(天|泽|火|雷|风|水|山|地)$/, (m)=>`${m[1]} ${({ 天: 'Heaven', 泽: 'Lake', 火: 'Fire', 雷: 'Thunder', 风: 'Wind', 水: 'Water', 山: 'Mountain', 地: 'Earth' })[m[2]]}`],
-	[/^([子丑寅卯辰巳午未申酉戌亥])命互禄$/, (m)=>`${BRANCH_PY[m[1]]} Chart Mutual Lu`],
-	[/^([甲乙丙丁戊己庚辛壬癸])命进禄$/, (m)=>`${STEM_PY[m[1]]} Chart Advancing Lu`],
-	// 九宫方位列表(忌动土方 / 年神方位):坎(北)、离(南)… 与「坎(北)（子）」—— 括号会被切段,整串在这里一次对照
-	[new RegExp(`^(${TRI_DIR}(?:、${TRI_DIR})*)(?:（([子丑寅卯辰巳午未申酉戌亥])）)?$`), (m, tr)=>{
-		const parts = m[1].split('、').map((x)=>tr(x));
-		if(parts.some((x)=>!ok(x))){ return undefined; }
-		return `${parts.join(', ')}${m[2] ? ` (${BRANCH_PY[m[2]]})` : ''}`;
-	}],
-	// 干支纪年的农历日期(可带时辰):丙午年冬月初四午时
-	[new RegExp(`^([甲乙丙丁戊己庚辛壬癸])([子丑寅卯辰巳午未申酉戌亥])年${LUNAR_M_RE}${LUNAR_D_RE}(?:([子丑寅卯辰巳午未申酉戌亥])时)?$`),
-		(m)=>`${STEM_PY[m[1]]} ${BRANCH_PY[m[2]]} Year, ${m[3] ? 'Leap ' : ''}${ordinal(lunarMonth(m[4]))} Month, Day ${lunarDay(m[5])}${m[6] ? `, ${BRANCH_PY[m[6]]} Hour` : ''}`],
-	// 中文数字的公历日期:二零二六年十一月四日
-	[/^([〇零一二三四五六七八九]{4})年(十[一二]?|[一二三四五六七八九])月(三十一?|二十[一二三四五六七八九]?|十[一二三四五六七八九]?|[一二三四五六七八九])日$/,
-		(m)=>isoDate(cnYear(m[1]), cnNum(m[2]), cnNum(m[3]))],
-	// 页签条「还有 N 项」;小限上升落本命第 N 宫
-	[/^还有\s*(\d+)\s*项$/, '$1 more'],
-	// 星盘信息卡的数值短语:误差 0.597(映点 / 围攻)、通过 -60 相位、平行星体 3(赤纬平行组)、落 3 宫
-	[/^误差\s*(-?\d+(?:\.\d+)?)$/, 'orb $1'],
-	[/^通过\s*(-?\d+(?:\.\d+)?)\s*相位$/, 'via $1° aspect'],
-	[/^平行星体\s*(\d+)$/, 'Parallel group $1'],
-	[/^落\s*(\d{1,2})\s*宫$/, 'in House $1'],
-	[/^(\d+)\s*项$/, (m)=>`${m[1]} ${+m[1] === 1 ? 'item' : 'items'}`],   // 分组标题后的计数「12 项」
-	[/^小限上升落本命第\s*(\d+)\s*宫$/, 'Profected Ascendant in natal House $1'],
-	// 阿拉伯数字的农历日期:2026年冬月4日 / 农历11月4日
-	[/^(-?\d{1,4})年(闰)?(正|冬|腊)月(\d{1,2})日$/, (m)=>(+m[4] >= 1 && +m[4] <= 30 ? `${m[1]}, ${m[2] ? 'Leap ' : ''}${ordinal(LUNAR_MON[m[3]])} Month, Day ${+m[4]}` : undefined)],
-	[/^农历\s*(?:(-?\d{1,4})年)?(闰)?(\d{1,2})月(\d{1,2})日$/, (m)=>(+m[3] >= 1 && +m[3] <= 12 && +m[4] >= 1 && +m[4] <= 30
-		? `Lunar ${m[1] ? `${m[1]}, ` : ''}${m[2] ? 'Leap ' : ''}${ordinal(+m[3])} Month, Day ${+m[4]}` : undefined)],
-	// 公历日期带时:2026年12月12日12时
-	[/^(-?\d{1,4})年(\d{1,2})月(\d{1,2})日\s*(\d{1,2})时$/, (m)=>{
-		const d = isoDate(m[1], m[2], m[3]);
-		return d && +m[4] <= 24 ? `${d} ${pad2(m[4])}:00` : undefined;
-	}],
-	// 出生后 8年1个月20天起运
-	[/^出生后\s*(?:(\d+)\s*年)?(?:(\d+)\s*个月)?(?:(\d+)\s*天)?(?:(\d+)\s*小?时)?\s*起运$/, (m)=>{
-		const parts = [[m[1], 'yr'], [m[2], 'mo'], [m[3], 'd'], [m[4], 'h']].filter(([n])=>n !== undefined).map(([n, u])=>`${n} ${u}`);
-		return parts.length ? `Luck starts ${parts.join(' ')} after birth` : undefined;
-	}],
-	// 节气等名目 + 后第 N 天(名目能对上才换)
-	[/^(.+?)后第\s*(\d+)\s*天$/, (m, tr)=>{
-		const nm = tr(m[1]);
-		return nm === undefined || nm === null ? undefined : `Day ${m[2]} after ${nm}`;
-	}],
-	[/^(\d{1,2})\s*年$/, '$1 yr'],   // 三四位数多是纪年(历史年份),保持原样
-	[/^(\d{1,3})\s*个月$/, '$1 mo'],
-	[/^第?\s*(\d+)\s*宫头$/, 'House $1 cusp'],
-	[/^(\d{3,4})\s*年出生$/, 'Born $1'],
-	[/^(\d{3,4})\s*年逝世$/, 'Died $1'],
-	[/^第\s*(\d+)\s*旬$/, 'Decan $1'],
-	[/^(-?\d{1,4})年(\d{1,2})月(\d{1,2})日$/, (m)=>isoDate(m[1], m[2], m[3])],
-	[/^(-?\d{1,4})年(\d{1,2})月(\d{1,2})日\s*[—–~-]\s*(-?\d{1,4})年(\d{1,2})月(\d{1,2})日$/, (m)=>{
-		const a = isoDate(m[1], m[2], m[3]); const b = isoDate(m[4], m[5], m[6]);
-		return a && b ? `${a} – ${b}` : undefined;
-	}],
-	[/^(\d{1,2})月(\d{1,2})日$/, (m)=>(+m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= MONTH_DAYS[+m[1] - 1] ? `${MON[+m[1] - 1]} ${+m[2]}` : undefined)],
-	[/^(-?\d+)度(\d+)分(?:(\d+(?:\.\d+)?)秒)?$/, (m)=>`${m[1]}°${m[2]}′${m[3] ? `${m[3]}″` : ''}`],
-	[/^(白羊|金牛|双子|巨蟹|狮子|处女|天秤|天蝎|射手|摩羯|水瓶|双鱼)\s*(\d+)$/, (m)=>`${SIGN[m[1]]} ${m[2]}`],
-	[/^(权杖|圣杯|宝剑|星币|钱币)\s*(\d+)$/, (m)=>`${m[2]} of ${SUIT[m[1]]}`],
-	// 塔罗小牌中文数字(权杖一 = Ace of Wands)与宫廷牌
-	[/^(权杖|圣杯|宝剑|星币|钱币)(十|[一二三四五六七八九])$/, (m)=>`${m[2] === '一' ? 'Ace' : cnNum(m[2])} of ${SUIT[m[1]]}`],
-	[/^(权杖|圣杯|宝剑|星币|钱币)(侍从|骑士|王后|皇后|国王)$/, (m)=>`${COURT[m[2]]} of ${SUIT[m[1]]}`],
-	// 时辰(可带天干):未时 / 癸未时(繁体「時」同)
-	[/^([甲乙丙丁戊己庚辛壬癸])?([子丑寅卯辰巳午未申酉戌亥])[时時]$/, (m)=>`${m[1] ? `${STEM_PY[m[1]]} ` : ''}${BRANCH_PY[m[2]]} Hour`],
-	[/^(上午|下午)\s*(\d{1,2})(:\d{2})?$/, (m)=>(+m[2] >= 1 && +m[2] <= 12 ? `${m[2]}${m[3] || ''} ${m[1] === '上午' ? 'AM' : 'PM'}` : undefined)],
-	[/^([1-6])\s*爻$/, 'Line $1'],
-	// 时间步进按钮(带正负号的才算:「+1时」「-1日」「+10年」)
-	// 典籍段落菜单:被引 N 次
-	[/^被引\s*(\d+)\s*次$/, (m)=>`Cited ${m[1]}×`],
-	// 八字五行力量三维小签:得令(旺) / 失令(囚) · 得地(2根) / 不得地 · 得势(1透) / 不得势
-	[/^(得|失)令[(（](旺|相|休|囚|死)[)）]$/, (m)=>`${m[1] === '得' ? 'In Season' : 'Out of Season'} (${({ 旺: 'Prosperous', 相: 'Strong', 休: 'Resting', 囚: 'Confined', 死: 'Dead' })[m[2]]})`],
-	[/^得地[(（](\d+)根[)）]$/, (m)=>`Rooted (${m[1]} root${m[1] === '1' ? '' : 's'})`],
-	[/^得势[(（](\d+)透[)）]$/, (m)=>`Supported (${m[1]} exposed)`],
-	[/^不得地$/, 'Not Rooted'],
-	[/^不得势$/, 'Not Supported'],
-	// 公历纪年:公元前 500 / 公元 1200(可带「年」)
-	[/^公元前\s*(\d+)\s*年?$/, '$1 BCE'],
-	[/^公元\s*(\d+)\s*年?$/, '$1 CE'],
-	// 名单只列一部分:(列前 20 个)
-	[/^[(（]列前\s*(\d+)\s*个[)）]$/, '(first $1 shown)'],
-	// 日期选择里的公历月份(1月…12月;农历月另有冬月 / 腊月 / 正月等写法,不走这条)
-	[/^(1[0-2]|[1-9])月$/, (m)=>`${MON[Number(m[1]) - 1]} (${m[1]})`],
-	[/^([+\-−])\s*(\d+)\s*(小时|时|分钟|分|日|天|月|年)$/, (m)=>`${m[1] === '+' ? '+' : '−'}${m[2]}${({ 小时: 'h', 时: 'h', 分钟: 'min', 分: 'min', 日: 'd', 天: 'd', 月: 'mo', 年: 'y' })[m[3]]}`],
-	// 中文名 + 空格 + 自带的英文名(「休整 Truce」「火中火 Fire of Fire」):中文一侧译出来就是这个英文、或没有译文时,只留英文,免得显示成「truce Truce」。
-	// 中文一侧没有译文时要像个名字才只留英文:英文至少三个字母(「选星盘 A」「慢 L」不是)、中文不以动词 / 否定开头或以虚词结尾
-	// (「不含 Pluto」「入 Kakshya」「保存与 AI」「拿原文问 AI」不是名字对照,丢了中文意思就反了或没了)
-	[/^([\u3400-\u9fff]{1,6})\s+([A-Z][A-Za-z'’.\-]*(?:\s+(?:of|the|and|[A-Z][A-Za-z'’.\-]*))*)$/, (m, tr)=>{
-		const zh = tr(m[1]);
-		if(zh !== undefined && zh !== null){ return zh.toLowerCase() === m[2].toLowerCase() ? m[2] : undefined; }
-		const nameLike = m[2].replace(/[^A-Za-z]/g, '').length >= 3 && !PAIR_HEAD_VERB.test(m[1]) && !PAIR_TAIL_PARTICLE.test(m[1]);
-		return nameLike ? m[2] : undefined;
-	}],
-	// 名目 + 带号分数(行迟-2、自由光+5):名目能对上才换
-	[/^([^\d+\-−]+?)\s*([+\-−]\d+(?:\.\d+)?)$/, (m, tr)=>{
-		const nm = tr(m[1]);
-		return nm === undefined || nm === null ? undefined : `${nm} ${m[2]}`;
-	}],
-	// 印占组合(Yoga)判据句:宫主关联 / 落宫 / 同宫 / 换座 / 照射 / 落陷(星名与宫位都对得上才换)
-	// 判据条件句可带「或」开头(多条件之一):或 5 宫主在 9 宫 → or lord of H5 in H9
-	[/^(或)?(\d+)宫主在角宫$/, (m)=>orLead(m[1], `Lord of H${m[2]} in a kendra`)],
-	[/^(或)?(\d+)宫主在(\d+)宫$/, (m)=>orLead(m[1], `Lord of H${m[2]} in H${m[3]}`)],
-	[/^(或)?(\d+)宫主照(\d+)宫主$/, (m)=>orLead(m[1], `Lord of H${m[2]} aspects lord of H${m[3]}`)],
-	[/^(或)?(\d+)宫主与(\d+)宫主同座$/, (m)=>orLead(m[1], `Lords of H${m[2]} and H${m[3]} in the same sign`)],
-	[/^(或)?(.+?)在角宫$/, (m, tr)=>both(tr(m[2]), '', (a)=>orLead(m[1], `${a} in a kendra`))],
-	[/^第(\d+)宫主(.+?)与第(\d+)宫主(.+?)(?:发生)?关联$/, (m, tr)=>both(tr(m[2]), tr(m[4]), (a, b)=>`Lord of H${m[1]} (${a}) linked with lord of H${m[3]} (${b})`)],
-	[/^第(\d+)宫主(.+?)位于第(\d+)宫$/, (m, tr)=>both(tr(m[2]), '', (a)=>`Lord of H${m[1]} (${a}) in H${m[3]}`)],
-	[/^(.+?)位于(太阳|月亮|上升)第(\d+(?:\/\d+)*)宫$/, (m, tr)=>both(tr(m[1]), tr(m[2]), (a, b)=>`${a} in H${m[3]} from ${b}`)],
-	[/^(.+?)位于第(\d+)宫$/, (m, tr)=>both(tr(m[1]), '', (a)=>`${a} in H${m[2]}`)],
-	[/^(.+?)与(.+?)同宫$/, (m, tr)=>both(tr(m[1]), tr(m[2]), (a, b)=>`${a} conjunct ${b}`)],
-	[/^(.+?)与(.+?)星座交换$/, (m, tr)=>both(tr(m[1]), tr(m[2]), (a, b)=>`${a}–${b} sign exchange`)],
-	[/^(.+?)与(.+?)关联$/, (m, tr)=>both(tr(m[1]), tr(m[2]), (a, b)=>`${a} linked with ${b}`)],
-	[/^(.+?)受(.+?)照射$/, (m, tr)=>both(tr(m[1]), tr(m[2]), (a, b)=>`${a} aspected by ${b}`)],
-	[/^(.+?)在(.+?)落陷$/, (m, tr)=>both(tr(m[1]), tr(m[2]), (a, b)=>`${a} debilitated in ${b}`)],
-	[/^(太阳|月亮)第(\d+(?:\/\d+)*)宫有(.+)$/, (m, tr)=>both(tr(m[1]), tr(m[3]), (a, b)=>`${b} in H${m[2]} from ${a}`)],
-	[/^状态为(.+)$/, (m, tr)=>both(tr(m[1]), '', (a)=>`dignity: ${a}`)],
-	// 天象馆宿区间标签:觜宿区间 → Zi Sector
-	[/^(.)宿区间$/, (m)=>(HAS_OWN.call(XIU_PY, m[1]) ? `${XIU_PY[m[1]]} Sector` : undefined)],
-	// 六壬:干支相克 / 相临、三传连写
-	[/^([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥])(克|临)([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥])$/, (m)=>`${GZ_PY(m[1])} ${m[2] === '克' ? 'controls' : 'over'} ${GZ_PY(m[3])}`, ['liureng', 'sanshiunited']],
-	[/^[子丑寅卯辰巳午未申酉戌亥](?:→[子丑寅卯辰巳午未申酉戌亥])+$/, (m)=>m[0].split('→').map((c)=>BRANCH_PY[c]).join('→'), ['liureng', 'sanshiunited']],
-	[/^三传([子丑寅卯辰巳午未申酉戌亥](?:→[子丑寅卯辰巳午未申酉戌亥])+)尽入四课上神$/, (m)=>`Three Transmissions ${m[1].split('→').map((c)=>BRANCH_PY[c]).join('→')} all among the Four Lessons' upper spirits`, ['liureng', 'sanshiunited']],
-	// 太乙:主客将与始击的内外宫击、提挟、对;阴阳遁局数;繁体写法的标签按简体再查
-	[/^(始击|客大将|客参将|主大将|主参将)(内|外)宫击$/, (m, tr)=>both(tr(m[1]), '', (a)=>`${m[1] === '始击' ? a : `${a} Ji`} (${m[2] === '内' ? 'Inner' : 'Outer'} Palace)`), ['taiyi']],
-	[/^(始击|太乙|客大将|客参将|主大将|主参将)与(始击|太乙|客大将|客参将|主大将|主参将)提(始击|太乙|客大将|客参将|主大将|主参将)$/, (m, tr)=>{ const a = tr(m[1]); const b = tr(m[2]); const c = tr(m[3]); return ok(a) && ok(b) && ok(c) ? `${a} and ${b} flank ${c}` : undefined; }, ['taiyi']],
-	[/^(始击|客大将|客参将|主大将|主参将)对$/, (m, tr)=>both(tr(m[1]), '', (a)=>`${a} opposite`), ['taiyi']],
-	[/^(阴|阳)遁(.+)局$/, (m)=>{ const n = cnNum(m[2]); return n === undefined ? undefined : `${m[1] === '阴' ? 'Yin' : 'Yang'} Dun Ju ${n}`; }, ['taiyi']],
-	[/^六合([子丑寅卯辰巳午未申酉戌亥])$/, (m)=>`Liu He ${BRANCH_PY[m[1]]}`, ['taiyi']],
-	[/^[\s\S]*[擊內將參驚傷開沒廢陰陽筭與東際會國師帥單宮對於][\s\S]*$/, (m, tr)=>{ const t = Array.from(m[0]).map((c)=>TAIYI_T2S[c] || c).join(''); return t === m[0] ? undefined : tr(t); }, ['taiyi']],
-	// 塔罗:正 / 逆位计数、数字牌 × 张数
-	[/^(正位|逆位)(\d+)$/, (m)=>`${m[1] === '正位' ? 'Upright' : 'Reversed'} ${m[2]}`, ['tarot']],
-	[/^([一二三四五六七八九十])×(\d+)$/, (m)=>`${TAROT_RANK[m[1]]} ×${m[2]}`, ['tarot']],
-	// 易卜:五行旺相休囚死、数 → 卦、干支 = 数
-	[/^([木火土金水])(旺|相|休|囚|死)$/, (m)=>`${ELEM5_EN[m[1]]} ${WXQ_EN[m[2]]}`, ['cnyibu']],
-	[/^(\d+)→([乾坎艮震巽离坤兑])$/, (m)=>`${m[1]} → ${GUA8_PY[m[2]]}`, ['cnyibu']],
-	[/^([甲乙丙丁戊己庚辛壬癸])([子丑寅卯辰巳午未申酉戌亥])=(\d+)$/, (m)=>`${STEM_PY[m[1]]} ${BRANCH_PY[m[2]]} = ${m[3]}`, ['cnyibu']],
-	// 塔罗:阴阳极性一行(数值与判语分在相邻节点,整行对照);单座制约某座
-	[/^极性：阳\(火风\) (\d+) · 阴\(水土\) (\d+) →\s*(.*)$/, (m, tr)=>{ const v = m[3].trim(); const t = v ? tr(v) : ''; return ok(t) ? `Polarity: yang (Fire/Air) ${m[1]} · yin (Water/Earth) ${m[2]} →${t ? ` ${t}` : ''}` : undefined; }, ['tarot']],
-	[/^单座制约(.+?)座?$/, (m)=>(HAS_OWN.call(SIGN, m[1]) ? `single-sign constraint: ${SIGN[m[1]]}` : undefined), ['tarot']],
-	// 辅盘:木星照耀星数(拆开的一段)
-	[/^照耀(\d+)星$/, (m)=>`shines on ${m[1]} planet${m[1] === '1' ? '' : 's'}`, ['auxchart']],
-	// 印占:三对法寿数投票、Indu / Varṇada 补充上升的算式、同掌角宫与三分宫
-	[/^(?:(\d+(?:\.\d+)?) 年)?（长(\d+)\/中(\d+)\/短(\d+)）$/, (m)=>`${m[1] ? `${m[1]} yrs ` : ''}(long ${m[2]} / medium ${m[3]} / short ${m[4]})`, ['indiachart']],
-	[/^Kala和 (\d+) · 第(\d+)座$/, (m)=>`Kala sum ${m[1]} · sign ${m[2]}`, ['indiachart']],
-	[/^A(\d+)\/B(\d+) · N(\d+)(?: · V法:(.+))?$/, (m, tr)=>{ const v = m[4] ? (/[\u4e00-\u9fff]/.test(m[4]) ? tr(m[4]) : m[4]) : ''; return ok(v) ? `A${m[1]}/B${m[2]} · N${m[3]}${v ? ` · V method: ${v}` : ''}` : undefined; }, ['indiachart']],
-	[/^(.+?)同时掌管角宫\/三分宫：(.+)$/, (m, tr)=>{ const a = tr(m[1]); const b = m[2].replace(/第(\d+)宫/g, 'H$1').replace(/、/g, ', '); return ok(a) && !/[\u4e00-\u9fff]/.test(b) ? `${a} rules both an angle and a trine: ${b}` : undefined; }, ['indiachart']],
-	// 日子评分:「N分」是得分,挂 rizscore 分区,与时分秒的「分」区分开
-	[/^(\d+(?:\.\d+)?)分$/, (m)=>`${m[1]} pts`, ['rizscore']],
-	// 八字杂格:条目尾缀「｜破」
-	[/^(.+)｜破$/, (m, tr)=>both(tr(m[1]), '', (a)=>`${a} | Broken`), ['bazi']],
-];
-
 // 页面分区对照(分区名见 utils/scriptMode.js i18nScopeOf;区内先查这里)。各技法页的分区对照是生成物 en/scoped.json,
 // 这里只放页面之外的固定区域
+// 西洋占星各页(页面板自带分区):整个节点只是一个星名单字(或「字形 + 单字」「金、火」)时在这些页只可能是行星
+// (「A 日」= ☉ 太阳)。全站对照里单字有歧义(日 = 日子、天 = 天数)不收;也不进分区表 —— 分区表会被切词借去,
+// 「5.90 天」就成了「5.90 Uranus」。由 toEn 按整节点判(见 enConverter 的 westPlanetNode)
+export const WEST_PLANET_CHARS = {
+	日: 'Sun', 月: 'Moon', 水: 'Mercury', 金: 'Venus', 火: 'Mars', 木: 'Jupiter', 土: 'Saturn', 天: 'Uranus', 海: 'Neptune', 冥: 'Pluto', 罗: 'Rahu', 计: 'Ketu', 彗: 'Comet',
+};
+export const WEST_PLANET_PAGES = ['astrochart', 'auxchart', 'babylon', 'relativechart', 'astrochart3D', 'indiachart', 'direction'];
+// 中式各页:「木·火·土」「金、水」是五行(喜用 / 忌 / 生克),不是星名。全站对照里同样写法按行星收(占星页在用),这些页先按五行判
+export const ELEMENT_PAGES = ['bazi', 'ziwei', 'cnyibu', 'liureng', 'guazhan', 'dunjia', 'taiyi', 'sanshiunited', 'cntradition', 'fengshui', 'calendar', 'shusuan'];
+export const ELEMENT_CHARS = ELEM5_EN;
 export const SCOPED = {
 	// 星盘释义浮窗整行对照(只在浮窗渲染时按这个分区查)
 	astromeaning: ASTRO_MEANING_LINES,
+	// 通摄法四象盘:太阴 / 太阳是四象(不是月 / 日),四格名与上方选择器同一叫法
+	sixiang: { 太阴: 'Greater Yin', 太阳: 'Greater Yang', 少阴: 'Lesser Yin', 少阳: 'Lesser Yang', 本体: 'Ontology', 方法: 'Method', 认识: 'Epistemology', 宇宙: 'Cosmos', 天: 'Heaven', 泽: 'Lake', 火: 'Fire', 雷: 'Thunder', 风: 'Wind', 水: 'Water', 山: 'Mountain', 地: 'Earth' },
 	// 导航分组名
 	nav: {
 		'命': 'Destiny',
@@ -831,15 +557,151 @@ export const SCOPED = {
 	// 月亮出界的去 / 回(远离赤道出界中 / 往回走)
 	// 天文地占:十六图用通行拉丁名(与帮助手册一致);别名 群众 / 红色 / 失去 是传本五则里的称呼
 	geomancy: {
+		合: 'Conjunction', 拱: 'Trine', 刑: 'Square', 冲: 'Opposition', 六合: 'Sextile',
+		命主: 'Querent', 主宫: 'Topic House', '主宫：': 'Topic House:',
 		道路: 'Via', 民众: 'Populus', 群众: 'Populus', 大吉: 'Fortuna Maior', 小吉: 'Fortuna Minor',
 		获得: 'Acquisitio', 损失: 'Amissio', 失去: 'Amissio', 喜悦: 'Laetitia', 忧伤: 'Tristitia',
 		赤子: 'Puer', 少女: 'Puella', 会合: 'Coniunctio', 牢狱: 'Carcer', 白: 'Albus', 赤红: 'Rubeus', 红色: 'Rubeus',
 		龙首: 'Caput Draconis', 龙头: 'Caput Draconis', 龙尾: 'Cauda Draconis',
 		'一 龙尾': '1. Cauda Draconis', '二 红色': '2. Rubeus', '三 失去': '3. Amissio', '四 群众': '4. Populus', '五 盘式': '5. Chart Pattern',
 	},
+	// 接纳 / 互容在英文档用箭头记(与西方星盘软件的记法一致):♃ → ☉ = ♃ 落在 ☉ 的尊贵里、被 ☉ 接纳(箭头指向接纳者);
+	// ☉ ⇄ ♃ = 互容。句尾「接纳」已在 aspattail 分区译成空
+	asprec: { 被: '→' },
+	// 行星卡「落宫」一行:标签已写 House,取值只写序数
+	housenum: { 第一宫: '1st', 第二宫: '2nd', 第三宫: '3rd', 第四宫: '4th', 第五宫: '5th', 第六宫: '6th', 第七宫: '7th', 第八宫: '8th', 第九宫: '9th', 第十宫: '10th', 第十一宫: '11th', 第十二宫: '12th' },
+	// 「古典」页的分节与卡片标题:英文档只留一个标题(不再另写英文小注),故直接用学界通行名
+	classtitle: {
+		格局补充: 'Additional Configurations', 状态: 'Conditions', 相位动态: 'Aspect Dynamics', 度数: 'Degrees', 医疗: 'Medical', 寿命: 'Lifespan',
+		互容: 'Mutual Reception', 光线围攻: 'Besiegement by Rays', 围攻详断: 'Besiegement Analysis', 夹宫: 'Enclosure by Houses', 夹星: 'Enclosure by Planets',
+		围绕: 'Encircled by Bodies', 出界: 'Out of Bounds', 偕日相: 'Heliacal Phase (Phasis)', 度数主星: 'Degree Lords', 度数性质: 'Degree Qualities',
+		特殊度数: 'Special Degrees', 月站: 'Lunar Mansions', 身体部位: 'Melothesia (Body Parts)', '映点 / 反映点': 'Antiscia / Contra-antiscia',
+	},
+	// 互容句尾「互容」:箭头 ⇄ 已表达,英文档译成空(其余句尾字在生成的 aspattail 分区里)
+	aspattail: { 互容: '' },
+	aspmut: { 与: '⇄' },
+	// 接纳 / 互容 / 主宰环的注记:有情 / 无情 = 联结两端所主宰、所落之宫同属一界(世俗宫 / 8·12 宫)与否
+	aspnote: {
+		拒绝: 'refused', 有情: 'concordant', 无情: 'discordant', 世俗纯粹: 'worldly', 玄纯粹: 'occult (8/12)',
+		玄谋世俗: 'occult serving worldly', 互换: 'house exchange', 庙: 'domicile', 旺: 'exaltation', 陷: 'detriment', 落: 'fall',
+	},
+	// 阿拉伯点分类(希腊化 / 中世纪的点按题材分组)
+	lotcat: {
+		核心: 'Core', 七点: 'Seven Lots', 亲属: 'Family', 疾厄: 'Health', 婚配: 'Marriage', 人际: 'Friends & Enemies',
+		财帛: 'Wealth', 行旅: 'Travel', 事务: 'Affairs', 行星点: 'Planetary Lots', 其它: 'Other',
+	},
+	// 星运页:单独的「推运」= 次限 / 三限等推运盘子页签,顶层导航「星运」已是 Forecasting → Progressions(免两级同名)
+	// 推运各页标题已是英文技法名,副题不再复写一遍
+	direction: { 推运: 'Progressions', '主限 · 子限': 'major · sub-periods', 'Age Point · 每宫 6 年、72 年一周': '6 years per house, 72-year cycle', '分配法 · 分配星（界主）与伙伴星': 'Distributor (bound lord) & partner planets' },
+	// 星盘细节表「增减」列的值(行星速度在加快还是放慢)
+	astrodetail: { 加速: 'Accelerating', 减速: 'Decelerating' },
+	// 埃及页的数据文字(星名字面义 / Petosiris 判语 / 吉凶日图例 / 民用历日期见 PATTERNS)
+	egypt: {
+		'生/吉(大)': 'life / favorable (great)', '生/吉(中)': 'life / favorable (middle)', '生/吉(小)': 'life / favorable (small)',
+		'死/凶(大)': 'death / unfavorable (great)', '死/凶(中)': 'death / unfavorable (middle)', '死/凶(小)': 'death / unfavorable (small)',
+		'分区边界各抄本不同,精确档位待核(择本)。': 'The zone boundaries differ between manuscripts; the exact tiers are unverified (depends on the chosen copy).',
+		'吉(nfr)': 'Favorable (nfr)', 平: 'Neutral', 凶: 'Unfavorable',
+		'逐日判语据神话事件(如荷鲁斯与赛特之战、诸神诞辰)投射到日;吉凶分布含太阴月周期(≈29.6 天)与民用历周期,疑含大陵五(Algol≈2.85 天)变光周期。逐日全表残损,需据原始抄本誊录,本页只示结构与图例(逐日数据待核)。':
+			'Each day’s verdict projects a mythic event (such as the battle of Horus and Seth, or a god’s birthday) onto the day; the favorable / unfavorable pattern carries the lunar-month cycle (≈29.6 days) and the civil-calendar cycle, and possibly the variability period of Algol (≈2.85 days). The full day-by-day table survives only in damaged copies and must be transcribed from the original papyri; this page shows only the structure and legend (day-by-day data unverified).',
+		'与 Set 相关': 'associated with Set', '有时归 Set': 'sometimes assigned to Set',
+		'渡越者 / 晨星': 'the one who crosses / morning star', '晨昏星;Benu=贝努鸟/不死鸟': 'morning and evening star; Benu = the Bennu bird (phoenix)',
+		'红荷鲁斯': 'Red Horus', '又作 Sekded-ef-em-khetkhet「逆行而旅者」,指其留逆': 'also Sekded-ef-em-khetkhet, “the one who travels backwards”, for its retrograde loops',
+		'分判两地的荷鲁斯 / 开秘荷鲁斯': 'Horus who divides the Two Lands / Horus who opens the secret', '天之公牛荷鲁斯': 'Horus, bull of the sky',
+		女神: 'the goddess', '新年/泛滥标志': 'marker of the New Year and the Inundation', '关联 Osiris': 'associated with Osiris',
+		'旬 #6–9 与之相关': 'linked to decans #6–9',
+		'三十六旬像按公版古籍逐条译出:每旬有其「所升之象」与「所主之事」,象可摹写、刻之为符,与旬秘名、身体部位同为护符一路之用。个别旬原文只给象而未给所主,此处照实留空,不代为补缀。旬像随旬序锚定而重排,但象与所主系于旬本身,不随主星制改变。':
+			'The 36 decan images are rendered entry by entry from public-domain classical texts: each decan has an image that “ascends” with it and the matters it governs; the image can be drawn or engraved as a talisman, used together with the decan’s secret name and body part. Where the source gives an image but no effect, the field is left empty rather than filled in. The images are re-ordered when the decan anchoring changes, but image and effect belong to the decan itself and do not change with the ruler system.', '公牛前腿/锛': 'foreleg of the bull / adze', '拱极星,非旬星': 'circumpolar, not a decan star',
+	},
+	// 星座主管身体部位(melothesia,古典医疗占星通称)与度数上中下段(早度 = 上段)
+	bodypart: {
+		头: 'head', 脸: 'face', 眼: 'eyes', 鼻: 'nose', 耳: 'ears',
+		喉: 'throat', 颈: 'neck', 甲状腺: 'thyroid',
+		手臂: 'arms', 肩: 'shoulders', 肺: 'lungs', 神经: 'nerves', 气管: 'trachea',
+		胃: 'stomach', 胸: 'chest', 子宫: 'womb', 卵巢: 'ovaries', 牙: 'teeth',
+		心脏: 'heart', 脊椎: 'spine', 背: 'back', 脊髓: 'spinal cord',
+		小肠: 'small intestine', 胰: 'pancreas', 脾: 'spleen', 腹: 'abdomen', 十二指肠: 'duodenum',
+		下背: 'lower back', 肾: 'kidneys', 静脉: 'veins',
+		生殖: 'genitals', 排泄: 'excretory organs', 结肠: 'colon', 膀胱: 'bladder', 摄护腺: 'prostate',
+		大腿: 'thighs', 臀: 'hips', 坐骨神经: 'sciatic nerve', 肝: 'liver', 动脉: 'arteries',
+		膝: 'knees', 关节: 'joints', 胆囊: 'gallbladder', 头发: 'hair', 皮肤: 'skin',
+		小腿: 'calves', 踝: 'ankles', 血液循环: 'circulation',
+		脚掌: 'feet', 淋巴: 'lymph',
+		上方: 'upper', 中间: 'middle', 下方: 'lower',
+		// 埃及旬的部位(座的部位 + 旬在座内的上 / 中 / 下段)
+		面: 'face', 臂: 'arms', 手: 'hands', 乳: 'breasts', 心: 'heart', 肠: 'bowels', 腰: 'loins', 生殖器: 'genitals', 足: 'feet',
+		上段: 'upper third', 中段: 'middle third', 下段: 'lower third', 待核: 'unverified',
+	},
 	// 七政四余星盘轮:土子 = 土星 + 子位(同轮其余「土丑 / 木寅 …」已在批次里;「土子」单独是印占的 Gulika,只在印度盘分区)
 	guolao: { 土子: 'Saturn Zi' },
 	// 东亚页九星气学:本命星是九星的「本命星」,不是占星的本命行星
+	shusuan: { 集: 'Collection' },
+	// 巴比伦盘:星表示意图只画括号前的名字;「老人」在这里是英仙座
+	babylon: {
+		'Erua 之叶': 'Frond of Erua', '大车 MAR.GÍD.DA': 'Wagon MAR.GÍD.DA', '母羊 U₈': 'Ewe U₈', '轭/绳之星': 'Star of the Yoke / Rope', '天车 MAR.GÍD.DA.AN.NA': 'Wagon of Heaven MAR.GÍD.DA.AN.NA', '田/大方': 'Field / Great Square', '疯狗/狼': 'Mad Dog / Wolf',
+		'老人 Perseus': 'Old Man (Perseus)', 老人: 'Old Man', '天牛 Taurus': 'Bull of Heaven (Taurus)', '真牧人 Orion': 'True Shepherd (Orion)', '星团 Pleiades': 'Stars (Pleiades)', 'Anu 道(中/赤道)': 'Path of Anu (middle / equator)', 'Enlil 道(北)': 'Path of Enlil (north)', 'Ea 道(南)': 'Path of Ea (south)',
+		'星团 Pleiades → 天牛 Taurus → 真牧人 Orion → 老人 Perseus → 弯钩 Auriga → 大双子 Gemini → 蟹 Cancer → 狮 Leo → 犁沟 Virgo → 天秤 Libra → 蝎 Scorpius → Pabilsag Sagittarius → 山羊鱼 Capricornus → 大者 Aquarius → 燕尾 SW-Pisces → Anunitu E-Pisces → 雇工 Aries': 'Stars (Pleiades) → Bull of Heaven (Taurus) → True Shepherd (Orion) → Old Man (Perseus) → Crook (Auriga) → Great Twins (Gemini) → Crab (Cancer) → Lion (Leo) → Furrow (Virgo) → Scales (Libra) → Scorpion (Scorpius) → Pabilsag (Sagittarius) → Goat-Fish (Capricornus) → Great One (Aquarius) → Swallow’s Tail (SW Pisces) → Anunitu (E Pisces) → Hired Man (Aries)',
+	},
+	// 太玄:八十一首单独成格(拼音 + Unicode 标准的四画名);「玄首」作行名时是首序
+	txhead: {
+		中: 'Zhong (Centre)', 周: 'Zhou (Full Circle)', 礥: 'Xian (Mired)', 閑: 'Xian (Barrier)', 少: 'Shao (Keeping Small)', 戾: 'Li (Contrariety)', 上: 'Shang (Ascent)', 干: 'Gan (Opposition)', 𤕠: 'Shu (Branching out)',
+		羡: 'Xian (Defectiveness or Distortion)', 差: 'Cha (Divergence)', 童: 'Tong (Youthfulness)', 增: 'Zeng (Increase)', 銳: 'Rui (Penetration)', 達: 'Da (Reach)', 交: 'Jiao (Contact)', 䎡: 'Ruan (Holding Back)', 傒: 'Xi (Waiting)',
+		從: 'Cong (Following)', 進: 'Jin (Advance)', 釋: 'Shi (Release)', 格: 'Ge (Resistance)', 夷: 'Yi (Ease)', 樂: 'Le (Joy)', 爭: 'Zheng (Contention)', 務: 'Wu (Endeavour)', 事: 'Shi (Duties)',
+		更: 'Geng (Change)', 斷: 'Duan (Decisiveness)', 毅: 'Yi (Bold Resolution)', 裝: 'Zhuang (Packing)', 眾: 'Zhong (Legion)', 密: 'Mi (Closeness)', 親: 'Qin (Kinship)', 斂: 'Lian (Gathering)', 彊: 'Qiang (Strength)',
+		睟: 'Sui (Purity)', 盛: 'Sheng (Fullness)', 居: 'Ju (Residence)', 法: 'Fa (Law or Model)', 應: 'Ying (Response)', 迎: 'Ying (Going to Meet)', 遇: 'Yu (Encounters)', 竈: 'Zao (Stove)', 大: 'Da (Greatness)',
+		廓: 'Kuo (Enlargement)', 文: 'Wen (Pattern)', 禮: 'Li (Ritual)', 逃: 'Tao (Flight)', 唐: 'Tang (Vastness or Wasting)', 常: 'Chang (Constancy)', 度: 'Du (Measure)', 永: 'Yong (Eternity)', 昆: 'Kun (Unity)',
+		減: 'Jian (Diminishment)', 唫: 'Jin (Closed Mouth)', 守: 'Shou (Guardedness)', 翕: 'Xi (Gathering in)', 聚: 'Ju (Massing)', 積: 'Ji (Accumulation)', 飾: 'Shi (Embellishment)', 疑: 'Yi (Doubt)', 視: 'Shi (Watch)',
+		沈: 'Chen (Sinking)', 內: 'Nei (Inner)', 去: 'Qu (Departure)', 晦: 'Hui (Darkening)', 瞢: 'Meng (Dimming)', 窮: 'Qiong (Exhaustion)', 割: 'Ge (Severance)', 止: 'Zhi (Stoppage)', 堅: 'Jian (Hardness)',
+		成: 'Cheng (Completion)', 䦯: 'Zhi (Closure)', 失: 'Shi (Failure)', 劇: 'Ju (Aggravation)', 馴: 'Xun (Compliance)', 將: 'Jiang (On the Verge)', 難: 'Nan (Difficulties)', 勤: 'Qin (Labouring)', 養: 'Yang (Fostering)',
+	},
+	txlabel: { 玄首: 'Head No.', 首: 'Head', 首序: 'Head Number' },
+	// 皇极页:卦名单独成格
+	huangji: HEX_PY,
+	// 雷诺曼单字牌名
+	tarot: { 树: 'Tree', 云: 'Clouds', 蛇: 'Snake', 鸟: 'Birds', 星: 'Star', 狗: 'Dog', 塔: 'Tower', 山: 'Mountain', 心: 'Heart', 书: 'Book', 鱼: 'Fish', 百合: 'Lily', 十字: 'Cross', 审慎: 'Prudence' },
+	// 灵棋经三层数性:与占星的太阳同字,这里是四象名
+	lingqi: { 太阳: 'Greater Yang', 少阳: 'Lesser Yang', 少阴: 'Lesser Yin', 老阴: 'Old Yin', 覆: 'Face Down', 耦: 'a mated pair', 敌: 'a hostile pair', 十二棋皆覆: 'All twelve pieces face down' },
+	// 五兆:乡支名词 / 四时王相 / 兆之所主(单字与「在家」等另有常义,只在五兆页用)
+	wuzhao: {
+		相刑: 'Mutual Punishment', 在家: 'At Home', 动财: 'Wealth Stirred', 扶乡: 'Supporting the Xiang', 纳财: 'Receiving Wealth', 化财: 'Turning to Wealth', 克鬼: 'Controlling the Ghost', 自刑: 'Self-Punishment', 进鬼: 'Ghost Enters', 化鬼: 'Turning to Ghost', 制鬼: 'Subduing the Ghost', 反制: 'Counter-Control', 抑乡: 'Restraining the Xiang', 被扶: 'Supported', 被抑: 'Restrained', 扶: 'Support',
+		身克财: 'Self Controls Wealth', 鬼变财: 'Ghost Turns to Wealth', 鬼变成财: 'Ghost Turns to Wealth', 罗官触罪: 'Entangled with Officials', 鬼克身: 'Ghost Controls Self', '鬼变财来，不求自来': 'The ghost turns to wealth; it comes unsought', '身入鬼乡，官事触罪': 'The self enters the Ghost Xiang; trouble with officials',
+		鬼入卦: 'Ghost Enters the Cast', 支克兆身: 'Branch Controls the Omen', 兆身生支: 'Omen Generates the Branch', 支生兆身: 'Branch Generates the Omen', 兆身克支: 'Omen Controls the Branch', 鬼行入墓: 'Ghost Goes into the Tomb', 带煞入墓: 'Carrying Sha into the Tomb', 身入墓: 'Self Enters the Tomb',
+		王: 'Prosperous', 相: 'Supported', 囚: 'Imprisoned', 死: 'Dead', 休: 'Resting', 废: 'Abandoned', 休废: 'Resting / Abandoned', 胎: 'Embryo', 没: 'Sunken', 头: 'Head', 身: 'Body', 足: 'Feet', 乡: 'Xiang', 支: 'Branch', 年: 'Year', 月: 'Month', 日: 'Day', 时: 'Hour', 春: 'Spring', 夏: 'Summer', 秋: 'Autumn', 冬: 'Winter', 季夏: 'Late Summer', 墓: 'Tomb', 冲: 'Clash', 合: 'Combination', 刑: 'Punishment', 害: 'Harm',
+		'身支入财乡，故为散败、失物、诤讼之象，多凶。': 'The self branch enters the Wealth Xiang: signs of ruin, lost property and disputes; mostly inauspicious.',
+		'财支入父母乡，故为散败、失物、诤讼之象，多凶。': 'The Wealth branch enters the Parents Xiang: signs of ruin, lost property and disputes; mostly inauspicious.',
+		'兄弟支入身宫。形同兄弟阋墙，故为诤讼、分离、远行等对抗排斥之象，多凶。': 'A Sibling branch enters the self palace, like brothers quarrelling at home: signs of disputes, separation and distant travel; mostly inauspicious.',
+		'除却身宫，其余乡与支五行相同。形同亲属安居，故为安稳、静态、平和等不动不惊之象，多吉。': 'Outside the self palace, Xiang and branch share one element, like relatives living in peace: signs of stability, stillness and calm; mostly auspicious.',
+		'官鬼支入财乡。乡生支，乡助官鬼，如财库被盗，故为失财、解除等分离之象，多凶；若舍离决绝迅速，则无咎或吉。': 'An Officer-Ghost branch enters the Wealth Xiang. The Xiang generates the branch and so feeds the ghost, like a treasury being robbed: signs of lost wealth, dissolution and parting; mostly inauspicious. If one lets go quickly and firmly there is no blame, or even good fortune.',
+		'乡母支子，子见母则扶助，故为增益、速来、升迁、恶事消解等上进之象，多吉。': 'The Xiang is the mother and the branch the child; seeing the mother, the child is supported: signs of gain, quick arrival, promotion and troubles dissolving; mostly auspicious.',
+		'财支入身宫，故为得财，好事自来等增益之象，多吉。': 'A Wealth branch enters the self palace: signs of gaining wealth and good things coming of themselves; mostly auspicious.',
+		'官鬼支入子孙乡，子孙消解官鬼，故求财自来、坏事消解之象，多吉。': 'An Officer-Ghost branch enters the Offspring Xiang, where Offspring dissolve the ghost: wealth comes when sought and troubles dissolve; mostly auspicious.',
+		'父母支入财乡，父母化财，财乡增财，故为增益、赠赐之象，多吉。': 'A Parents branch enters the Wealth Xiang and turns to wealth: signs of gain and gifts; mostly auspicious.',
+		'身支（兄弟支）入官鬼乡，我反制官鬼乡，不化为财，故为求官可得、官非消除之象，多吉或平。': 'The self (Sibling) branch enters the Officer-Ghost Xiang and controls it without turning it to wealth: office can be obtained and legal trouble clears; mostly auspicious or neutral.',
+		'子孙支入母乡，母乡反为子支官鬼，父母不庇子孙，故为疾患、官非、受辱等保护无力之象，多凶。': 'An Offspring branch enters the mother’s Xiang, which becomes its Officer-Ghost; the parents do not shelter the child: signs of illness, legal trouble and humiliation; mostly inauspicious.',
+		'官鬼支入身宫，鬼来近身，故有口舌、官非、疾病之象，多凶。': 'An Officer-Ghost branch enters the self palace; the ghost comes close: signs of quarrels, legal trouble and illness; mostly inauspicious.',
+		'父母支入子孙乡，子孙无力，故官非口舌、病患、远行之象，多凶。': 'A Parents branch enters the Offspring Xiang, leaving Offspring powerless: signs of legal trouble, quarrels, illness and distant travel; mostly inauspicious.',
+		'子孙支入鬼乡，子孙解厄，故病愈、官非消除等解除之象，多吉。': 'An Offspring branch enters the Ghost Xiang and relieves the danger: illness heals and legal trouble clears; mostly auspicious.',
+		'妻财支入鬼乡，虽成财母然官鬼反制，故有失财失物、家宅不宁、反制之象，多凶。': 'A Wealth branch enters the Ghost Xiang; it feeds wealth, yet the ghost strikes back: signs of lost money or goods and an unsettled home; mostly inauspicious.',
+		'乡子支母，母见子则抑制，故为衰减、迟缓、求不得之象，多凶。': 'The Xiang is the child and the branch the mother; seeing the child, the mother is restrained: signs of decline, delay and not getting what is sought; mostly inauspicious.',
+		'乡生支，为被扶，多主好事得进，坏事解散。': 'The Xiang generates the branch, so the branch is supported: good things advance and bad things disperse.',
+		'支生乡，为被抑，多主好事佚退，坏事快来。': 'The branch generates the Xiang, so the branch is restrained: good things slip away and bad things come quickly.',
+		'本兆与日支非相克之属，不成君子小人之别。': 'The main omen and the day branch do not control each other, so no gentleman / petty-person distinction arises.',
+		'本兆与日干非身克命、命克身之属。': 'The main omen and the day stem do not form “self controls fate” or “fate controls self”.',
+		'（原卷「水兆」下文为水之十二长生，抄者从省未录。）': '(In the manuscript the text after “Water omen” is Water’s twelve growth stages, which the copyist left out.)',
+	},
+	// 奇门八门单字(六害总览的「落宫 · 方位 · 门」):同页「开 / 生」另有开关、生克之义,另开一张表
+	// 小成图宫格角标:格子窄,用短词
+	xctseq: { 用宫: 'Use', 之: '→' },
+	// 奇门取象行里单写一字的八神 / 九星 / 地盘干标记
+	// 金口诀天盘 / 贵神行「天子 · 将传送 · 神丑 · 贵白虎」:「天子」是天盘子位,不是皇帝
+	jkplate: { ...Object.fromEntries(Object.keys(BRANCH_PY).map((b)=>[`天${b}`, `Heaven ${BRANCH_PY[b]}`])), ...Object.fromEntries(Object.keys(TY_GOD12).map((g)=>[`贵${g}`, `Gui Shen ${g === '贵人' ? 'Gui Ren' : TY_GOD12[g]}`])), 贵腾蛇: 'Gui Shen Teng She' },
+	liuyaocurrent: { 持世: 'this cast' },
+	qmgod: { 符: 'Zhi Fu', 蛇: 'Teng She', 阴: 'Tai Yin', 合: 'Liu He', 勾: 'Gou Chen', 虎: 'Bai Hu', 雀: 'Zhu Que', 玄: 'Xuan Wu', 地: 'Jiu Di', 天: 'Jiu Tian', 常: 'Tai Chang' },
+	qmstar: { 蓬: 'Tian Peng', 内: 'Tian Rui', 芮: 'Tian Rui', 冲: 'Tian Chong', 辅: 'Tian Fu', 禽: 'Tian Qin', 心: 'Tian Xin', 柱: 'Tian Zhu', 任: 'Tian Ren', 英: 'Tian Ying' },
+	dunjia: { 转宫: 'Turned Palace', 日奇: 'Sun Wonder', 月奇: 'Moon Wonder', 星奇: 'Star Wonder', 吉门: 'Favorable Door', 凶门: 'Unfavorable Door', 五不遇: 'Wu Bu Yu' },
+	qimendoor: { 休: 'Rest Door', 生: 'Life Door', 伤: 'Harm Door', 杜: 'Block Door', 景: 'Scenery Door', 死: 'Death Door', 惊: 'Fear Door', 开: 'Open Door' },
+	// 印度盘月宿档案:五大与人生四目标(同页的水 / 火是星名简称,另开一张表)
+	nakshatra: { 地: 'Earth', 水: 'Water', 火: 'Fire', 风: 'Air', 空: 'Ether', 乙太: 'Ether', 法: 'Dharma', 利: 'Artha', 欲: 'Kama', 解脱: 'Moksha', 阳: 'Male', 阴: 'Female', 中: 'Neutral' },
+	aianalysis: { 开: 'On', 关: 'Off' },
 	mingother: { 本命星: 'Natal Star', 月命星: 'Monthly Star' },
 	// 择日方案:方案名
 	zeri: { 方案名: 'Scheme Name' },
@@ -878,3 +740,6 @@ export const SCOPED = {
 		'右': 'dexter',
 	},
 };
+// 单字星官名(恒星表):侯 / 候 = 蛇夫座 α,蜀 = 巨蛇座 α;只在西洋占星各页这样读
+const STAR_GLYPH = { 侯: 'Rasalhague', 候: 'Rasalhague', 蜀: 'Unukalhai' };
+WEST_PLANET_PAGES.forEach((p)=>{ SCOPED[p] = { ...STAR_GLYPH, ...(SCOPED[p] || {}) }; });

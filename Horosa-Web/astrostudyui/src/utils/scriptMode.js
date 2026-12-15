@@ -21,6 +21,7 @@ import {
 	matchAcrossScripts, indexAcrossScripts, equalsAcrossScripts, queryVariantsAcrossScripts,
 } from './scriptConvert/scriptMatch';
 import { spanAcrossScripts, mapUnitIndexBetween } from './scriptConvert/scriptMatch';
+import { GLYPH_PAGES, GLYPH_SCOPE } from './scriptConvert/enGlyphText';
 
 export const SCRIPT_HANS = 'hans';
 export const SCRIPT_HANT = 'hant';
@@ -217,20 +218,31 @@ function inHelpBook(el){
 	try{ return !!(el && typeof el.closest === 'function' && el.closest(HELP_BOOK_SELECTOR)); }catch(_){ return false; }
 }
 const MAIN_PANEL_PREFIX = 'horosa-main-panel-';
+// 页里嵌的是另一页的整套内容:节气盘的星盘 / 三维盘两类子页与占星页同一套用语,先按占星页的对照查
+const PAGE_SCOPE_ALIAS = { jieqichart: 'astrochart jieqichart' };
+const pageScope = (key)=>PAGE_SCOPE_ALIAS[key] || key || undefined;
 const MAIN_TAB_PREFIX = 'horosa-main-tab-';
 const APP_ROOT_ID = 'root';
+// 盘图以外(不在 svg 里、也不是 HTML 画的盘面)的节点加一个「单字也译」的标记(规则见 scriptConvert/enGlyphText)
+const GLYPH_FACE_SELECTOR = 'svg, .horosa-wuzhao-grid, .horosa-castpad-toss-row, .horosa-huangji-gua-symbol, .horosa-glyph-board, .horosa-en-keep';
 function i18nScopeOf(el){
+	const sc = baseScopeOf(el);
+	if(!sc){ return sc; }
+	const pages = sc.split(/\s+/);
+	return pages.some((p)=>GLYPH_PAGES.indexOf(p) >= 0) && !el.closest(GLYPH_FACE_SELECTOR) ? `${sc} ${GLYPH_SCOPE}` : sc;
+}
+function baseScopeOf(el){
 	if(!el || typeof el.closest !== 'function'){ return undefined; }
 	const host = el.closest(`[${I18N_SCOPE_ATTR}]`);
 	if(host){ return host.getAttribute(I18N_SCOPE_ATTR) || undefined; }
 	const pane = el.closest(`[id^="${MAIN_PANEL_PREFIX}"]`);
-	if(pane){ return pane.id.slice(MAIN_PANEL_PREFIX.length) || undefined; }
+	if(pane){ return pageScope(pane.id.slice(MAIN_PANEL_PREFIX.length)); }
 	// 挂在 body 上的浮层(提示 / 弹窗 / 下拉,在应用根之外):跟当前主页签那一页取(盘上的提示与盘面同一口径)
 	const doc = el.ownerDocument;
 	const root = doc && typeof doc.getElementById === 'function' ? doc.getElementById(APP_ROOT_ID) : null;
 	if(!root || root.contains(el)){ return undefined; }
 	const tab = doc.querySelector(`[id^="${MAIN_TAB_PREFIX}"][aria-selected="true"]`);
-	return tab ? tab.id.slice(MAIN_TAB_PREFIX.length) || undefined : undefined;
+	return tab ? pageScope(tab.id.slice(MAIN_TAB_PREFIX.length)) : undefined;
 }
 
 // 英文档接缝补空格:中文一句被加粗 / 链接切成几个节点时原文接缝处不带空格,换成英文后词会粘在一起
@@ -265,7 +277,10 @@ const SEAM_OPEN_END = /[\s(\[（【「『“‘]/;
 function spaceAtSeams(node, v, out){
 	let s = out;
 	const next = seamText(seamNeighbor(node, 'next'));
-	if(/\s$/.test(s) && !/\s$/.test(v) && (!next || SEAM_PUNCT_START.test(next[0]))){ s = s.replace(/\s+$/, ''); }
+	// 「57'；」单独包在 span 里、span 后面才是「in ♄ bounds」:本节点没有兄弟,但标点后的空格要留,否则粘成「57';in」
+	const keepPunctSpace = !next && /[;,:] $/.test(s) && !node.nextSibling && node.parentElement
+		&& !SEAM_BLOCK.has(node.parentElement.tagName) && /^[A-Za-z0-9(\[“‘㐀-鿿]/.test(seamText(node.parentElement.nextSibling));
+	if(!keepPunctSpace && /\s$/.test(s) && !/\s$/.test(v) && (!next || SEAM_PUNCT_START.test(next[0]))){ s = s.replace(/\s+$/, ''); }
 	const prev0 = seamText(seamNeighbor(node, 'prev'));
 	if(/^\s/.test(s) && !/^\s/.test(v) && (!prev0 || SEAM_OPEN_END.test(prev0.slice(-1)))){ s = s.replace(/^\s+/, ''); }
 	if(next && !/\s$/.test(v) && SEAM_WORD.test(s.slice(-1)) && (SEAM_WORD_START.test(next[0]) || SEAM_CJK.test(next[0]))){ s = `${s} `; }
@@ -276,12 +291,18 @@ function spaceAtSeams(node, v, out){
 }
 
 // 逐字出图:父元素带整词与位次 → 按整词转,取对应那几位(转换逐码点等长)
+function afterNumber(node, v){
+	if(!/^\s*[月日]\s*$/.test(v)){ return false; }
+	const prev = node.previousSibling;
+	return !!(prev && prev.nodeType === 3 && /\d\s*$/.test(prev.nodeValue || ''));
+}
 function convertInContext(node, v){
 	const p = node.parentElement;
 	// 英文档:古籍原文 / 引文不译;逐字出图(一个字一个节点)无法逐字对英文,保持原文
 	if(displayMode === UI_EN){
 		if(p && ((typeof p.closest === 'function' && p.closest(EN_ORIG_SELECTOR)) || p.hasAttribute(SCRIPT_WORD_ATTR))){ return v; }
-		const out = enConvert(v, i18nScopeOf(p), inHelpBook(p));
+		// 「3」「月」「18」「日」拆成几个节点时,数字后头的「月 / 日」是日期,不是月亮太阳:不带页面分区去查
+		const out = enConvert(v, afterNumber(node, v) ? undefined : i18nScopeOf(p), inHelpBook(p));
 		return out === v ? v : spaceAtSeams(node, v, out);
 	}
 	// 古籍原文 / 引文区域:范 / 里 缺省保留原字(姓氏范、里坊里),界面其余处逐字不变
@@ -350,7 +371,7 @@ function convertTextNode(node, fresh){
 // 英文档整句对照:JSX「第 {n} 宫」「{n} 岁」渲染成一个元素里几个相邻文字节点("第 " "3" " 宫"),
 // 逐节点对照永远对不上(单个「第 」「 宫」没有意思)。元素里只有文字节点(2..RUN_MAX 个)时先按整句对照:
 // 对上了整句写进第一个节点、其余清空(各节点仍记着自己的原文,切回中文 / 导出放回原样);对不上照旧逐节点
-const RUN_MAX = 8;
+const RUN_MAX = 24;
 let batchDone = null;              // 观察者这一批里已按此刻的值处理过的文字节点(整句一并处理的兄弟节点也记上,批里后面的旧记录不再处理)
 // 「清空」写的是零宽连字符(U+2060,不占宽、不给断行点),不写 '':框架自己把某段改成 '' 时(如 {cond ? 'x' : ''})
 // 与「我们清空的」区分得开 —— 否则会把旧原文当成该节点此刻的原文写回去,切回中文也带着

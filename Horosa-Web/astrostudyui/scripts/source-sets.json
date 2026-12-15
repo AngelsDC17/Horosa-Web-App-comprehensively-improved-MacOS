@@ -131,7 +131,7 @@
     },
     "components/tarot/TarotMain.js": {
       "dir": "components/tarot/main",
-      "files": ["layout.js", "settings.js", "snapshot.js", "caseState.js", "spreadViews.js", "inputPanel.js", "rightPanel.js"]
+      "files": ["cardName.js", "layout.js", "settings.js", "snapshot.js", "caseState.js", "spreadViews.js", "inputPanel.js", "rightPanel.js"]
     },
     "components/fengshui/fengshuiEngine.js": {
       "dir": "components/fengshui/engine",
@@ -168,6 +168,10 @@
     "utils/baziLunarLocal.js": {
       "dir": "utils/baziLunarLocal",
       "files": ["timeFrame.js"]
+    },
+    "utils/scriptConvert/enCatalog.js": {
+      "dir": "utils/scriptConvert/catalog",
+      "files": ["common.js", "templates.js", "patterns.js"]
     }
   },
   "pySets": {

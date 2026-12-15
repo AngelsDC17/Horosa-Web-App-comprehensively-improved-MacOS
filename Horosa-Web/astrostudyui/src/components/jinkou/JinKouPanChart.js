@@ -1,3 +1,4 @@
+import { isUiEnglish } from '../../utils/uiEnglish';
 import * as d3 from 'd3';
 import { leapPrefix } from '../../utils/lunarText';
 import * as AstroConst from '../../constants/AstroConst';
@@ -303,11 +304,12 @@ class JinKouPanChart {
 		const tx = align === 'left' ? x + padding : x + w / 2;
 		const anchor = align === 'left' ? 'start' : 'middle';
 		let txt = '';
-		const rawText = option.text === undefined || option.text === null ? '' : `${option.text}`;
+		let rawText = option.text === undefined || option.text === null ? '' : `${option.text}`;
+		if(rawText === '无' && isUiEnglish()){ rawText = 'None'; }   // 神煞行的「无」是话,不是盘面字形
 		if(option.allowEmpty && rawText === ''){
 			txt = '';
 		}else{
-			txt = fitText(option.text, Math.max(1, w - padding * 2), fontSize);
+			txt = fitText(rawText === 'None' ? rawText : option.text, Math.max(1, w - padding * 2), fontSize);
 		}
 		const node = this.svgTopgroup.append('text')
 			.attr('x', tx)
@@ -321,7 +323,8 @@ class JinKouPanChart {
 			.text(txt);
 		// 上面按中文字数估的字号;界面译成英文后字串变长(将神名拼音)会越出格子 —— 译文落地后按实测宽再收一次(放得下就不动)。
 		// 限宽取「格内可用宽」与「中文按这个字号的本来宽」中较大者:中文估宽本就略紧(压进内距),不因这次实测被再收小
-		fitSvgTextWidth(node.node(), Math.max(room, rawLen * fontSize), 8);
+		// 英文字串长,按中文宽放行会画出格子:英文档一律以格内可用宽为限
+		fitSvgTextWidth(node.node(), isUiEnglish() ? room : Math.max(room, rawLen * fontSize), 8);
 	}
 
 	drawTopLineSection(x, y, w, h){

@@ -93,7 +93,7 @@ class AstroKeypoints extends Component{
 						<div style={{ fontWeight: 600, marginBottom: 4 }}>星位挂钩</div>
 						<div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
 							{d.positions.map((x) => (
-								<span key={x.planet}><span style={{ fontFamily: AstroConst.AstroFont }}>{symbolWithMeaning(x.planet, this.props.showAstroMeaning)}</span> 第{x.k}座·小年{x.period}</span>
+								<span key={x.planet}><span style={{ fontFamily: AstroConst.AstroFont }}>{symbolWithMeaning(x.planet, this.props.showAstroMeaning)}</span>{` 第${x.k}座·小年${x.period}`}</span>
 							))}
 						</div>
 					</div>

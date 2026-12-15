@@ -987,6 +987,8 @@
 		font-style: normal;
 		font-weight: 400;
 	}
+	// 奇门神煞清单:一行四项;栏窄到一项不足 64px 时自动退列
+	.horosa-workspace-shell .horosa-shensha-grid { grid-template-columns: repeat(auto-fill, minmax(~"max(64px, calc((100% - 42px) / 4 - 1px))", 1fr)); }
 	.horosa-workspace-shell .horosa-kv-note {
 		color: var(--horosa-muted);
 		font-size: var(--horosa-fs-small);

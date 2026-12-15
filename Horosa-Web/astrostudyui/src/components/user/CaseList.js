@@ -21,7 +21,7 @@ import { parseRecordPayload } from '../../utils/aiAnalysisSources';
 import { getLayoutViewportHeight } from '../../utils/shellZoom';   // 版面尺寸一律读布局域(壳缩放下 documentElement.client* 恒为物理域)
 import { matchesUserQuery } from '../../utils/scriptMode';
 import { renderBirthPlaceCell } from '../common/BirthPlaceCell';
-import { renderRecordNameCell } from '../common/RecordNameCell';
+import { renderRecordNameCell, renderTrashNameCell } from '../common/RecordNameCell';
 import CaseVerdictModal from './CaseVerdictModal';
 import { caseVerdictOf, statsExclusionReason, OUTCOME_STATUS, OUTCOME_LABEL } from '../../utils/caseOutcome';
 const Option = XQSelect.Option;
@@ -910,7 +910,7 @@ class CaseList extends Component{
 								pagination={false}
 								scroll={{ y: 320 }}
 								columns={[
-									{ title: '事件', dataIndex: 'event', key: 'event' },
+									{ title: '事件', dataIndex: 'event', key: 'event', render: renderTrashNameCell },
 									{ title: '类型', dataIndex: 'caseType', key: 'caseType', width: 90, render: (text)=>getCaseTypeLabel(text) },
 									{ title: '占卜时间', dataIndex: 'divTime', key: 'divTime', width: 155 },
 									{ title: '删除时间', dataIndex: 'deletedAt', key: 'deletedAt', width: 155 },

@@ -4,6 +4,8 @@ import React, { Component } from 'react';
 import { Drawer, Input, message } from 'antd';
 import { XQButton as Button } from '../xq-ui';
 import { displayName, astroLine, correspondenceSuffix, cardMeaning, isTrumpArcana } from './engine/cardSchema';
+import { uiCardFull } from './main/cardName';
+import { isUiEnglish } from '../../utils/uiEnglish';
 import { scaleColor, minorScaleColor, SCALE_META, SCALE_ORDER } from './engine/colorScales';
 import {
 	ESOTERIC_TITLE_MAJOR, COURT_TITLE, LETTER_META, MAJOR_ALIAS, decanMajors, pipDignity,
@@ -66,7 +68,7 @@ class CardDetailDrawer extends Component{
 		const personal = this.state.personalDraft === null ? personalSaved : this.state.personalDraft;
 		const title = (
 			<span>
-				{displayName(card, deck)} <span style={{ opacity: 0.7 }}>{card.symbol}</span>
+				{isUiEnglish() ? uiCardFull(card, deck) : displayName(card, deck)} <span style={{ opacity: 0.7 }}>{card.symbol}</span>
 				{scaleRow.length ? <span style={{ marginLeft: 8 }}>{scaleRow.map((x) => <span key={x.sk} title={`${x.meta.label} ${x.c.name}`} style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: x.c.hex, marginRight: 3, verticalAlign: 'middle' }} />)}</span> : null}
 			</span>
 		);
