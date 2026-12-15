@@ -879,8 +879,8 @@ class HuangJiMain extends Component{
 		return this.renderRows([{
 			title: `${this.state.historyYear}年历史对照`,
 			rows: records.reduce((rows, rec, idx)=>{
-				rows.push({ label: `记录${idx + 1}`, value: `${fmtValue(rec.dynasty)} ${fmtValue(rec.title)} ${fmtValue(rec.name)} ${fmtValue(rec.era)}` });
-				rows.push({ label: '范围', value: `${rec.start_year}起，${rec.duration}年` });
+				rows.push({ label: `记录${idx + 1}`, value: [rec.dynasty, rec.title, rec.name, rec.era].filter((x)=>x && x !== '无').map(fmtValue).join(' ') || '无' });
+				rows.push({ label: '范围', value: Number(rec.duration) >= 9999 ? `${rec.start_year}年起` : `${rec.start_year}起，${rec.duration}年` });
 				return rows;
 			}, []),
 		}]);
