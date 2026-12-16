@@ -637,6 +637,7 @@ export const SCOPED = {
 	shusuan: { 集: 'Collection' },
 	// 巴比伦盘:星表示意图只画括号前的名字;「老人」在这里是英仙座
 	babylon: {
+		'王 LUGAL': 'King LUGAL', 膝: 'Knee', 踵: 'Heel', 蟹: 'Crab', 驾: 'Harness',
 		'Erua 之叶': 'Frond of Erua', '大车 MAR.GÍD.DA': 'Wagon MAR.GÍD.DA', '母羊 U₈': 'Ewe U₈', '轭/绳之星': 'Star of the Yoke / Rope', '天车 MAR.GÍD.DA.AN.NA': 'Wagon of Heaven MAR.GÍD.DA.AN.NA', '田/大方': 'Field / Great Square', '疯狗/狼': 'Mad Dog / Wolf',
 		'老人 Perseus': 'Old Man (Perseus)', 老人: 'Old Man', '天牛 Taurus': 'Bull of Heaven (Taurus)', '真牧人 Orion': 'True Shepherd (Orion)', '星团 Pleiades': 'Stars (Pleiades)', 'Anu 道(中/赤道)': 'Path of Anu (middle / equator)', 'Enlil 道(北)': 'Path of Enlil (north)', 'Ea 道(南)': 'Path of Ea (south)',
 		'星团 Pleiades → 天牛 Taurus → 真牧人 Orion → 老人 Perseus → 弯钩 Auriga → 大双子 Gemini → 蟹 Cancer → 狮 Leo → 犁沟 Virgo → 天秤 Libra → 蝎 Scorpius → Pabilsag Sagittarius → 山羊鱼 Capricornus → 大者 Aquarius → 燕尾 SW-Pisces → Anunitu E-Pisces → 雇工 Aries': 'Stars (Pleiades) → Bull of Heaven (Taurus) → True Shepherd (Orion) → Old Man (Perseus) → Crook (Auriga) → Great Twins (Gemini) → Crab (Cancer) → Lion (Leo) → Furrow (Virgo) → Scales (Libra) → Scorpion (Scorpius) → Pabilsag (Sagittarius) → Goat-Fish (Capricornus) → Great One (Aquarius) → Swallow’s Tail (SW Pisces) → Anunitu (E Pisces) → Hired Man (Aries)',

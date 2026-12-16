@@ -207,11 +207,11 @@ pub(crate) fn build_launcher_error_payload(
         }
         build_generic_launcher_error(&raw_error)
     };
-    // 全球用户自助:失败面必须给出日志的确切路径(菜单「打开日志」不一定被发现;
+    // 全球用户自助:失败面必须给出日志的确切路径(菜单「在 Finder 中显示日志」不一定被发现;
     // 远程求助时用户只要把这个目录打包发来即可定位)。
     if let Ok(dir) = app.path().app_data_dir() {
         payload.detail = format!(
-            "{}\n诊断日志目录:{}(菜单栏「打开日志」可直达)",
+            "{}\n诊断日志目录:{}(菜单栏「在 Finder 中显示日志」可直达)",
             payload.detail,
             dir.join("logs").display()
         );

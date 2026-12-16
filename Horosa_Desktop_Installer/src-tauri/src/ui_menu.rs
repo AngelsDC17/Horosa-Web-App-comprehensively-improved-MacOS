@@ -1,4 +1,5 @@
-//! 应用菜单。文案经 shell_text 按界面简繁取(单源 shell_strings.json);页面切简繁时重建。
+//! 应用菜单。文案经 shell_text 按界面显示语言取(单源 shell_strings.json;系统自带项也给出文字,
+//! 不给的话菜单库一律写英文);页面切换显示语言时重建。
 
 use super::*;
 
@@ -178,7 +179,7 @@ pub(crate) fn build_menu<R: Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         APP_NAME,
         true,
         &[
-            &PredefinedMenuItem::about(app, None, None)?,
+            &PredefinedMenuItem::about(app, Some(&shell_text("menu.about")), None)?,
             &PredefinedMenuItem::separator(app)?,
             &preferences,
             &PredefinedMenuItem::separator(app)?,
@@ -187,13 +188,13 @@ pub(crate) fn build_menu<R: Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
             &restart_services,
             &relocate_app,
             &PredefinedMenuItem::separator(app)?,
-            &PredefinedMenuItem::services(app, None)?,
+            &PredefinedMenuItem::services(app, Some(&shell_text("menu.services")))?,
             &PredefinedMenuItem::separator(app)?,
-            &PredefinedMenuItem::hide(app, None)?,
-            &PredefinedMenuItem::hide_others(app, None)?,
-            &PredefinedMenuItem::show_all(app, None)?,
+            &PredefinedMenuItem::hide(app, Some(&shell_text("menu.hide")))?,
+            &PredefinedMenuItem::hide_others(app, Some(&shell_text("menu.hide_others")))?,
+            &PredefinedMenuItem::show_all(app, Some(&shell_text("menu.show_all")))?,
             &PredefinedMenuItem::separator(app)?,
-            &PredefinedMenuItem::quit(app, None)?,
+            &PredefinedMenuItem::quit(app, Some(&shell_text("menu.quit")))?,
         ],
     )?;
 
@@ -215,7 +216,7 @@ pub(crate) fn build_menu<R: Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
             &open_logs,
             &open_data,
             &PredefinedMenuItem::separator(app)?,
-            &PredefinedMenuItem::close_window(app, None)?,
+            &PredefinedMenuItem::close_window(app, Some(&shell_text("menu.close_window")))?,
         ],
     )?;
 
@@ -224,13 +225,13 @@ pub(crate) fn build_menu<R: Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         &shell_text("menu.edit"),
         true,
         &[
-            &PredefinedMenuItem::undo(app, None)?,
-            &PredefinedMenuItem::redo(app, None)?,
+            &PredefinedMenuItem::undo(app, Some(&shell_text("menu.undo")))?,
+            &PredefinedMenuItem::redo(app, Some(&shell_text("menu.redo")))?,
             &PredefinedMenuItem::separator(app)?,
-            &PredefinedMenuItem::cut(app, None)?,
-            &PredefinedMenuItem::copy(app, None)?,
-            &PredefinedMenuItem::paste(app, None)?,
-            &PredefinedMenuItem::select_all(app, None)?,
+            &PredefinedMenuItem::cut(app, Some(&shell_text("menu.cut")))?,
+            &PredefinedMenuItem::copy(app, Some(&shell_text("menu.copy")))?,
+            &PredefinedMenuItem::paste(app, Some(&shell_text("menu.paste")))?,
+            &PredefinedMenuItem::select_all(app, Some(&shell_text("menu.select_all")))?,
         ],
     )?;
 
@@ -250,8 +251,8 @@ pub(crate) fn build_menu<R: Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
             &zoom_out,
             &zoom_reset,
             &PredefinedMenuItem::separator(app)?,
-            &PredefinedMenuItem::fullscreen(app, None)?,
-            &PredefinedMenuItem::maximize(app, None)?,
+            &PredefinedMenuItem::fullscreen(app, Some(&shell_text("menu.fullscreen")))?,
+            &PredefinedMenuItem::maximize(app, Some(&shell_text("menu.zoom_window")))?,
         ],
     )?;
 
@@ -260,10 +261,10 @@ pub(crate) fn build_menu<R: Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         &shell_text("menu.window"),
         true,
         &[
-            &PredefinedMenuItem::minimize(app, None)?,
-            &PredefinedMenuItem::maximize(app, None)?,
+            &PredefinedMenuItem::minimize(app, Some(&shell_text("menu.minimize")))?,
+            &PredefinedMenuItem::maximize(app, Some(&shell_text("menu.maximize")))?,
             &PredefinedMenuItem::separator(app)?,
-            &PredefinedMenuItem::close_window(app, None)?,
+            &PredefinedMenuItem::close_window(app, Some(&shell_text("menu.close_window")))?,
         ],
     )?;
 

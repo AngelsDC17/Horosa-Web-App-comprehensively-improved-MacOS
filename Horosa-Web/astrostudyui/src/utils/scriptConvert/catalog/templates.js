@@ -13,6 +13,9 @@ export const TPL_MAPS = {
 };
 
 export const TEMPLATES = [
+	// 巴比伦本命盘的星位提示:「日 · 天蝎 29.06°」
+	['{0}(记录与实算有系统差)', '{0} (recorded value differs systematically from the computed one)', ['babylon']],
+	['日 · {0} {1}°', 'Sun · {0} {1}°', ['babylon']], ['月 · {0} {1}°', 'Moon · {0} {1}°', ['babylon']], ['水 · {0} {1}°', 'Mercury · {0} {1}°', ['babylon']], ['金 · {0} {1}°', 'Venus · {0} {1}°', ['babylon']], ['火 · {0} {1}°', 'Mars · {0} {1}°', ['babylon']], ['木 · {0} {1}°', 'Jupiter · {0} {1}°', ['babylon']], ['土 · {0} {1}°', 'Saturn · {0} {1}°', ['babylon']],
 	['年位={0}（{1|gua}） 月位={2}（{3|gua}） 日位={4}（{5|gua}） 時位={6}（{7|gua}）', 'Year = {0} ({1}), Month = {2} ({3}), Day = {4} ({5}), Hour = {6} ({7})'],
 	['出生+{0}年', 'Birth +{0} yrs'],
 	['年 / 月 / 日', 'Year / Month / Day'],
