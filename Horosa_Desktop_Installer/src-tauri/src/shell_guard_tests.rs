@@ -838,6 +838,26 @@ fn native_menu_and_dialog_texts_come_from_the_shell_string_table() {
 }
 
 #[test]
+fn page_command_menu_items_only_run_registered_commands() {
+    for (_, command, _) in PAGE_COMMAND_ITEMS {
+        assert!(
+            command.chars().all(|c| c.is_ascii_lowercase() || c == '.'),
+            "{command}"
+        );
+        assert_eq!(
+            page_command_of_menu_id(&format!("{MENU_PAGE_COMMAND_PREFIX}{command}")),
+            Some(*command)
+        );
+    }
+    assert_eq!(page_command_of_menu_id("page:x');alert(1)//"), None);
+    assert_eq!(page_command_of_menu_id("chart.new"), None);
+    assert_eq!(
+        page_command_script("chart.new"),
+        "window.__horosaMenuCommand&&window.__horosaMenuCommand('chart.new')"
+    );
+}
+
+#[test]
 fn shell_string_ids_used_in_source_all_exist_and_none_is_dead() {
     let table: std::collections::HashMap<String, serde_json::Value> =
         serde_json::from_str(include_str!("../shell_strings.json")).unwrap();

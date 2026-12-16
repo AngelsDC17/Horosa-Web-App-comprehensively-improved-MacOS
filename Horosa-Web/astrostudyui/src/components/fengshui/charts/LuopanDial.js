@@ -181,7 +181,7 @@ export default function LuopanDial({ deg = 0, zuoShan = null, xiangShan = null, 
 	const handleLeave = useCallback(()=>setHover(null), []);
 
 	return (
-		<svg ref={svgRef} viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block', cursor: onDegChange ? 'crosshair' : 'default' }}
+		<svg role="group" aria-label="罗盘" ref={svgRef} viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block', cursor: onDegChange ? 'crosshair' : 'default' }}
 			className="horosa-fs-luopan" onClick={handleClick} onMouseMove={handleMove} onMouseLeave={handleLeave}>
 			<circle cx={cx} cy={cy} r={R} fill="var(--horosa-surface,rgba(127,140,170,.045))" stroke="none" />
 			{rings}

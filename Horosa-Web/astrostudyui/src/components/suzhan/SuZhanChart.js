@@ -353,7 +353,7 @@ class SuZhanChart extends Component{
 			// 盘面文字不描边(svg 根的线色经继承漏到字上,圆形盘小字发糊):挂全站统一的 horosa-plain-text-board
 			const chartClassName = `${isSquareChart ? 'horosa-suzhan-square-svg' : 'horosa-suzhan-circle-svg'} horosa-plain-text-board`;
 			return (
-				<svg
+				<svg role="group" aria-label="宿占盘"
 					id={this.state.chartid}
 					data-horosa-i18n='suzhan'
 					className={chartClassName}

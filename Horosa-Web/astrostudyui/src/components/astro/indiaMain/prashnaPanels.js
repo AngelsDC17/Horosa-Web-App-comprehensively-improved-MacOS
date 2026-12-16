@@ -362,7 +362,7 @@ export const prashnaPanelMethods = {
 		const lordFull = { Sun: '太阳', Moon: '月亮', Mars: '火星', Mercury: '水星', Jupiter: '木星', Venus: '金星', Saturn: '土星', Rahu: '罗睺', Ketu: '计都' };
 		const runs = res ? (((res.runs || {}).lagnaSubLord) || []) : [];
 		return (
-			<XQDrawer
+			<XQDrawer data-agent-ok="1"
 				className="horosa-india-rectify-xqdrawer"
 				title="出生时间校正器(判据:RP / Pranapada / 边界;事件评分须录入事件后参评)"
 				placement="right"

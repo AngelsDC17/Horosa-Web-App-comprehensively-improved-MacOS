@@ -26,7 +26,7 @@ export default function YearAuspiciousPanel({ year, visible, onPick, onClose }) 
 	const list = (buckets[activeCat] && buckets[activeCat].list) || [];
 
 	return (
-		<Modal
+		<Modal data-agent-ok="1"
 			title={`${year} 年度黄道吉日榜`}
 			open={visible}
 			onCancel={onClose}

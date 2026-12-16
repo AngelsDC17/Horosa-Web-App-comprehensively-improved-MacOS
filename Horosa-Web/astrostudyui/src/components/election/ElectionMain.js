@@ -589,7 +589,7 @@ class ElectionMain extends Component{
 							<div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11.5, padding: '4px 6px 4px 9px', borderRadius: 8, background: 'var(--horosa-accent-soft, rgba(184,134,11,0.08))', border: '1px solid var(--horosa-border-soft, rgba(184,134,11,0.18))' }}
 								title={`${this.state.natalRec.name || '本命'} · ${this.state.natalRec.birth}`}>
 								<span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{this.state.natalRec.name || '本命'}</span>
-								<XQButton size="small" iconName="delete" title="清除" onClick={this.clearNatal} />
+								<XQButton size="small" iconName="delete" title="清除本命合参" onClick={this.clearNatal} />
 							</div>
 						) : (
 							<ChartSearchModal onOk={this.selectNatal}>
@@ -603,7 +603,7 @@ class ElectionMain extends Component{
 							<div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11.5, padding: '4px 6px 4px 9px', borderRadius: 8, background: 'var(--horosa-accent-soft, rgba(184,134,11,0.08))', border: '1px solid var(--horosa-border-soft, rgba(184,134,11,0.18))' }}
 								title="已拉时势盘（入宫 / 新满月 / 食）">
 								<span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>已拉时势盘</span>
-								<XQButton size="small" iconName="delete" title="清除" onClick={this.clearMundane} />
+								<XQButton size="small" iconName="delete" title="清除时势合参" onClick={this.clearMundane} />
 							</div>
 						) : (
 							<XQButton size="small" style={{ width: '100%' }} loading={this.state.mundaneLoading} onClick={this.fetchMundaneSet}>拉时势盘</XQButton>
@@ -648,7 +648,7 @@ class ElectionMain extends Component{
 	renderScanModal(){
 		const r = this.state.scanResults;
 		return (
-			<Modal
+			<Modal data-agent-ok="1"
 				title={this.state.scanMode === 'hours' ? '本日逐时择优（6:00–22:00）' : '未来 14 日同时刻择优'}
 				open={this.state.scanOpen}
 				onCancel={() => this.setState({ scanOpen: false })}

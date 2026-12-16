@@ -17,7 +17,7 @@ class BabylonAlmanac extends Component{
 		const maxBack = 90;
 		const x = (back) => 36 + (1 - back / maxBack) * (W - 90);
 		return (
-			<svg className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
+			<svg role="group" aria-label="目标年取数图" className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
 				<line x1={30} y1={axisY} x2={W - 24} y2={axisY} stroke="rgba(122,94,48,0.4)" strokeWidth="1" />
 				{[0, 18, 46, 59, 71, 79, 83].map((b) => (
 					<g key={b}>

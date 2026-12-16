@@ -25,7 +25,7 @@ class BabylonMulApin extends Component{
 		// 带内按行错开(同一行的两颗星隔开 rows 个位置,名字写在点旁边互不相压;原文未载高低,位置只示次第)
 		const ROW_H = 11.5;
 		return (
-			<svg className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
+			<svg role="group" aria-label="三道星图" className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
 				{bands.map((b) => {
 					const rows = Math.max(1, Math.floor((b.h - 34) / ROW_H));
 					const step = rows > 4 ? (rows % 2 ? 2 : 3) : 1;
@@ -67,7 +67,7 @@ class BabylonMulApin extends Component{
 			return [C + r * Math.cos(t), C - r * Math.sin(t)];
 		};
 		return (
-			<svg className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
+			<svg role="group" aria-label="中天星环" className="horosa-plain-text-board" viewBox={`0 0 ${W} ${H}`} style={{ width: '100%', height: '100%' }}>
 				<circle cx={C} cy={C} r={R} fill="none" stroke="rgba(122,94,48,0.35)" strokeWidth="1" />
 				<circle cx={C} cy={C} r={R - 40} fill="none" stroke="rgba(122,94,48,0.18)" strokeWidth="0.7" strokeDasharray="2,4" />
 				{items.map((z, i) => {

@@ -124,7 +124,7 @@ class GuaZhanChart extends Component{
 		this.drawChart();
 
 		return (
-			<svg id={this.state.chartid} style={chartstyle}>
+			<svg role="group" aria-label="卦盘" id={this.state.chartid} style={chartstyle}>
 			</svg>
 		)
 	}

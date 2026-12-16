@@ -196,22 +196,22 @@ export function renderComposer({
 				<Space size={2} className={[styles.composerTools, landing ? styles.composerToolsLanding : ''].filter(Boolean).join(' ')}>
 					{!landing ? (
 						<React.Fragment>
-							<Tooltip title="新对话"><Button size="small" type="text" icon={<XQIcon name="plus" />} onClick={resetConversationDraft} /></Tooltip>
-							<Tooltip title="重新生成"><Button size="small" type="text" icon={<XQIcon name="sync" />} onClick={handleRegenerateLastReply} disabled={!activeConversation || sending} /></Tooltip>
-							<Tooltip title="编辑上一条并分支"><Button size="small" type="text" icon={<XQIcon name="edit" />} onClick={handleEditLastUserAndBranch} disabled={!activeConversation || sending} /></Tooltip>
-							<Tooltip title={<span style={{ whiteSpace: 'pre-line' }}>{'刷新案例列表\n挂载内容取自案例存档(保存时刻的盘面)。在技法页改动信息/重新起课后,请先在技法页重新保存案例,再点此刷新。'}</span>}><Button size="small" type="text" icon={<XQIcon name="refresh" />} onClick={()=>setSources(listAnalysisSources({ force: true }))} /></Tooltip>
+							<Tooltip title="新对话"><Button aria-label="新对话" size="small" type="text" icon={<XQIcon name="plus" />} onClick={resetConversationDraft}>新对话</Button></Tooltip>
+							<Tooltip title="重新生成"><Button aria-label="重新生成" size="small" type="text" icon={<XQIcon name="sync" />} onClick={handleRegenerateLastReply} disabled={!activeConversation || sending}>重新生成</Button></Tooltip>
+							<Tooltip title="编辑上一条并分支"><Button aria-label="编辑上一条并分支" size="small" type="text" icon={<XQIcon name="edit" />} onClick={handleEditLastUserAndBranch} disabled={!activeConversation || sending} /></Tooltip>
+							<Tooltip title={<span style={{ whiteSpace: 'pre-line' }}>{'刷新案例列表\n挂载内容取自案例存档(保存时刻的盘面)。在技法页改动信息/重新起课后,请先在技法页重新保存案例,再点此刷新。'}</span>}><Button aria-label="刷新案例列表" size="small" type="text" icon={<XQIcon name="refresh" />} onClick={()=>setSources(listAnalysisSources({ force: true }))} /></Tooltip>
 						</React.Fragment>
 					) : null}
-					<Tooltip title="添加图片（多媒体输入，仅视觉模型有效）"><Button size="small" type="text" icon={<XQIcon name="import" />} onClick={()=>{ if(imageInputRef.current){ imageInputRef.current.click(); } }} disabled={sending} /></Tooltip>
+					<Tooltip title="添加图片（多媒体输入，仅视觉模型有效）"><Button aria-label="添加图片" size="small" type="text" icon={<XQIcon name="import" />} onClick={()=>{ if(imageInputRef.current){ imageInputRef.current.click(); } }} disabled={sending}>图片</Button></Tooltip>
 					<input ref={imageInputRef} type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={(e)=>{ handlePickImages(e.target.files); e.target.value = ''; }} />
 					{landing ? <Tooltip title="本轮带哪些技法与资料"><Button size="small" type="text" icon={<XQIcon name="tool" />} onClick={()=>setMountDrawerOpen(true)}>挂载</Button></Tooltip> : null}
 					{landing ? <Tooltip title="提示词模版"><Button size="small" type="text" onClick={()=>setInnerTab('templates')}>模版</Button></Tooltip> : null}
 					{landing ? <XQDropdown trigger={['click']} placement="topLeft" menu={moreMenu}><Button size="small" type="text" icon={<XQIcon name="more" />} aria-label="更多" title="更多：新对话 / 重新生成 / 编辑上一条 / 刷新案例列表" /></XQDropdown> : null}
-					{sending ? <Tooltip title="停止生成"><Button size="small" type="text" danger icon={<XQIcon name="stop" />} onClick={handleStopStreaming} /></Tooltip> : null}
+					{sending ? <Tooltip title="停止生成"><Button aria-label="停止生成" size="small" type="text" danger icon={<XQIcon name="stop" />} onClick={handleStopStreaming}>停止</Button></Tooltip> : null}
 				</Space>
 				<div className={styles.composerSend}>
 					<Text type="secondary" className={styles.composerHint}>Enter 发送 · Shift+Enter 换行</Text>
-					<Button type="primary" shape="circle" icon={<XQIcon name="send" />} loading={sending} disabled={!canSend} onClick={()=>handleSend()} />
+					<Button aria-label="发送" title="发送（Enter）" type="primary" shape="circle" icon={<XQIcon name="send" />} loading={sending} disabled={!canSend} onClick={()=>handleSend()} />
 				</div>
 			</div>
 		</div>
@@ -495,7 +495,7 @@ export function renderAnalysisPane({
 														header={(item.streamStatus === 'streaming' && !item.content) ? '思考中…' : '思考过程'}
 														extra={(
 															<Tooltip title="复制思考">
-																<Button
+																<Button aria-label="复制思考"
 																	size="small"
 																	type="text"
 																	icon={<XQIcon name="copy" />}
@@ -538,10 +538,10 @@ export function renderAnalysisPane({
 											{item.role === 'assistant' && item.streamStatus !== 'streaming' && item.content ? (
 												<div className={styles.messageActions}>
 													<Tooltip title="复制全文">
-														<Button size="small" type="text" className={styles.messageActionBtn} icon={<XQIcon name="copy" />} onClick={()=>handleCopyMessage(item)} />
+														<Button aria-label="复制全文" size="small" type="text" className={styles.messageActionBtn} icon={<XQIcon name="copy" />} onClick={()=>handleCopyMessage(item)}>复制</Button>
 													</Tooltip>
 													<Tooltip title="重新生成">
-														<Button size="small" type="text" className={styles.messageActionBtn} icon={<XQIcon name="sync" />} onClick={()=>handleRegenerateMessage(item)} disabled={sending} />
+														<Button aria-label="重新生成这条回答" size="small" type="text" className={styles.messageActionBtn} icon={<XQIcon name="sync" />} onClick={()=>handleRegenerateMessage(item)} disabled={sending}>重新生成</Button>
 													</Tooltip>
 													{dianjiLink && dianjiLink.askCites.length ? (()=>{
 														// 这条回答存回书上那一处的批注(这次对话挂着从书上「问 AI」来的引文时才有)
@@ -559,7 +559,7 @@ export function renderAnalysisPane({
 														);
 													})() : null}
 													<Tooltip title="审阅:优先用另一家模型对照挂载的排盘数据检查这条回答,列出错误/夸大/漏项/无据;批注可一键重写">
-														<Button size="small" type="text" className={styles.messageActionBtn} icon={<XQIcon name="search" />} onClick={()=>chatAssist.review.run(item)} disabled={sending || !!chatAssist.review.busy} />
+														<Button aria-label="审阅这条回答" size="small" type="text" className={styles.messageActionBtn} icon={<XQIcon name="search" />} onClick={()=>chatAssist.review.run(item)} disabled={sending || !!chatAssist.review.busy}>审阅</Button>
 													</Tooltip>
 													{item.usage && (item.usage.input_tokens || item.usage.output_tokens) ? (()=>{
 														const u = item.usage;

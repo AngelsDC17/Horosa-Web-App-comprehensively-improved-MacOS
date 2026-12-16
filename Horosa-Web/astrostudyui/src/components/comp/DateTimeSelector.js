@@ -942,13 +942,13 @@ class DateTimeSelector extends Component{
 		let row = (
 			<Row>
 				<Col span={narrow ? 4 : 4}>
-					<Button iconName='minus' onClick={this.clickMinus} style={{width: '100%'}} />
+					<Button iconName='minus' title="时间往前拨一步" onClick={this.clickMinus} style={{width: '100%'}} />
 				</Col>
 				<Col span={narrow ? 10 : 6}>
 					{timetypedom}
 				</Col>
 				<Col span={narrow ? 4 : 4}>
-					<Button iconName='plus' onClick={this.clickPlus} style={{width: '100%'}} />
+					<Button iconName='plus' title="时间往后拨一步" onClick={this.clickPlus} style={{width: '100%'}} />
 				</Col>
 				<Col span={narrow ? 12 : 5}>
 					<Button onClick={this.clickNow} style={{width: '100%'}}>
@@ -971,13 +971,13 @@ class DateTimeSelector extends Component{
 			row = (
 				<Row>
 					<Col span={5}>
-						<Button iconName='minus' onClick={this.clickMinus} style={{width: '100%'}} />
+						<Button iconName='minus' title="时间往前拨一步" onClick={this.clickMinus} style={{width: '100%'}} />
 					</Col>
 					<Col span={6}>
 						{timetypedom}
 					</Col>
 					<Col span={5}>
-						<Button iconName='plus' onClick={this.clickPlus} style={{width: '100%'}} />
+						<Button iconName='plus' title="时间往后拨一步" onClick={this.clickPlus} style={{width: '100%'}} />
 					</Col>
 					<Col span={8}>
 						<Button onClick={this.clickOk} style={{width: '100%'}}>
@@ -994,13 +994,13 @@ class DateTimeSelector extends Component{
 						{zone}
 					</Col>
 					<Col span={3}>
-						<Button iconName='minus' onClick={this.clickMinus} style={{width: '100%'}} />
+						<Button iconName='minus' title="时间往前拨一步" onClick={this.clickMinus} style={{width: '100%'}} />
 					</Col>
 					<Col span={6}>
 						{timetypedom}
 					</Col>
 					<Col span={3}>
-						<Button iconName='plus' onClick={this.clickPlus} style={{width: '100%'}} />
+						<Button iconName='plus' title="时间往后拨一步" onClick={this.clickPlus} style={{width: '100%'}} />
 					</Col>
 					<Col span={4}>
 						<Button onClick={this.clickOk} style={{width: '100%'}}>

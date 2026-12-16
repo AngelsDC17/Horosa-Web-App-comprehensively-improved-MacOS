@@ -60,6 +60,46 @@
 		"hans": "实际大小",
 		"hant": "實際大小"
 	},
+	"menu.chart_new": {
+		"hans": "新命盘",
+		"hant": "新命盤"
+	},
+	"menu.chart_list": {
+		"hans": "命盘列表",
+		"hant": "命盤列表"
+	},
+	"menu.case_list": {
+		"hans": "事盘列表",
+		"hant": "事盤列表"
+	},
+	"menu.chart_save": {
+		"hans": "存为…",
+		"hant": "存為…"
+	},
+	"menu.palette": {
+		"hans": "命令面板",
+		"hant": "命令面板"
+	},
+	"menu.nav_back": {
+		"hans": "上一页",
+		"hant": "上一頁"
+	},
+	"menu.nav_forward": {
+		"hans": "下一页",
+		"hant": "下一頁"
+	},
+	"menu.ai_open": {
+		"hans": "AI 助手",
+		"hant": "AI 助手"
+	},
+	"menu.manual": {
+		"hans": "操作手册",
+		"hant": "操作手冊"
+	},
+	"menu.shortcuts": {
+		"hans": "快捷键一览",
+		"hant": "快捷鍵一覽"
+	},
 	"menu.file": {
 		"hans": "文件",
 		"hant": "文件"

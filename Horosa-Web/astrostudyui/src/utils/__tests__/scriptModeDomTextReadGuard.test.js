@@ -39,6 +39,8 @@ const ALLOWED = {
 	'components/dianji/reader/selection.js': [3, '只量字数(选区落在段内第几个字:文字节点长度、外字占位是否为空),简繁一字对一字等长,不比字面;另取选区原文(古籍正文 horosa-script-keep 不转换,克隆出来的片段不挂进文档,读到的就是原文)'],
 	'utils/dianjiEpub.js': [2, '读的是 EPUB 文件解析出的文档(DOMParser 新建、不挂进页面),界面简繁转换碰不到,永远是书里的原文'],
 	'components/common/QuickDockBar.js': [1, '底栏按钮标签只作量宽与宽度缓存的键(显示的是哪种字就量哪种,英文档先换成英文再量),不比字面'],
+	'utils/aiTools/pageControls.js': [4, '按钮 / 选项的名字经 readOriginalText 读简体原文(拦删除类与按名查找认的都是简体);原生 <select> 的选项不参与转换之外的判断'],
+	'utils/truncatedTextTitle.js': [1, '把被截的字原样放进悬停说明:屏幕上是哪种字就给哪种字,不比字面'],
 	'utils/svgDesignBox.js': [2, '只比「这段字跟上次收字号时是不是同一串」(变了才按原字号重收),不拿字面去认常量;简繁 / 英文都一样比'],
 	'utils/chartTextFloor.js': [3, '只判「这段字是不是空的」(盘面最小字号量的是字号,不读字面),简繁等价'],
 	'utils/accessibleToasts.js': [1, '只判通知卡关闭钮有没有读屏名(空就补「关闭」),不比字面'],

@@ -256,7 +256,7 @@ export default class UranianGraphicEphemeris extends Component {
 			<div ref={(el) => { this._wrap = el; }} className="horosa-uranian-gephem" style={GEPHEM_WRAP}>
 				{controls}
 				<div style={{ width: '100%', position: 'relative' }} ref={(el) => { this._tipHost = el; }}>
-					<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ display: 'block', maxWidth: '100%', color: stroke }}
+					<svg role="group" aria-label="图形星历" viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ display: 'block', maxWidth: '100%', color: stroke }}
 						className="horosa-plain-text-board xq-chart-renderer xq-chart-renderer-astro">
 						<rect x={mL} y={mT} width={plotW} height={plotH} fill="none" stroke={stroke} strokeWidth="1" opacity="0.5" />
 						{yTicks.map((t, i) => (
@@ -444,7 +444,7 @@ export default class UranianGraphicEphemeris extends Component {
 				{controls}
 				<XQSpin spinning={this.state.loading}>
 					<div style={{ width: '100%', position: 'relative' }} ref={(el) => { this._tipHost = el; }}>
-						<svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ display: 'block', maxWidth: '100%', color: stroke }}
+						<svg role="group" aria-label="图形星历" viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ display: 'block', maxWidth: '100%', color: stroke }}
 							className="horosa-plain-text-board xq-chart-renderer xq-chart-renderer-astro">
 							{/* 外框 */}
 							<rect x={mL} y={mT} width={plotW} height={plotH} fill="none" stroke={stroke} strokeWidth="1" opacity="0.5" />

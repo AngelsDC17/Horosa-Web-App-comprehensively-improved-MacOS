@@ -79,7 +79,7 @@ export default function QuickDockCustomize({ kind, open, onClose, afterClose }){
 			onOk: (closeConfirm)=>{ closeConfirm(); save(); } });
 	};
 	return (
-		<XQModal open={open} title={`自定义底栏 · ${KIND_LABEL[kind] || ''}`} width={640} centered onCancel={close} afterClose={afterClose} maskClosable={false} destroyOnClose className="quick-dock-customize"
+		<XQModal data-agent-ok="1" open={open} title={`自定义底栏 · ${KIND_LABEL[kind] || ''}`} width={640} centered onCancel={close} afterClose={afterClose} maskClosable={false} destroyOnClose className="quick-dock-customize"
 			footer={(
 				<div className="quick-dock-customize-foot">
 					<XQButton onClick={reset} disabled={isDefaultPins(kind) && list.join(',') === QUICK_DOCK_DEFAULT_PINS[kind].join(',')}>恢复默认</XQButton>

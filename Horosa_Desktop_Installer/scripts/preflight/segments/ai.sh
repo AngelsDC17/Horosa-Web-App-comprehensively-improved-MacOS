@@ -916,7 +916,7 @@ S319_BAD=0
 s319_scan(){
   pf_scan_table "$1" <<'S319_EOF'
 Horosa-Web/astrostudyui/headless/entry.js|export { handleAgentToolRequest, watchAgentCatalog } from '../src/utils/aiAgent/mcpBridge';
-Horosa-Web/astrostudyui/headless/runtime.js|const HEADLESS_UNAVAILABLE_NAMES = ['read_current_page', 'load_record_into_workspace', 'ask_user', 'set_chat_mount', 'cast_random_case'];
+Horosa-Web/astrostudyui/headless/runtime.js|const HEADLESS_UNAVAILABLE_NAMES = ['read_current_page', 'load_record_into_workspace', 'ask_user', 'set_chat_mount', 'cast_random_case', 'list_commands', 'list_page_controls', 'operate_page_control'];
 Horosa-Web/astrostudyui/headless/runtime.js|const unavailable = (t)=>!!t && (t.category === 'ui' || HEADLESS_UNAVAILABLE_NAMES.indexOf(t.name) >= 0);
 Horosa-Web/astrostudyui/headless/runtime.js|return lib.handleAgentToolRequest(req, undefined, extra && extra.ctx ? extra.ctx : undefined);
 Horosa-Web/astrostudyui/headless/runtime.js|globalThis.__HOROSA_HEADLESS_STORE__ = {
@@ -1502,7 +1502,7 @@ grep -aq "AGENT_TOOL_LEVELS = \['read', 'additive'\]" "${S238_T}/catalog.js" || 
 S238_NAMES="$(grep -ahoE "name: '[a-z_]+'" "${S238_T}"/tools/*.js | sed -E "s/name: '([a-z_]+)'/\1/" | sort -u)"
 S238_DENY="$(echo "${S238_NAMES}" | grep -ciE "delete|remove|purge|clear|reset|overwrite|update|rename|import|export|restore|backup|undo" || true)"
 [ "${S238_DENY}" = "0" ] || { bad "[${PF_NO}] 工具目录出现删改类工具名 ×${S238_DENY}"; S238_BAD=1; }
-S238_NTOOLS=88
+S238_NTOOLS=92
 [ "$(echo "${S238_NAMES}" | grep -c .)" = "${S238_NTOOLS}" ] || { bad "[${PF_NO}] 工具目录应恰 ${S238_NTOOLS} 件,现 $(echo "${S238_NAMES}" | grep -c .)"; S238_BAD=1; }
 S238_L_G="$(grep -an "const guard = guardAdditive(def.name, args, def.referenceKeys);" "${S238_T}/registry.js" | head -1 | cut -d: -f1)"
 S238_L_V="$(grep -an "const validated = validateArgs(def, args);" "${S238_T}/registry.js" | head -1 | cut -d: -f1)"
@@ -1877,7 +1877,7 @@ pf_need "${S257_UI}/utils/aiTools/catalog.js" "'interactive', 'ui'];" "目录类
 pf_need "${S257_UI}/utils/aiTools/catalog.js" "readOnlyHint: d.level === 'read' && category !== 'ui'," "manifest 对 ui 类仍标 readOnly"
 pf_need "${S257_UI}/utils/aiAgent/runtime.js" "MAX_UI_PER_TURN: 2," "运行时缺界面动作每 Turn 上限"
 pf_need "${S257_UI}/utils/aiAgent/runtime.js" "const uiCalls = accepted.filter((x)=>x.ui);" "运行时未把 ui 类排在末尾串行"
-pf_need "${S257_UI}/utils/aiAgent/protocol.js" "'9) 界面动作(navigate_to_technique / compare_records)" "守则缺第 9 条"
+pf_need "${S257_UI}/utils/aiAgent/protocol.js" "'9) 界面动作(navigate_to_technique / compare_records / run_command)" "守则缺第 9 条"
 pf_none "${S257_UI}/utils/aiAgent/uiTrail.js" "localStorage" "界面轨迹不得落 localStorage"
 pf_need "${S257_UI}/utils/aiAgent/agentSpotlight.js" "if(typeof document === 'undefined' || !isAgentEnabled()){ return false; }" "高亮缺总开关门(缺省必须零 DOM 改动)"
 pf_once "${S257_C}/AgentActionBar.js" 'data-agent-ui-trail="1"' "动作条缺界面操作轨迹行"
@@ -2053,7 +2053,7 @@ S265_HELP="${S265_UI}/src/components/help/AIAnalysisHelpDoc.js"
 [ "$(grep -acF 'export const UNDO_EXEMPT' "${S265_UI}/src/utils/aiTools/catalog.js")" = "1" ] && [ "$(grep -acF 'agentAbilityCopyText()' "${S265_UI}/src/components/aianalysis/AgentAbilityPanel.js")" != "0" ] && [ "$(grep -acF 'AGENT_ABILITY_COPY' "${S265_UI}/src/components/aianalysis/AgentAbilityPanel.js")" = "0" ] || { bad "[${PF_NO}]⑦ 能力卡文案未由目录生成 / 撤销豁免表缺"; S265_BAD=1; }
 [ "$(grep -acF '${MAX_CHAIN_DEPTH}' "${S265_UI}/src/components/aianalysis/AutomationRulesPanel.js")" = "1" ] && [ "$(grep -acF '${WEB_FETCH_MAX_CHARS} 字' "${S265_UI}/src/components/aianalysis/WebSearchPanel.js")" = "1" ] || { bad "[${PF_NO}]⑦ 规则链深 / 网页读取上限 文案未与常量同源"; S265_BAD=1; }
 [ "$(grep -acE '\*\*只读\*\*|\*\*你的检索词\*\*' "${S265_UI}/src/components/aianalysis/ExternalServersPanel.js" "${S265_UI}/src/components/aianalysis/WebSearchPanel.js" | awk -F: '{s+=$2} END{print s+0}')" = "0" ] || { bad "[${PF_NO}]⑦ 面板 JSX 文本 markdown 加粗回潮"; S265_BAD=1; }
-S265_NTOOLS=88
+S265_NTOOLS=92
 [ "$(grep -acE '六类 records|\*\*三个动作\*\*' "${REPO_ROOT}/docs/AI_AGENT_RUNTIME.md")" = "0" ] && [ "$(grep -acF "共 **${S265_NTOOLS} 件**" "${REPO_ROOT}/docs/AI_AGENT_RUNTIME.md")" = "1" ] || { bad "[${PF_NO}]⑦ 手册旧口径回潮或总数句缺"; S265_BAD=1; }
 for S265_T in aiAgentRuntimeDoc.contract aiAdvancedHelpCards.contract aiPanelCopyNoMarkdown aiToolsUndoContract agentAbilityCopy.contract; do
   [ -f "${S265_UI}/src/utils/__tests__/${S265_T}.test.js" ] || { bad "[${PF_NO}]⑦ 缺 ${S265_T}.test.js"; S265_BAD=1; }

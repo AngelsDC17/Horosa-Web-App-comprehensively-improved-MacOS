@@ -752,7 +752,7 @@ class AstroPDSphere extends Component{
 		}
 
 		return (
-			<svg
+			<svg role="group" aria-label="主限时间轴"
 				width={contentW}
 				height={TIMELINE_H - 6}
 				style={{ display: 'block', touchAction: 'none', cursor: rows.length ? 'ew-resize' : 'default' }}

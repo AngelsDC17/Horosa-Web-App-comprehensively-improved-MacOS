@@ -703,7 +703,7 @@ export default function SanshiUnitedBoard(props){
 
 	function renderBoardSvg(){
 		return (
-			<svg className={styles.boardSvg} viewBox="0 0 1000 1000" preserveAspectRatio="none">
+			<svg role="group" aria-label="三式合一盘" className={styles.boardSvg} viewBox="0 0 1000 1000" preserveAspectRatio="none">
 				<rect x="0" y="0" width="1000" height="1000" className={styles.fillOuterRing} />
 				<rect x="111" y="111" width="778" height="778" className={styles.fillQimenRing} />
 				<rect x="222" y="222" width="556" height="556" className={styles.fillLiurengRing} />

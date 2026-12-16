@@ -237,7 +237,7 @@ export const shieldViewMethods = {
 							)
 							: (vp.broken_at ? <span className="horosa-geomancy-pyr-vp">{`${veAll ? `${(VIA_LINE_ZH[line] || {}).n}线` : '点之路'}断于${vp.broken_at}`}</span> : null))}
 				</div>
-				<svg viewBox={`0 0 ${W} ${H}`} className="horosa-geomancy-pyr-svg horosa-plain-text-board" xmlns="http://www.w3.org/2000/svg">
+				<svg role="group" aria-label="地占金字塔盘" viewBox={`0 0 ${W} ${H}`} className="horosa-geomancy-pyr-svg horosa-plain-text-board" xmlns="http://www.w3.org/2000/svg">
 					{lines}
 					{nodes}
 				</svg>
@@ -279,7 +279,7 @@ export const shieldViewMethods = {
 		}
 		return (
 			<div className="horosa-geomancy-wheel">
-				<svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="horosa-geomancy-wheel-svg horosa-plain-text-board" xmlns="http://www.w3.org/2000/svg">
+				<svg role="group" aria-label="地占圆盘" viewBox={`0 0 ${SIZE} ${SIZE}`} className="horosa-geomancy-wheel-svg horosa-plain-text-board" xmlns="http://www.w3.org/2000/svg">
 					<circle cx={C} cy={C} r={rOuter} className="horosa-geomancy-wheel-ring is-gold" />
 					<circle cx={C} cy={C} r={rZodiac} className="horosa-geomancy-wheel-ring is-gold" />
 					<circle cx={C} cy={C} r={rInner} className="horosa-geomancy-wheel-ring is-gold" />

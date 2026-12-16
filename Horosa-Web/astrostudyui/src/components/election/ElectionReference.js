@@ -79,7 +79,7 @@ class ElectionReference extends Component{
 			<>
 				{/* 标签只留四字:括号内长串在左栏宽度下必被截断,内容清单已在弹层标题与各页签里 */}
 				<XQButton size="small" style={{ width: '100%', marginTop: 8 }} iconName="book" title="界·面·行星时·28宿·恒星·凶日" onClick={() => this.setState({ open: true })}>表格速查</XQButton>
-				<Modal open={this.state.open} onCancel={() => this.setState({ open: false })} footer={null} width={760} title="择日表格速查">
+				<Modal data-agent-ok="1" open={this.state.open} onCancel={() => this.setState({ open: false })} footer={null} width={760} title="择日表格速查">
 					<XQTabs defaultActiveKey="thema" className="horosa-inspector-tabs">
 						<TabPane tab="世界盘" key="thema">
 							<div className="horosa-divi-note" style={{ marginBottom: 6 }}>Thema Mundi 为教学构造盘（非生辰）：巨蟹上升、七曜各居己庙 15°——体系「何以如此」的原型。</div>

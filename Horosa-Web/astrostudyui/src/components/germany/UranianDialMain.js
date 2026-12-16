@@ -1269,7 +1269,7 @@ export default class UranianDialMain extends Component {
 			{ title: '宇宙生物学', dataIndex: 'cosmo', key: 'cosmo' },
 		];
 		const schoolModal = (
-			<Modal open={!!this.state.schoolTableOpen} onCancel={() => this.setState({ schoolTableOpen: false })}
+			<Modal data-agent-ok="1" open={!!this.state.schoolTableOpen} onCancel={() => this.setState({ schoolTableOpen: false })}
 				footer={null} width={620} title="四流派设置对照（随预设实值派生）">
 				<Table size="small" pagination={false} rowKey="k" columns={schoolCols} dataSource={schoolComparisonRows()} />
 				<div style={{ color: 'var(--horosa-text-soft)', fontSize: 11, marginTop: 8 }}>

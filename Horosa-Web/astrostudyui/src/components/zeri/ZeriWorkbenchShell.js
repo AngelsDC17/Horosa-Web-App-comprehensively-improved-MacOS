@@ -25,6 +25,7 @@ import { useState, useEffect, useRef } from 'react';
 import { XQToggleCaret } from '../xq-icons';
 import { emptyNumberFieldError } from '../../divination/zeri/conditionFieldCheck';   // 空数字框统一校验
 import { Modal, message } from 'antd';
+import { announceSave } from '../../utils/saveNotice';
 import { XQButton, XQSelect, XQCheckItem, XQInput, XQPopconfirm } from '../xq-ui';
 import ConditionParamsForm from './ConditionParamsForm';
 import ZeriMiniPanPopup from './ZeriMiniPanPopup';
@@ -702,7 +703,7 @@ export default function ZeriWorkbenchShell(props){
 		});
 		// 部分 / 截断的结果在文件名上标明(表格软件里看不到工作台表头的提示)
 		const mark = cancelled ? '(部分结果)' : (truncated ? '(达上限截断)' : '');
-		downloadText(toCsv(header, rows), `${school.name}${vocab.action}结果${mark}_${dateStrOf(new Date())}.csv`, 'text/csv;charset=utf-8');
+		announceSave(downloadText(toCsv(header, rows), `${school.name}${vocab.action}结果${mark}_${dateStrOf(new Date())}.csv`, 'text/csv;charset=utf-8'), '已导出 CSV');
 	};
 	const pickRow = (row, i, which) => {
 		setPicked({ epoch: scanEpoch || 0, i, which });
@@ -833,7 +834,7 @@ export default function ZeriWorkbenchShell(props){
 		)) : null;
 
 	return (
-		<Modal
+		<Modal data-agent-ok="1"
 			title={(
 				// 警示驻标题栏(标题与 × 之间):字号缩小塞一行,窄屏自动折行
 				<div style={{ display: 'flex', alignItems: 'center', gap: 14, paddingRight: 34 }}>

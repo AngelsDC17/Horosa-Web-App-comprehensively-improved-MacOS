@@ -258,7 +258,7 @@ class ZiWeiChart extends Component{
 		this.zwchart.rules = this.props.rules;
 
 		return (
-			<svg id={this.state.chartid} style={chartstyle}>
+			<svg role="group" aria-label="紫微命盘" id={this.state.chartid} style={chartstyle}>
 			</svg>
 		)
 	}

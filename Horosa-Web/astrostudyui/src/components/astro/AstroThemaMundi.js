@@ -53,7 +53,7 @@ function ThemaWheel({ size = 300 }){
 	});
 	const asc = pt(ascLon, rOuter);
 	return (
-		<svg className="horosa-plain-text-board" viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block', margin: '0 auto' }}>
+		<svg role="group" aria-label="创世星盘" className="horosa-plain-text-board" viewBox={`0 0 ${size} ${size}`} width="100%" style={{ maxWidth: size, display: 'block', margin: '0 auto' }}>
 			<circle cx={cx} cy={cy} r={rOuter} fill="none" stroke={BORDER} strokeWidth="1.2" />
 			<circle cx={cx} cy={cy} r={rSignRing} fill="none" stroke={BORDER} strokeWidth="1" />
 			<circle cx={cx} cy={cy} r={rPlanet + 14} fill="none" stroke={BORDER} strokeWidth="0.8" strokeDasharray="2 3" />

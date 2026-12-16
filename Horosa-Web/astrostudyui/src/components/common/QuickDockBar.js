@@ -16,6 +16,7 @@ import { MODULE_SNAPSHOT_META_EVENT } from '../../utils/moduleAiSnapshot';
 import { navPageOf } from '../../utils/navCatalog';
 import { getDockPins, subscribeDockPins } from '../../utils/quickDockPrefs';
 import { caseRestoreKey } from '../../utils/kentangCaseSave';
+import { registerCommands } from '../../utils/commands/registry';
 import CaseVerdictModal from '../user/CaseVerdictModal';
 import QuickDockCustomize from './QuickDockCustomize';
 import { SAME_CHART_TARGETS, DIRECTION_SUBS, caseTypeOfPage, pageShowsCase, markCaseDetached } from './quickDockTargets';
@@ -282,6 +283,13 @@ function resolvePin(id, { here, sub, go, openDrawer }){
 	return { key: id, label, icon: pg.icon, active, onClick: active ? undefined : ()=>go(key), navKey: key, title: active ? `${label}(当前页)` : `打开${label}` };
 }
 
+// 这条底栏在不在前台:切走的页整页藏起但不卸载(藏起的祖先,或真浏览器里没有盒子;测试环境没有排版,不按盒子判)
+function dockInFront(el){
+	if(el.closest('.ant-tabs-tabpane-hidden, [aria-hidden="true"], [hidden]')){ return false; }
+	const laidOut = document.documentElement.getClientRects().length > 0;
+	return !(laidOut && el.getClientRects().length === 0);
+}
+
 export default function QuickDockBar(props){
 	const {
 		page,
@@ -394,6 +402,22 @@ export default function QuickDockBar(props){
 		? { key: t.key, label: t.label, children: t.children.filter((c)=>!(here === 'direction' && c.sub === null)).map((c)=>({ key: `${c.key}|${c.sub || ''}`, label: c.label })) }
 		: { key: `${t.key}|`, label: t.label }));
 	const pickSame = (k)=>{ const [key, sub] = `${k}`.split('|'); go(key, sub || undefined); };
+
+	// 底栏上的动作登记进全软件命令表(只有这一页在前台时才列出):命令面板 / 快捷键 / AI 工具用的就是这里的同一个函数
+	const dockCommandsRef = React.useRef(null);
+	dockCommandsRef.current = ()=>{
+		const el = dockRef.current;
+		if(!el || !dockInFront(el)){ return []; }
+		const WRITE = /^(now|redo|reseed|recast|again|cast)/i;
+		const one = (it, more)=>({ id: `page.${it.key}`, group: '当前页', title: `${it.label}`, icon: it.icon, disabled: !!it.disabled, disabledReason: it.disabled ? '先起出这一页的盘' : undefined, agent: WRITE.test(`${it.key}`) ? 'write' : 'ui', run: ()=>(typeof it.onClick === 'function' ? it.onClick() : undefined), ...more });
+		return [
+			...(cast ? [one(cast, { id: 'page.cast', keys: 'mod+shift+n', agent: 'write' })] : []),
+			...extraItems.map((it)=>one(it)),
+			...tail.filter((it)=>it.key !== 'ai').map((it)=>one(it, it.key === 'save' ? { keys: 'mod+s', agent: 'write' } : (it.key === 'note' ? { agent: 'write' } : undefined))),
+		];
+	};
+	const dockOwner = React.useRef({});
+	React.useEffect(()=>registerCommands(dockOwner.current, ()=>(dockCommandsRef.current ? dockCommandsRef.current() : [])), []);
 
 	// 用户自己放的常用(同一类页共用一组);当前页那一项亮着、不可点(位置不跳)
 	const pinCtx = { here: navNow, sub: subNow, go, openDrawer };

@@ -1427,5 +1427,21 @@
     .horosa-rich-editor .ql-snow .ql-picker {
         color: var(--horosa-text-soft);
     }
+
+    /* 左栏一行两格的设置(八字 / 紫微 / 印占 / 皇极轨策):半行只放得下四个汉字,「长生火…」「协纪辨…」看不出选的是哪项。
+       两格都放得下照旧两列;标签或选中项放不下半行的那一格独占一行(与英文界面同一做法,见 21b-english ⑫) */
+    .horosa-workspace-shell .xq-side-section-body-inner > :is(.horosa-field-grid, .horosa-ziwei-select-grid, .horosa-india-select-grid, .horosa-guice-pair-grid) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        & > * {
+            box-sizing: border-box;
+            flex: 1 1 max-content;
+            min-width: calc(50% - 6px);
+            max-width: 100%;
+        }
+        & > :is(.horosa-india-variant-group, .horosa-india-variant-group-title) { flex-basis: 100%; }
+        .ant-select { width: 100%; min-width: 0; }
+    }
 }
 

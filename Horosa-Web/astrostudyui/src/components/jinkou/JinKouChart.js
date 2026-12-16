@@ -133,7 +133,7 @@ class JinKouChart extends Component{
 
 		this.drawChart();
 		return (
-			<svg id={this.state.chartid} className="horosa-plain-text-board" style={chartstyle}>
+			<svg role="group" aria-label="金口诀课盘" id={this.state.chartid} className="horosa-plain-text-board" style={chartstyle}>
 			</svg>
 		);
 	}

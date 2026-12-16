@@ -356,7 +356,7 @@ class AstroChart extends Component{
 		}
 
 		return (
-			<svg id={this.state.chartid} style={chartstyle}>
+			<svg role="group" aria-label="星盘" id={this.state.chartid} style={chartstyle}>
 			</svg>
 		)
 	}

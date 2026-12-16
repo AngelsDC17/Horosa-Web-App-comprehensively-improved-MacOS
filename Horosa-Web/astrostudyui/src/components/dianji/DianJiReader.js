@@ -1276,7 +1276,7 @@ export default function DianJiReader({ bookId, mine, chapter, highlight, width, 
 				</div>
 				{/* 竖排时正文区横向滚动:小卡「钉在底边」会落到本卷最左端看不见 —— 放到正文区外、浮在可见区底部 */}
 				{entCard && vertical ? <div className="dianji-entcard-dock" style={entDockStyle()}>{entCard}</div> : null}
-				<XQModal open={termsOpen} title={`我的词表(${entIndex.user.length} 条)`} footer={null} onCancel={()=>{ setTermsOpen(false); setTimeout(()=>{ if(aaRef.current){ aaRef.current.focus(); } }, 0); }} width={560} destroyOnClose>
+				<XQModal data-agent-ok="1" open={termsOpen} title={`我的词表(${entIndex.user.length} 条)`} footer={null} onCancel={()=>{ setTermsOpen(false); setTimeout(()=>{ if(aaRef.current){ aaRef.current.focus(); } }, 0); }} width={560} destroyOnClose>
 					<p className="dianji-draft-hint">自己加的人名 / 书名 / 术语,以及「不要标」的词;全书库读到都按这里标。加词:选中几个字点「⋯ → 加进词表」,或点正文里的标注。</p>
 					<UserTermList terms={entIndex.user} />
 				</XQModal>

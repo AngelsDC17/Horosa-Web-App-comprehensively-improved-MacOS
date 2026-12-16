@@ -130,7 +130,7 @@ export default function TaiyiBoardSvg(props){
 		return (
 			<div className="horosa-taiyi-board-canvas" ref={props.boardHostRef}>
 					<div className="horosa-taiyi-board-svg-wrap">
-						<svg
+						<svg role="group" aria-label="太乙盘"
 							className="horosa-taiyi-board-svg"
 							viewBox={boardViewBox}
 							preserveAspectRatio="xMidYMid meet"

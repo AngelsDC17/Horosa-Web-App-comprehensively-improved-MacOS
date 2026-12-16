@@ -19,9 +19,12 @@ export { XQClamp } from './XQClamp';
 export const XQButton = React.forwardRef(function XQButton({children, iconName, className = '', variant = 'default', ...rest}, ref){
 	const icon = iconName ? <XQIcon name={iconName} /> : rest.icon;
 	const visualVariant = variant === 'default' && rest.type === 'primary' ? 'primary' : variant;
+	// 只有图标 / 记号(‹ › ＋ − ⟲)的按钮:悬停提示就是它的名字,读屏也要念得出
+	const bare = !rest['aria-label'] && typeof rest.title === 'string' && (children == null || (typeof children === 'string' && !/[\p{L}\p{N}]/u.test(children)));
 	return (
 		<Button
 			{...rest}
+			{...(bare ? { 'aria-label': rest.title } : null)}
 			ref={ref}
 			icon={icon}
 			className={`xq-button xq-button-${visualVariant} ${className}`.trim()}

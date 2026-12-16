@@ -48,7 +48,7 @@ class CardDetailDrawer extends Component{
 
 	render(){
 		const { card, deck, view, visible, onClose } = this.props;
-		if(!card){ return <Drawer visible={visible} onClose={onClose} width={430} title="牌详情" />; }
+		if(!card){ return <Drawer data-agent-ok="1" visible={visible} onClose={onClose} width={430} title="牌详情" />; }
 		const v = view || {};
 		// 认 *_trump:此前写死 'major',维斯康蒂/米兰凯特的大牌在详情面板走小牌分支(秘传称号/别名/字母/星座区间/女主叙事六处全错)
 		const isMajor = isTrumpArcana(card.arcana);
@@ -77,7 +77,7 @@ class CardDetailDrawer extends Component{
 			return m ? m.cn : sid;
 		}).join(' + ') : null;
 		return (
-			<Drawer visible={visible} onClose={onClose} width={430} title={title} className="horosa-tarot-detail-drawer">
+			<Drawer data-agent-ok="1" visible={visible} onClose={onClose} width={430} title={title} className="horosa-tarot-detail-drawer">
 				<div style={card_}>
 					<div style={ct_}>对应聚合</div>
 					{kv('占象', card.arcana !== 'blank' ? `${astroLine(card, deck, v.variant, v.astroModern, { elementSystem: v.courtElementSystem, zodiacSystem: v.courtZodiacSystem })}${correspondenceSuffix(card, v.variant)}` : null)}

@@ -654,7 +654,7 @@ class AstroAcg extends Component {
 					</Col>
 				</Row>
 
-				<XQDrawer
+				<XQDrawer data-agent-ok="1"
 					title="行星线选择"
 					width={500}
 					placement="left"
@@ -666,7 +666,7 @@ class AstroAcg extends Component {
 					<AstroLinesSelector value={s.lines} onChange={this.changeLines} />
 				</XQDrawer>
 
-				<XQDrawer
+				<XQDrawer data-agent-ok="1"
 					title="图层与设置"
 					className="horosa-acg-drawer"
 					width={440}

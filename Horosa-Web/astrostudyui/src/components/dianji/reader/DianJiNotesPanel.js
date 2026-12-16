@@ -34,7 +34,7 @@ function AiAnswerModal({ note, onClose }){
 	}, [id]);
 	const q = note && note.ai ? note.ai.question : '';
 	return (
-		<XQModal open={!!note} title="AI 解释 · 全文" onCancel={onClose} width={680} destroyOnClose
+		<XQModal data-agent-ok="1" open={!!note} title="AI 解释 · 全文" onCancel={onClose} width={680} destroyOnClose
 			footer={[st.text ? <XQButton key="copy" onClick={()=>copyTextSmart(st.text).then((ok)=>(ok === false ? message.error('没能复制') : message.success('已复制'))).catch(()=>message.error('没能复制'))}>复制全文</XQButton> : null, <XQButton key="ok" type="primary" onClick={onClose}>关闭</XQButton>].filter(Boolean)}>
 			<div className="dianji-draft">
 				{q ? <p className="dianji-draft-hint">问:{q}</p> : null}

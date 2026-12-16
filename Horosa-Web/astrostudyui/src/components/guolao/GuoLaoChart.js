@@ -270,7 +270,7 @@ class GuoLaoChart extends Component{
 		}
 
 		return (
-			<svg id={this.state.chartid} className="horosa-plain-text-board" style={chartstyle}>
+			<svg role="group" aria-label="七政四余星盘" id={this.state.chartid} className="horosa-plain-text-board" style={chartstyle}>
 			</svg>
 		)
 	}

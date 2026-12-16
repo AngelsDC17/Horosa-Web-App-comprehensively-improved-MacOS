@@ -308,7 +308,7 @@ export const panelMethods = {
 				{...pressable(disabled ? undefined : fn)}>{label}</span>
 		);
 		return (
-			<XQModal visible title="神煞选项" width={640} footer={null} className="horosa-guazhan-shensha-modal"
+			<XQModal data-agent-ok="1" visible title="神煞选项" width={640} footer={null} className="horosa-guazhan-shensha-modal"
 				bodyStyle={{ maxHeight: 'calc(68 * var(--horosa-lvh, 1vh))', overflowY: 'auto' }}
 				onCancel={()=>this.setState({ shenshaModalOpen: false })}>
 				<div className="horosa-guazhan-shensha-block">

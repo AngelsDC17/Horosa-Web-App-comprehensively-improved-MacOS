@@ -627,6 +627,13 @@
         white-space: normal !important;
     }
 
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-summary-style-actions { gap: 10px; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-bazi-summary-style-button {
+        min-width: 0;
+        padding: 0 10px;
+        font-size: var(--horosa-fs-body);
+    }
+
     // ㊹ 金口诀神煞格(四列、名称不折):中文名两三字;英文名(Heavenly Horse)不折,四列放不下把右侧格挤出卡外 ——
     //    英文一格最窄 9em,放不下就退列(宽栏仍四列等分);名称可在词间折行
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jinkou-shensha-grid {
@@ -715,6 +722,7 @@
         flex-wrap: wrap;
     }
     // 荆诀三分:标签 / 余数按字宽,不再定宽截断
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-3d-control-grid .ant-select-selection-item { font-size: var(--horosa-fs-small); }
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jingjue-group-row {
         grid-template-columns: minmax(58px, auto) minmax(0, 1fr) auto;
     }
@@ -1000,4 +1008,10 @@
     // 玄学史检索的分面行:行名(Divination Arts)比「术类」长,行名列按英文留宽,不压到右边的小签
     :root[data-horosa-script='en'] .xuanshi-facet-row { --xuanshi-facet-cols: 96px minmax(0, 1fr); }
     :root[data-horosa-script='en'] .xuanshi-facet-key { letter-spacing: 0; }
+
+    // 走页量出仍被截的几处:地名换行;3D 盘的三个下拉改两列;荆诀余数列放宽
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-place-field:not(.horosa-place-field-compact) strong { white-space: normal; overflow-wrap: anywhere; @supports not (overflow-wrap: anywhere) { overflow-wrap: break-word; word-wrap: break-word; } }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-3d-control-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-3d-control-grid .ant-select-selection-item { font-size: var(--horosa-fs-small); }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jingjue-group-row { grid-template-columns: 64px minmax(0, 1fr) 76px; }
 }

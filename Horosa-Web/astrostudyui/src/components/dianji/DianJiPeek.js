@@ -96,7 +96,7 @@ export default function DianJiPeek({ open, at, onClose, onOpenFull, onAt, onInse
 		searchDianji({ q: w, limit: 30 }).then((r)=>{ if(mySeq === searchSeq.current){ setHits(r); } }).catch((e)=>{ if(mySeq === searchSeq.current){ message.error(dianjiErrorText(e)); } });
 	};
 	return (
-		<XQDrawer title="典籍" width={460} placement="right" open={!!open} onClose={onClose} mask={false} className="dianji-peek" destroyOnClose={false}>
+		<XQDrawer data-agent-ok="1" title="典籍" width={460} placement="right" open={!!open} onClose={onClose} mask={false} className="dianji-peek" destroyOnClose={false}>
 			<div className="dianji-peek-body">
 				<XQSearch allowClear placeholder="在典籍里找(繁简都认)" value={q} onChange={(e)=>{ setQ(e.target.value); if(!e.target.value){ searchSeq.current += 1; setHits(null); } }} onSearch={search} aria-label="在典籍里找" />
 				{hits ? (

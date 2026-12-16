@@ -247,9 +247,9 @@ class LiuRengChart extends Component{
 
 		return (
 			<>
-				<svg id={this.state.chartid} style={chartstyle}>
+				<svg role="group" aria-label="六壬课盘" id={this.state.chartid} style={chartstyle}>
 				</svg>
-				<Modal
+				<Modal data-agent-ok="1"
 					visible={!!metaDialog}
 					title={metaDialog ? metaDialog.title : ''}
 					footer={null}

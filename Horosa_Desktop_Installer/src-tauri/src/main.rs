@@ -462,6 +462,8 @@ fn main() {
                 let _ = adjust_window_zoom(app, -ZOOM_STEP);
             } else if id == MENU_ZOOM_RESET {
                 let _ = set_window_zoom(app, DEFAULT_ZOOM);
+            } else if let Some(command) = page_command_of_menu_id(id.as_ref()) {
+                run_page_command(app, command);
             }
         })
         .build(build_app_context())

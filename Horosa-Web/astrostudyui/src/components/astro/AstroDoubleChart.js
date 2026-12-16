@@ -189,7 +189,7 @@ class AstroDoubleChart extends Component{
 		}
 
 		return (
-			<svg id={this.state.chartid} style={chartstyle}>
+			<svg role="group" aria-label="双重星盘" id={this.state.chartid} style={chartstyle}>
 			</svg>
 		)
 	}

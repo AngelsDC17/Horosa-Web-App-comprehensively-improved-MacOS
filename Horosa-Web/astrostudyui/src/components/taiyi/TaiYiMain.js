@@ -934,7 +934,7 @@ class TaiYiMain extends Component {
 		return (
 			<div className="horosa-taiyi-board-canvas" ref={this.boardHostRef}>
 				<div className="horosa-taiyi-board-svg-wrap">
-					<svg className="horosa-taiyi-board-svg" viewBox={boardViewBox} preserveAspectRatio="xMidYMid meet" style={boardSvgStyle}>
+					<svg role="group" aria-label="太乙盘" className="horosa-taiyi-board-svg" viewBox={boardViewBox} preserveAspectRatio="xMidYMid meet" style={boardSvgStyle}>
 						{els}
 					</svg>
 				</div>

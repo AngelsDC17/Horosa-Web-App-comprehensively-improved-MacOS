@@ -74,7 +74,7 @@ export default class ZodiacRing extends React.Component {
 		const minGap = (glyphSize * 1.25) / glyphR * 180 / Math.PI;
 		const shownAt = spreadAngles(bodies.map((row)=>Number(row.lon)), minGap);
 		return (
-			<svg className="horosa-plain-text-board" width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display: 'block', margin: '0 auto' }} data-zodiac-ring="1">
+			<svg role="group" aria-label="黄道分段环" className="horosa-plain-text-board" width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ display: 'block', margin: '0 auto' }} data-zodiac-ring="1">
 				{/* 外圈:所选版本的不等分段 */}
 				{(wheel || []).map((seg, i)=>{
 					const sid = SIGN_OF_NAME[seg.sign];

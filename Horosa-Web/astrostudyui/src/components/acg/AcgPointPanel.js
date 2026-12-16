@@ -46,7 +46,7 @@ class AcgPointPanel extends Component {
 		const ANGLE_ORDER = [AstroConst.ASC, AstroConst.MC, AstroConst.DESC, AstroConst.IC];
 
 		return (
-			<XQDrawer
+			<XQDrawer data-agent-ok="1"
 				title="落点分析"
 				width={420}
 				placement="right"

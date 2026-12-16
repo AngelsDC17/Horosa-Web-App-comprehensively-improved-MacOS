@@ -2,6 +2,57 @@
 
 use super::*;
 
+/// 页面命令菜单项:(文案 id, 页面命令号, 快捷键)。命令号与快捷键必须与页面命令表一致(前端 jest 逐条比对)。
+pub(crate) const PAGE_COMMAND_ITEMS: &[(&str, &str, Option<&str>)] = &[
+    ("menu.chart_new", "chart.new", Some("CmdOrCtrl+N")),
+    ("menu.chart_list", "charts.list", Some("CmdOrCtrl+O")),
+    ("menu.case_list", "cases.list", Some("CmdOrCtrl+Shift+O")),
+    ("menu.chart_save", "chart.save", Some("CmdOrCtrl+S")),
+    ("menu.palette", "palette.open", Some("CmdOrCtrl+K")),
+    ("menu.nav_back", "nav.back", Some("CmdOrCtrl+[")),
+    ("menu.nav_forward", "nav.forward", Some("CmdOrCtrl+]")),
+    ("menu.ai_open", "ai.open", Some("CmdOrCtrl+J")),
+    ("menu.manual", "help.page", Some("CmdOrCtrl+Shift+/")),
+    ("menu.shortcuts", "help.shortcuts", Some("CmdOrCtrl+/")),
+];
+
+fn page_command_item<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    command: &str,
+) -> tauri::Result<MenuItem<R>> {
+    let (text, id, keys) = PAGE_COMMAND_ITEMS
+        .iter()
+        .find(|(_, id, _)| *id == command)
+        .expect("page command menu item is registered");
+    MenuItem::with_id(
+        app,
+        format!("{MENU_PAGE_COMMAND_PREFIX}{id}"),
+        &shell_text(text),
+        true,
+        *keys,
+    )
+}
+
+/// 菜单事件 id → 页面命令号(只认登记过的,不把任意字符串拼进脚本)
+pub(crate) fn page_command_of_menu_id(id: &str) -> Option<&'static str> {
+    let command = id.strip_prefix(MENU_PAGE_COMMAND_PREFIX)?;
+    PAGE_COMMAND_ITEMS
+        .iter()
+        .map(|(_, c, _)| *c)
+        .find(|c| *c == command)
+}
+
+pub(crate) fn page_command_script(command: &str) -> String {
+    format!("window.__horosaMenuCommand&&window.__horosaMenuCommand('{command}')")
+}
+
+pub(crate) fn run_page_command(app: &AppHandle, command: &str) {
+    let _ = open_main_window(app);
+    if let Some(window) = app.get_webview_window(MAIN_WINDOW_LABEL) {
+        let _ = window.eval(page_command_script(command));
+    }
+}
+
 pub(crate) fn build_menu<R: Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result<Menu<R>> {
     let preferences = MenuItem::with_id(
         app,
@@ -111,6 +162,17 @@ pub(crate) fn build_menu<R: Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         Some("CmdOrCtrl+0"),
     )?;
 
+    let chart_new = page_command_item(app, "chart.new")?;
+    let chart_list = page_command_item(app, "charts.list")?;
+    let case_list = page_command_item(app, "cases.list")?;
+    let chart_save = page_command_item(app, "chart.save")?;
+    let palette = page_command_item(app, "palette.open")?;
+    let nav_back = page_command_item(app, "nav.back")?;
+    let nav_forward = page_command_item(app, "nav.forward")?;
+    let ai_open = page_command_item(app, "ai.open")?;
+    let manual = page_command_item(app, "help.page")?;
+    let shortcuts = page_command_item(app, "help.shortcuts")?;
+
     let app_menu = Submenu::with_items(
         app,
         APP_NAME,
@@ -140,6 +202,12 @@ pub(crate) fn build_menu<R: Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         &shell_text("menu.file"),
         true,
         &[
+            &chart_new,
+            &chart_list,
+            &case_list,
+            &PredefinedMenuItem::separator(app)?,
+            &chart_save,
+            &PredefinedMenuItem::separator(app)?,
             &show_main_window,
             &show_diagnostics,
             &PredefinedMenuItem::separator(app)?,
@@ -171,6 +239,11 @@ pub(crate) fn build_menu<R: Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         &shell_text("menu.view"),
         true,
         &[
+            &palette,
+            &nav_back,
+            &nav_forward,
+            &ai_open,
+            &PredefinedMenuItem::separator(app)?,
             &reload_main,
             &PredefinedMenuItem::separator(app)?,
             &zoom_in,
@@ -194,7 +267,17 @@ pub(crate) fn build_menu<R: Runtime>(app: &tauri::AppHandle<R>) -> tauri::Result
         ],
     )?;
 
-    let help_menu = Submenu::with_items(app, &shell_text("menu.help"), true, &[&open_releases])?;
+    let help_menu = Submenu::with_items(
+        app,
+        &shell_text("menu.help"),
+        true,
+        &[
+            &manual,
+            &shortcuts,
+            &PredefinedMenuItem::separator(app)?,
+            &open_releases,
+        ],
+    )?;
 
     Menu::with_items(
         app,
