@@ -4,7 +4,7 @@
 import { isTrumpArcana } from '../engine/arcana';
 import React from 'react';
 import { getDeck, getDeckCards } from '../engine/deckRegistry';
-import { cardMeaning, correspondenceCell, correspondenceView } from '../engine/cardSchema';
+import { cardMeaning, correspondenceCell, correspondenceView, shortMeaning } from '../engine/cardSchema';
 import { uiCardName, uiCardNamePair } from './cardName';
 import { SPREADS } from '../engine/spreads';
 import { minorScaleColor } from '../engine/colorScales';
@@ -63,8 +63,7 @@ export const spreadViewMethods = {
 		const caps = this.caps();
 		const isTarot = caps.readingMethod === 'tarot';
 		const color = card.suitColor || SUIT_COLOR[card.suit] || SUIT_COLOR.major;
-		const kwArr = String(cardMeaning(card, draw.isReversed, this.state.meaningSystem, this.state.reversalMode) || '').split('、');
-		const kw = kwArr.slice(0, compact ? 2 : 3).join('、');
+		const kw = shortMeaning(cardMeaning(card, draw.isReversed, this.state.meaningSystem, this.state.reversalMode), compact ? 2 : 3);
 		const showCorr = isTarot && this.state.showCorrespondences && !compact;
 		const dignity = draw.dignity;
 		// TP3:色阶点扩展到小牌(数字=辉耀行×四界/宫廷=质点行;大牌仍为路径四阶色)。

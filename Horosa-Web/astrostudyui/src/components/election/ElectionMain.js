@@ -417,13 +417,13 @@ class ElectionMain extends Component{
 			<XQSideSection iconName="sliders" title={n ? `流派口径 ·（已自定义 ${n} 项）` : '流派口径'}
 				storageKey="election.calibre" collapsible defaultCollapsed className="horosa-side-input-section horosa-election-calibre">
 				{/* 一行两个:两列栅格(下拉面板按内容自适应宽,不受半宽格子限制) */}
-				<div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 8, rowGap: 8, marginTop: 4 }}>
+				<div className="horosa-field-grid" style={{ columnGap: 8, rowGap: 8, marginTop: 4 }}>
 					{ELECTION_PARAM_SPEC.map((spec) => {
 						const cur = (ov[spec.key] === undefined || ov[spec.key] === null) ? '' : ov[spec.key];
 						const followVal = effPreview[spec.key];
 						const followLabel = (spec.options.find((o) => o.value === followVal) || {}).label || String(followVal);
 						return (
-							<div key={spec.key} style={{ minWidth: 0 }}>
+							<div key={spec.key}>
 								<div className="horosa-field-label" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={spec.hint || spec.label}>{spec.label}</div>
 								{/* 收起态只显示剥括号短名(「随流派（Dorotheus 三主（含共主））」在半宽格里要溢出 149px),
 								    展开面板与 hover title 仍给完整口径 —— 括号里正是「当前流派绑定的实际值」,不能丢,只是不该占着窄栏。 */}

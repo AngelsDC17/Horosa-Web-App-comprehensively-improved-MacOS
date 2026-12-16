@@ -44,6 +44,15 @@ describe('英文档:换字与复原', ()=>{
 		expect(document.documentElement.hasAttribute('lang')).toBe(false);
 	});
 
+	it('上一段以标点收尾、下一段接着说:英文标点后空一格;后面只是数字 / 时刻的不补', async ()=>{
+		__setEnConverterForTest((s)=>({ '写成一句话:': 'Put in one sentence:', '如果': 'if', '成立吗?': 'does it hold?', '时刻:': 'Time:' }[s] || s));
+		document.body.innerHTML = '<p id="a">写成一句话:<b>如果</b></p><p id="b">成立吗?<b>如果</b></p><p id="c">时刻:<b>08:30</b></p>';
+		await applyScriptMode(UI_EN);
+		expect(document.getElementById('a').textContent).toBe('Put in one sentence: if');
+		expect(document.getElementById('b').textContent).toBe('does it hold? if');
+		expect(document.getElementById('c').textContent).toBe('Time:08:30');
+	});
+
 	it('一句被加粗切成几个节点:英文接缝补空格;原文带空白 / 邻居是标点或图标的不补', async ()=>{
 		document.body.innerHTML = '<p id="a">设置<b>显示</b>关于</p><p id="b">设置 <b>显示</b></p><p id="c">设置<b>，</b><i></i>帮助</p>';
 		await applyScriptMode(UI_EN);
@@ -290,8 +299,9 @@ describe('对照器 toEn', ()=>{
 		expect(toEn('\u00a0与\u00a0', 'aspinfo')).toBe('\u00a0&\u00a0');
 		// 黄历:冲煞 / 日禄 / 九宫方位列表(括号被切段,整串一次对照)/ 五黄入中
 		expect(toEn('冲蛇', 'calendar')).toBe('Clash Snake');
-		expect(toEn('午命互禄', 'calendar')).toBe('Wu Chart Mutual Lu');
-		expect(toEn('癸命进禄', 'calendar')).toBe('Gui Chart Advancing Lu');
+		expect(toEn('午命互禄', 'calendar')).toBe('Wu-born: Mutual Lu');
+		expect(toEn('癸命进禄', 'calendar')).toBe('Gui-born: Gaining Lu');
+		expect(toEn('巳命互禄 丁,己命进禄', 'calendar')).toBe('Si-born: Mutual Lu; Ding/Ji-born: Gaining Lu');
 		expect(toEn('坎(北)、离(南)、中宫', 'calendar')).toBe('Kan (N), Li (S), Center Palace');
 		expect(toEn('离(南)（午）', 'calendar')).toBe('Li (S) (Wu)');
 		expect(toEn('坎(北)、某某', 'calendar')).toBe('坎(北)、某某');   // 列表里混进认不出的词:整条不动
@@ -724,5 +734,79 @@ describe('英文档:一个元素里几个相邻文字节点按整句对照', ()=
 		await flush();
 		expect(document.getElementById('m').textContent).toBe('第 3 宫');
 		expect(k.textContent).toBe('第 3 宫');
+	});
+});
+
+describe('英文档:一行字夹着行内元素,整行再对一次', ()=>{
+	const line = (s)=>{
+		const m = `${s}`.match(/^微段:(.+?)第 (\d+) 段 → 微宫 (.+)$/);
+		if(m){ return `Segment ${m[2] === '9' ? '' : `${m[1]} `}${m[2]} → sign ${m[3]}`; }
+		return { '白羊': 'Aries', '巨蟹': 'Cancer', '设置': 'Settings' }[s] || s;
+	};
+	const build = ()=>{
+		document.body.innerHTML = '<div id="r"></div>';
+		const r = document.getElementById('r');
+		['微段:', '白羊', '第 ', '6', ' 段 → 微宫 '].forEach((t)=>r.appendChild(document.createTextNode(t)));
+		const b = document.createElement('b'); b.appendChild(document.createTextNode('巨蟹')); r.appendChild(b);
+		return r;
+	};
+	const shown = (r)=>r.textContent.replace(/⁠/g, '').replace(/ {2,}/g, ' ').trim();
+
+	it('整行译文里还夹着中文:不采用,照旧逐段', async ()=>{
+		__setEnConverterForTest(line);
+		const r = build();
+		await applyScriptMode(UI_EN);
+		expect(shown(r)).toBe('微段: Aries 第 6 段 → 微宫 Cancer');
+	});
+
+	it('译文不含中文才采用,整行译出后改一个数字:不留旧数字、不重复', async ()=>{
+		__setEnConverterForTest((s)=>line(`${s}`.replace('白羊', 'Aries')));
+		const r = build();
+		await applyScriptMode(UI_EN);
+		expect(shown(r)).toBe('Segment Aries 6 → sign Cancer');
+		r.childNodes[3].nodeValue = '7';
+		await flush();
+		expect(shown(r)).toBe('Segment Aries 7 → sign Cancer');
+		expect(readOriginalText(r, (x)=>x.textContent)).toBe('微段:白羊第 7 段 → 微宫 巨蟹');
+		await applyScriptMode(SCRIPT_HANS);
+		expect(Array.from(r.childNodes).map((n)=>n.textContent)).toEqual(['微段:', '白羊', '第 ', '7', ' 段 → 微宫 ', '巨蟹']);
+	});
+
+	it('英文把行内元素换了位置:放不回原来的节点,不采用', async ()=>{
+		__setEnConverterForTest((s)=>{ const m = `${s}`.match(/^把(.)放到(.)里$/); return m ? `into ${m[2]} put ${m[1]}` : line(s); });
+		document.body.innerHTML = '<p id="p">把<b>白羊</b>放到<b>巨蟹</b>里</p>';
+		await applyScriptMode(UI_EN);
+		expect(document.getElementById('p').textContent.replace(/\s/g, '')).toBe('把Aries放到Cancer里');
+	});
+
+	// 框架一次更新里既删 / 插了同一行的小图标、又改了旁边的字:两条变动记录排在同一批
+	it.each([['删掉图标', (r)=>r.removeChild(r.firstChild)], ['插进图标', (r)=>r.insertBefore(document.createElement('i'), r.firstChild)]])('同一批里%s又改了字:记住的原文仍是中文,切回逐字复原', async (_, change)=>{
+		__setEnConverterForTest((s)=>({ '计算中': 'Computing', '已完成': 'Completed' }[s] || s));
+		document.body.innerHTML = '<div id="r"><i></i>计算中<b>3</b></div>';
+		await applyScriptMode(UI_EN);
+		const r = document.getElementById('r');
+		const text = r.childNodes[1];
+		change(r);
+		text.nodeValue = '已完成';
+		await flush();
+		expect(r.textContent).toContain('Completed');
+		expect(readOriginalText(r, (x)=>x.textContent)).toBe('已完成3');
+		await applyScriptMode(SCRIPT_HANS);
+		expect(r.textContent).toBe('已完成3');
+	});
+
+	it('同一批里新插一块、随即改了里面的字:原文仍是中文', async ()=>{
+		__setEnConverterForTest((s)=>({ '计算中': 'Computing', '已完成': 'Completed' }[s] || s));
+		document.body.innerHTML = '<div id="r"></div>';
+		await applyScriptMode(UI_EN);
+		const r = document.getElementById('r');
+		const p = document.createElement('p');
+		p.textContent = '计算中';
+		r.appendChild(p);
+		await Promise.resolve();
+		p.firstChild.nodeValue = '已完成';
+		await flush();
+		await applyScriptMode(SCRIPT_HANS);
+		expect(r.textContent).toBe('已完成');
 	});
 });

@@ -1,6 +1,7 @@
 // 正则句式:引擎拼出来的行按结构译
 // 从 enCatalog.js 按职责拆出(门面保留原导入路径与对外导出;读源码的检查读「子模块 + 门面」全集,见 scripts/source-sets.json)。
 import { need, GEO_EL, GEO_BODY, DIR_EN, GEO_T3, lcGeo, GEO_HK, GEO_GRADE, cnNum, SPEED, DIR, DIGNITY_TAIL, pointName, LUNAR_M_RE, LUNAR_D_RE, cnYear, ordinal, lunarMonth, lunarDay, STEM_PY, BRANCH_PY, ZODIAC_EN, XIU_PY, TRAD_XIU, ok, ELEM4_EN, MODE3_EN, GRAHA_EN, ORD, GUA8_PY, ELEM5_EN, TAROT_UNIT, TAROT_PLANET, WEEK_EN, tarotGaze, tarotSum, LR_PAGES, lrFact, QM_PAGES, gz2, QM_GAN_XIANG, lcFirst, QM_SUBST, QM_KIN, FN_CLASS, FN_NATURE, wordList, BODY_EN, REGION_EN, HEX_PY, HEX_SIMP, STAGE12_EN, XCT_XUN, xctNum, XCT_FORM, XCT_LUCK, QM_VOID, GEO_TONE, SY_EN, YAO_NO, TRI_DIR, XIU_POS, xiuPos, topSplit, DIR_KV, SIGN, LQ6_EN, CN_DIGIT, WXQ_EN, gzList, PIP_EN, tySituation, tyDeploy, TY_GOD12, ty2s, JK_KIN, LQ_RE, lyStates, lyLines, LY_SKY, lrGen, HAS_OWN, LR_LABEL, LY_CHECK, SHAO_MARK, TAROT_SIGN_BRIEF, TAROT_PLANET_THEME, DIR_EN8, isoDate, LUNAR_MON, pad2, MONTH_DAYS, MON, SUIT, COURT, PAIR_HEAD_VERB, PAIR_TAIL_PARTICLE, orLead, both, GZ_PY, TAIYI_T2S, TAROT_RANK, POINT } from './common';
+import { YI_PATTERNS } from './patternsYi';
 
 function geoCardPatterns(){
 	const G = ['geomancy'];
@@ -62,7 +63,48 @@ function geoCardPatterns(){
 	];
 }
 
+// 典籍:字数(万字 → k / M)、影印册页、底本与注记里带书名的句子;书名照原文留在引号里
+const wanChars = (n)=>{ const v = Number(n) * 10000; return v >= 1e6 ? `${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1).replace(/\.0$/, '')}M chars` : `${Math.round(v / 1000)}k chars`; };
+const groupNum = (n)=>`${n}`.replace(/,/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const plural = (n, one, many)=>`${groupNum(n)} ${Number(n) === 1 ? one : many}`;
+const LIBRARY = { 维基文库: 'Chinese Wikisource', 中国国家图书馆: 'National Library of China', 哈佛燕京图书馆: 'Harvard-Yenching Library', '台湾「国家图书馆」': 'National Central Library, Taiwan', 天一阁博物院: 'Tianyi Ge Museum', 超星数字图书馆: 'Chaoxing Digital Library',
+	故宫珍本丛刊: 'Palace Museum Rare Books series', 'CADAL 大学数字图书馆国际合作计划': 'CADAL Digital Library', '汉籍 Repository': 'Kanseki Repository', '正統道藏': 'Zhengtong Daoist Canon', 涵芬樓影印本: 'Hanfenlou facsimile', '【四庫全書・文淵閣】': 'Siku Quanshu, Wenyuange copy', '【四部叢刊】': 'Sibu Congkan' };
+const BOOK_PY = { 戎事類占: 'Rongshi Leizhan', 觀象玩占: 'Guanxiang Wanzhan', 字觸補: 'Zichu Bu', 易通變: 'Yi Tongbian', 太玄本旨: 'Taixuan Benzhi', 皇極經世書解: 'Huangji Jingshi Shu Jie' };
+const bookPy = (s)=>(Object.prototype.hasOwnProperty.call(BOOK_PY, s) ? `“${BOOK_PY[s]}”` : `《${s}》`);
+const DIANJI_PATTERNS = [
+	[/^(\d+) 种 · ([\d.]+ ?万字|[\d,]+ ?字)(?: · 其中影印本 (\d+) 种)? · 单击看来历,双击开读$/, (m)=>`${plural(m[1], 'title', 'titles')} · ${/万/.test(m[2]) ? wanChars(m[2].replace(/ ?万字/, '')) : plural(m[2].replace(/[ ,字]/g, ''), 'char', 'chars')}${m[3] ? ` · ${plural(m[3], 'facsimile', 'facsimiles')}` : ''} · click for details, double-click to read`, ['dianji']],
+	[/^· 其中影印本 (\d+) 种$/, (m)=>`· ${m[1]} facsimile${Number(m[1]) === 1 ? '' : 's'}`, ['dianji']],
+	[/^([\d.]+) ?万字$/, (m)=>wanChars(m[1]), ['dianji']],
+	[/^([\d,]+) ?字$/, (m)=>plural(m[1], 'char', 'chars'), ['dianji']],
+	[/^影印 (\d+) 页$/, (m)=>`${groupNum(m[1])} pp.`, ['dianji']],
+	[/^影印 (\d+) 册 · (\d+) 页$/, (m)=>`${plural(m[1], 'vol.', 'vols')} · ${groupNum(m[2])} pp.`, ['dianji']],
+	[/^([\d.]+ ?万字|[\d,]+ ?字) · (\d+) 卷$/, (m, tr)=>`${need(tr, m[1])} · ${plural(m[2], 'vol.', 'vols')}`, ['dianji']],
+	[/^([\d.]+ ?万字|[\d,]+ ?字) · (\d+) 卷 · (\d+) 篇$/, (m, tr)=>`${need(tr, m[1])} · ${plural(m[2], 'vol.', 'vols')} · ${plural(m[3], 'chapter', 'chapters')}`, ['dianji']],
+	[/^(· )?(\d+) (卷|篇|处|段|册|种)$/, (m)=>`${m[1] || ''}${plural(m[2], ...{ 卷: ['vol.', 'vols'], 篇: ['chapter', 'chapters'], 处: ['place', 'places'], 段: ['paragraph', 'paragraphs'], 册: ['vol.', 'vols'], 种: ['title', 'titles'] }[m[3]])}`, ['dianji']],
+	[/^(\d+) ([卷册]) · 细条长短 = (字数|页数)$/, (m)=>`${plural(m[1], 'vol.', 'vols')} · bar length = ${m[3] === '字数' ? 'characters' : 'pages'}`, ['dianji']],
+	[/^正在打开第 (\d+) [卷册]…$/, 'Opening volume $1…', ['dianji']],
+	[/^(· )?原书 (.+)$/, (m, tr)=>`${m[1] || ''}original ${/^[叶葉]/.test(m[2]) ? need(tr, m[2]) : `p. ${m[2]}`}`, ['dianji']],
+	[/^(· )?[叶葉] ?(\d+[a-z]?)$/, '$1leaf $2', ['dianji']],
+	[/^看底本这一页\((.+)\)$/, (m, tr)=>`See this page in the source (${need(tr, m[1])})`, ['dianji']],
+	[/^划线 (\d+) · 批注 (\d+) · 整段收藏 (\d+)$/, (m)=>`${plural(m[1], 'highlight', 'highlights')} · ${plural(m[2], 'note', 'notes')} · ${plural(m[3], 'saved paragraph', 'saved paragraphs')}`, ['dianji']],
+	[/^(.+?)(?:;原书有 (\d+) 处图在来源里就缺)?(?:;原书图 (\d+) 幅\(图版是可选数据,见下\))?$/, (m, tr)=>(m[2] || m[3] ? [need(tr, m[1]), m[2] ? `${plural(m[2], 'figure', 'figures')} missing in the source` : '', m[3] ? `${plural(m[3], 'original figure', 'original figures')} (plates are optional data, see below)` : ''].filter(Boolean).join('; ') : undefined), ['dianji']],
+	[/^(维基文库|中国国家图书馆|哈佛燕京图书馆|天一阁博物院|超星数字图书馆|故宫珍本丛刊|汉籍 Repository|CADAL 大学数字图书馆国际合作计划|台湾「国家图书馆」)(?:[((](\d+)[))])?$/, (m)=>`${LIBRARY[m[1]]}${m[2] ? ` (${m[2]})` : ''}`, ['dianji']],
+	[/^收影印 (\d+) 件、共 (\d+) 页$/, (m)=>`Facsimile: ${plural(m[1], 'item', 'items')}, ${groupNum(m[2])} pages`, ['dianji']],
+	[/^(.+)；收影印 (\d+) 件、共 (\d+) 页$/, (m, tr)=>`${need(tr, m[1]).replace(/\.$/, '')}. Facsimile: ${plural(m[2], 'item', 'items')}, ${groupNum(m[3])} pages`, ['dianji']],
+	[/^(.+)；另一套扫描单列为《(.+?)（別本）》$/, (m, tr)=>`${need(tr, m[1]).replace(/\.$/, '')}. A second scan is listed separately as ${bookPy(m[2])} (second copy)`, ['dianji']],
+	[/^另一套扫描单列为《(.+?)（別本）》$/, (m)=>`A second scan is listed separately as ${bookPy(m[1])} (second copy)`, ['dianji']],
+	[/^与《(.+?)》所收是同一部书的另一套扫描\(来源编号另起\)；两套分开著录,不拼卷$/, (m)=>`A second scan of the same book as ${bookPy(m[1])}, with its own source number; the two are listed separately and not merged`, ['dianji']],
+	[/^来源的繁简转换在干支、星名、引语处有系统误字\(如(.+)\),阅读层已按语境改回 (\d+) 处;底本层保留来源原样$/, (m)=>`The source's character conversion left systematic errors in stems and branches, star names and quotations (such as ${m[1].replace(/」「/g, '”, “').replace(/「/g, '“').replace(/」/g, '”')}). The reading layer corrects ${plural(m[2], 'place', 'places')} by context; the base-text layer keeps the source as it is`, ['dianji']],
+	[/^(维基文库|中国国家图书馆|哈佛燕京图书馆|台湾「国家图书馆」|天一阁博物院|超星数字图书馆|故宫珍本丛刊|CADAL 大学数字图书馆国际合作计划|丛书集成初编\(商务印书馆\)|HFL|WYG|SBCK|TLS) · (.+)$/, (m)=>[m[1], ...m[2].split(' · ')].map((x)=>{
+		if(Object.prototype.hasOwnProperty.call(LIBRARY, x)){ return LIBRARY[x]; }
+		let q = x.match(/^(\d+) 冊$/); if(q){ return plural(q[1], 'vol.', 'vols'); }
+		q = x.match(/^(\d+) 頁$/); if(q){ return `${groupNum(q[1])} pp.`; }
+		return x.replace(/\(修订号 (\d+)(?: 等 (\d+) 页)?\)$/, (all, rev, n)=>` (revision ${rev}${n ? ` and others, ${n} pages` : ''})`);
+	}).filter((x, i, l)=>l.indexOf(x) === i).join(' · '), ['dianji']],
+];
 export const PATTERNS = [
+	...YI_PATTERNS,
+	...DIANJI_PATTERNS,
 	// 地支相对:合 / 冲 / 刑 / 害 / 破(不是星体相位)
 	[/^([子丑寅卯辰巳午未申酉戌亥])(六合|合|冲|刑|害|破)([子丑寅卯辰巳午未申酉戌亥])$/, (m)=>`${BRANCH_PY[m[1]]} ${{ 六合: 'combines with', 合: 'combines with', 冲: 'clashes with', 刑: 'punishes', 害: 'harms', 破: 'breaks' }[m[2]]} ${BRANCH_PY[m[3]]}`],
 	// 129 年系统的口径行
@@ -127,8 +169,10 @@ export const PATTERNS = [
 	}],
 	[/^(\d+)年(\d+)个月$/, '$1 yr $2 mo'],
 	// 农历日期:二〇二六年冬月初四 / 正月初十 / 闰四月初一(可带「日」:二零二六年冬月初七日)
-	[new RegExp(`^(?:([〇零一二三四五六七八九]{4})年)?${LUNAR_M_RE}${LUNAR_D_RE}日?$`),
-		(m)=>`${m[1] ? `${cnYear(m[1])}, ` : ''}${m[2] ? 'Leap ' : ''}${ordinal(lunarMonth(m[3]))} Month, Day ${lunarDay(m[4])}`],
+	// 年后可隔空格,句尾可带时辰(二〇二六年 冬月初八 寅时)
+	// 公元前写「前二〇二六年…」→ 2026 BCE;位数不限四位(前五七一年)
+	[new RegExp(`^(?:(前)?([〇零一二三四五六七八九]{1,5})年 ?)?${LUNAR_M_RE}${LUNAR_D_RE}日?(?: ([子丑寅卯辰巳午未申酉戌亥])时)?$`),
+		(m)=>`${m[2] ? `${cnYear(m[2])}${m[1] ? ' BCE' : ''}, ` : ''}${m[3] ? 'Leap ' : ''}${ordinal(lunarMonth(m[4]))} Month, Day ${lunarDay(m[5])}${m[6] ? `, ${BRANCH_PY[m[6]]} Hour` : ''}`],
 	// 干支 + 年 / 月 / 日 / 时(整串一个文字节点时):壬戌日 → Ren Xu Day;属相:属马 → Year of the Horse
 	[/^([甲乙丙丁戊己庚辛壬癸])([子丑寅卯辰巳午未申酉戌亥])([年月日时])$/, (m)=>`${STEM_PY[m[1]]} ${BRANCH_PY[m[2]]} ${({ 年: 'Year', 月: 'Month', 日: 'Day', 时: 'Hour' })[m[3]]}`],
 	// 单个天干 / 地支 + 日 / 时 / 月(「己日」「丑月」);纯数字的「7日」不走这里
@@ -195,6 +239,9 @@ export const PATTERNS = [
 	// 八字:天干 + 十神简称(辛枭)
 	[/^([甲乙丙丁戊己庚辛壬癸])(枭|印|官|杀|财|才|食|伤|比|劫)$/, (m, tr)=>{ const g = tr(m[2]); return ok(g) ? `${STEM_PY[m[1]]} ${g}` : undefined; }, ['bazi']],
 	// 玄史:卷 N;星盘:地平上 N 星
+	// 日期里单独成字的「15日」(流日条、月历格)
+	[/^([1-9]|[12]\d|3[01])日$/, 'Day $1'],
+	[/^([金木水火土])弱$/, (m)=>`${{ 金: 'Metal', 木: 'Wood', 水: 'Water', 火: 'Fire', 土: 'Earth' }[m[1]]} weak`],
 	[/^卷(\d+)$/, 'Vol. $1', ['xuanshi']],
 	[/^地平(上|下)(\d+)星$/, (m)=>`${m[2]} ${m[2] === '1' ? 'planet' : 'planets'} ${m[1] === '上' ? 'above' : 'below'} the horizon`, ['astrochart']],
 	// 八字杂格破格条件:子填实 / 午冲开拱口 / 日支亥时支丑虚拱禄位子 / 时支丑 / 时干癸
@@ -387,8 +434,13 @@ export const PATTERNS = [
 	[/^([0-3])背$/, (m)=>`${m[1]} ${m[1] === '1' ? 'back' : 'backs'}`, ['guazhan']],
 	// 卦象符号 + 卦名(☳雷)
 	[/^([☰☱☲☳☴☵☶☷])\s?(天|泽|火|雷|风|水|山|地)$/, (m)=>`${m[1]} ${({ 天: 'Heaven', 泽: 'Lake', 火: 'Fire', 雷: 'Thunder', 风: 'Wind', 水: 'Water', 山: 'Mountain', 地: 'Earth' })[m[2]]}`],
-	[/^([子丑寅卯辰巳午未申酉戌亥])命互禄$/, (m)=>`${BRANCH_PY[m[1]]} Chart Mutual Lu`],
-	[/^([甲乙丙丁戊己庚辛壬癸])命进禄$/, (m)=>`${STEM_PY[m[1]]} Chart Advancing Lu`],
+	// 日禄整行「寅命互禄 癸命进禄」「巳命互禄 丁,己命进禄」(命 = 生人的年命)
+	[/^(?:([子丑寅卯辰巳午未申酉戌亥])命互禄)?(?:(^| )([甲乙丙丁戊己庚辛壬癸](?:,[甲乙丙丁戊己庚辛壬癸])*)命进禄)?$/, (m)=>{
+		const out = [];
+		if(m[1]){ out.push(`${BRANCH_PY[m[1]]}-born: Mutual Lu`); }
+		if(m[3]){ out.push(`${m[3].split(',').map((g)=>STEM_PY[g]).join('/')}-born: Gaining Lu`); }
+		return out.length ? out.join('; ') : undefined;
+	}],
 	// 九宫方位列表(忌动土方 / 年神方位):坎(北)、离(南)… 与「坎(北)（子）」—— 括号会被切段,整串在这里一次对照
 	[new RegExp(`^(${TRI_DIR}(?:、${TRI_DIR})*)(?:（([子丑寅卯辰巳午未申酉戌亥])）)?$`), (m, tr)=>{
 		const parts = m[1].split('、').map((x)=>tr(x));

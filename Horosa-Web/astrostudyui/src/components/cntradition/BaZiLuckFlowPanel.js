@@ -686,7 +686,7 @@ class BaZiLuckFlowPanel extends Component{
 				onClick={onClick}
 			>
 				<span className="horosa-bazi-flow-cap" />
-				<span className="horosa-bazi-flow-top" title={typeof item.top === 'string' ? item.top : undefined}>{item.top}</span>
+				<span className="horosa-bazi-flow-top" data-horosa-i18n='bzflow bazi' title={typeof item.top === 'string' ? item.top : undefined}>{item.top}</span>
 				{item.sub ? <span className="horosa-bazi-flow-sub">{item.sub}</span> : null}
 				{labelOnly ? (
 					<span className="horosa-bazi-flow-label-only" data-horosa-i18n='bzsmall bazi'>

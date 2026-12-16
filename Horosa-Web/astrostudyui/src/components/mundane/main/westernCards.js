@@ -652,7 +652,7 @@ export const westernCardMethods = {
 						) : null}
 						{yl && gov ? (
 							<div style={{ fontSize: 11.5, opacity: 0.7, marginTop: 8 }}>
-								本盘上升 {MODALITY_CN[yl.modality] || ''}星座 · {rulesetConfig(extra.mundaneRuleset).label} → 主管约 <b>{gov.spanMonths}</b> 个月。
+								<span>本盘上升 {MODALITY_CN[yl.modality] || ''}星座 · {rulesetConfig(extra.mundaneRuleset).label} → 主管约 <b>{gov.spanMonths}</b> 个月。</span>
 								{gov.needSeasonal && gov.needSeasonal.length ? (<div style={{ marginTop: 3 }}>季度递归 → 须再起 <b>{gov.needSeasonal.map((sk) => SEASON_INGRESS_CN[sk] || sk).join(' / ')}</b> 入境盘各管一季。</div>) : null}
 								<div style={{ marginTop: 3, fontSize: 11, color: 'var(--horosa-text-secondary)' }}>{gov.note}</div>
 							</div>

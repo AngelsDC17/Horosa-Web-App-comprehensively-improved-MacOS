@@ -757,4 +757,13 @@
   .bottomCell span { flex: none; font-size: var(--horosa-fs-body); }
   .bottomCell b { min-width: 0; text-align: right; }
   .bottomRight { font-size: var(--horosa-fs-title-sm); }
+  // 盘心四课三传:干支译成拼音后比一个汉字宽两三倍 —— 干支小一号、列宽随字,神将仍是单字;列宽与 qimenCellLayout 的 SANSHI_CENTER_EN 一致
+  .centerKe,
+  .centerChuan { --sanshi-en-gz: 0.64em; --sanshi-en-god: 0.85em; }
+  .centerKe { gap: 3px; }
+  .centerKeMain { font-size: var(--sanshi-en-gz); }
+  .centerChuanRow { grid-template-columns: 1.6em 1.5em 0.9em; column-gap: 0.1em; }
+  .centerChuanMain,
+  .centerChuanGray { font-size: var(--sanshi-en-gz); }
+  .centerChuanRow > :last-child { font-size: var(--sanshi-en-god); }
 }

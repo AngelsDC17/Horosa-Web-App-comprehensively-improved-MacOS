@@ -6,7 +6,7 @@ import { message } from 'antd';
 import { XQButton as Button, XQSelect as Select, XQTabs as Tabs, XQSegmented, XQInputNumber } from '../../xq-ui';
 import { buildReading } from '../engine/reading';
 import { getDeckCards } from '../engine/deckRegistry';
-import { cardMeaning, correspondenceCell } from '../engine/cardSchema';
+import { cardMeaning, correspondenceCell, shortMeaning } from '../engine/cardSchema';
 import { uiCardFull, uiCardName } from './cardName';
 import { orientationLabel } from '../engine/spreads';
 import { yesNo, quintessence, theosophicalGroups, countingChain, birthCards, yearCard, majorByNumber, synthesizeText, pairings, clarifier } from '../engine/verdict';
@@ -54,7 +54,7 @@ export const rightPanelMethods = {
 								<div className="horosa-info-card-title">牌阵直断</div>
 								{draws.map((d) => {
 									if(!d.card){ return null; }
-									const kw = String(cardMeaning(d.card, d.isReversed, this.state.meaningSystem, this.state.reversalMode) || '').split('、').slice(0, 4).join('、');
+									const kw = shortMeaning(cardMeaning(d.card, d.isReversed, this.state.meaningSystem, this.state.reversalMode), 4);
 									return (<div key={d.position.i} className="horosa-tarot-line"><b>{d.position.label}</b>：{this.cardLabel(d.card)}（{this.orientLabel(d)}）— {kw}</div>);
 								})}
 								{reading && reading.cutCard && reading.cutCard.card ? (

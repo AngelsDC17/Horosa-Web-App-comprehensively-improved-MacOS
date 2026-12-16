@@ -1,3 +1,4 @@
+import { XQSideNote } from '../xq-ui';
 import { Component } from 'react';
 import { leapPrefix } from '../../utils/lunarText';
 import { BaZiMsg } from '../../msg/bazimsg';
@@ -156,9 +157,9 @@ class BaZiAppInfoPanel extends Component{
 						))}
 					</div>
 				) : null}
-				<div className="horosa-bazi-wuxing-formula">{stat.cangVersion === 'fenye'
+				<XQSideNote>{stat.cangVersion === 'fenye'
 					? '分野加权：天干100 · 地支本气100/中气60/余气30 · 月柱仅当令司令×1.5（余月支藏干不加月乘）'
-					: '通行示例权重：天干100 · 地支本气100/中气60/余气30 · 月令×1.5（可调）'}</div>
+					: '通行示例权重：天干100 · 地支本气100/中气60/余气30 · 月令×1.5（可调）'}</XQSideNote>
 			</section>
 		);
 	}
@@ -272,7 +273,7 @@ class BaZiAppInfoPanel extends Component{
 					<div className="horosa-bazi-mp-empty">主位之体未直接取宾位之用（做功不显，多看刑冲合害引动）。</div>
 				)}
 				{mp.feishen && mp.feishen.length ? <div className="horosa-bazi-mp-fei">废神：{mp.feishen.join('、')}</div> : null}
-				<div className="horosa-bazi-mp-note">{mp.note}</div>
+				<XQSideNote>{mp.note}</XQSideNote>
 			</section>
 		);
 	}

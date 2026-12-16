@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { EN_KEEP_CLASS, SCRIPT_APPLIED_EVENT, UI_EN, currentScriptMode } from '../../utils/scriptMode';
+import { XQClamp } from '../xq-ui';
 
 // 六壬右栏参考条目(大格 / 小局 / 参考 / 概览 / 毕法)的统一排版。
 // 文本仍由 buildReferenceDocumentText / buildOverviewReferenceText 产出(AI 快照与导出共用同一份),
@@ -126,12 +127,14 @@ export function LiuRengRefDoc({ text }){
 				if(row.type === 'kv'){
 					return (
 						<div className="horosa-lr-ref-line" key={key}>
-							<strong className="horosa-lr-ref-key">{row.label}</strong>
-							{en ? row.text : renderInline(row.text, key)}
+							<XQClamp lines={4}>
+								<strong className="horosa-lr-ref-key">{row.label}</strong>
+								{en ? row.text : renderInline(row.text, key)}
+							</XQClamp>
 						</div>
 					);
 				}
-				return <div className="horosa-lr-ref-line" key={key}>{en ? row.text : renderInline(row.text, key)}</div>;
+				return <div className="horosa-lr-ref-line" key={key}><XQClamp lines={4}>{en ? row.text : renderInline(row.text, key)}</XQClamp></div>;
 			})}
 		</div>
 	);

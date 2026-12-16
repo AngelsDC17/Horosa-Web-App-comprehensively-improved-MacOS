@@ -12,6 +12,8 @@
 import { PHRASES, PATTERNS, PATTERN_MISS, SCOPED, TEMPLATES, TPL_MAPS, WEST_PLANET_CHARS, WEST_PLANET_PAGES, ELEMENT_PAGES, ELEMENT_CHARS } from './enCatalog';
 import { GLYPH_PAGES, GLYPH_SCOPE, glyphTextEn } from './enGlyphText';
 import { vedicCondEn } from './enVedicCond';
+import { zeriCondEn } from './enZeriCond';
+import { BAZI_LINE, baziLineEn } from './enBaziLines';
 import GEN_PHRASES from './en/phrases.json';
 import GEN_SCOPED from './en/scoped.json';
 import GEN_TEMPLATES from './en/templates.json';
@@ -61,6 +63,10 @@ function noteMiss(raw){
 // 分区可以写几个(空格隔开,如「zeri ziwei」= 择日页里的紫微择日):按先后逐个查各分区的对照(每个分区内手写 → 生成 → 附加),都没有再查全站
 let scopeTables = [];
 let curScopes = [];
+// 择日页里也出现、但不是「星 + 状态」「柱 + 关系」的整词:照对照表译,不按择日条件的拼法拆
+const ZERI_PLAIN = new Set(['占时地支', '日落', '月落', '日速', '月速', '日柱说明', '月将换将', '水土同宫（默认）', '水土同宫(默认)', '水平']);
+const STAR_STATE = /^[金木水火土][庙旺平落陷弱]$/;
+const ZERI_COND_FIRST = new Set(['利主', '利客']);
 function exact(core){
 	if(curHelp && HAS.call(HELP_JOINERS, core)){ return HELP_JOINERS[core]; }
 	for(let i = 0; i < scopeTables.length; i += 1){
@@ -110,7 +116,8 @@ function byPattern(core){
 		try{
 			out = typeof to === 'function' ? to(m, translatePiece) : core.replace(re, to);
 		}catch(e){
-			if(e !== PATTERN_MISS){ throw e; }
+			// 写法相近但某一段不合(拆出来的小段再匹配时落空):当这条写法不适用,不让整页换字中断
+			if(e !== PATTERN_MISS && !(e instanceof TypeError)){ throw e; }
 		}
 		if(out !== undefined && out !== null){ return out; }
 	}
@@ -160,6 +167,8 @@ let templateIndex = null;   // 汉字 → 含这个字的句式(每条只挂在�
 const GZ_PY = { 甲: 'Jia', 乙: 'Yi', 丙: 'Bing', 丁: 'Ding', 戊: 'Wu', 己: 'Ji', 庚: 'Geng', 辛: 'Xin', 壬: 'Ren', 癸: 'Gui', 子: 'Zi', 丑: 'Chou', 寅: 'Yin', 卯: 'Mao', 辰: 'Chen', 巳: 'Si', 午: 'Wu', 未: 'Wei', 申: 'Shen', 酉: 'You', 戌: 'Xu', 亥: 'Hai' };
 function templateSlot(x, map){
 	const v = x.trim();
+	// {名|raw}:用户起的名字、文件名、报错原文 —— 对照里有就译,没有就照写,不让整句因此退回中文
+	if(map === 'raw'){ const r = templateSlot(x); return r === undefined ? v : r; }
 	if(map){ return HAS.call(TPL_MAPS, map) && HAS.call(TPL_MAPS[map], v) ? TPL_MAPS[map][v] : (CJK.test(v) ? undefined : v); }
 	if(!CJK.test(x)){ return /、/.test(x) ? x.replace(/\s*、\s*/g, ', ') : x; }
 	const w = westPlanetNode(v, curScopes);
@@ -205,7 +214,10 @@ function looseSlot(x, lit){
 function buildTemplateIndex(){
 	// 手写的排在生成的前面;同一句式手写优先
 	const seen = new Set();
-	const rows = [...TEMPLATES, ...GEN_TEMPLATES, ...EXTRA_TEMPLATES].filter(([zh])=>!seen.has(zh) && seen.add(zh));
+	const rows = [...TEMPLATES, ...GEN_TEMPLATES].filter(([zh])=>!seen.has(zh) && seen.add(zh));
+	// 附加对照里的同一句式只在另有适用页时并存(各自认自己的页)
+	const scopeOf = new Map(rows.map(([zh, , only])=>[zh, only]));
+	EXTRA_TEMPLATES.forEach((r)=>{ if(!scopeOf.has(r[0]) || (scopeOf.get(r[0]) && r[2])){ rows.push(r); } });
 	// 写死的字越多越先试:宽的句式(「月 {0} {1}」)不抢具体的(「月 接下来会 {0}（{1}）」);一样多的按书写顺序
 	const bare = (zh)=>zh.replace(/\{[^}]*\}|\s/g, '');
 	const hanOf = (t)=>[...new Set([...t].filter((ch)=>CJK.test(ch)))];
@@ -213,7 +225,7 @@ function buildTemplateIndex(){
 	const list = rows.map(([zh, en, only], i)=>{
 		const han = hanOf(bare(zh));
 		han.forEach((ch)=>freq.set(ch, (freq.get(ch) || 0) + 1));
-		return { zh, en, only, w: bare(zh).length, i, han, one: [...bare(zh)].filter((ch)=>CJK.test(ch)).length === 1, lits: zh.replace(/\{[^}]*\}/g, '\n').match(/[\u3400-\u4dbf\u4e00-\u9fff]+/g) || [], re: null, names: null };
+		return { zh, en, only, w: bare(zh).length, i, han, one: [...bare(zh)].filter((ch)=>CJK.test(ch)).length === 1, few: !only && [...bare(zh)].filter((ch)=>CJK.test(ch)).length <= 2 && !SENTENCE_SLOT.test(zh), lits: zh.replace(/\{[^}]*\}/g, '\n').match(/[\u3400-\u4dbf\u4e00-\u9fff]+/g) || [], re: null, names: null };
 	});
 	const index = new Map();
 	list.forEach((t)=>{
@@ -223,6 +235,17 @@ function buildTemplateIndex(){
 		index.get(key).push(t);
 	});
 	return index;
+}
+// 「{0}天后」「{0}小时」「{0}周岁」:量词前只能是数(阿拉伯或汉字数)。「…→天后」的天后是神名,不是几天之后
+const COUNT_TPL = /\}\s*(?:(?:天|日|年|个月|周|小时|分钟|秒)(?:后|前)|小时|分钟|周岁|岁起)$/;
+// (私有区字符 = 夹在句中的行内元素占位,「约 <b>3</b> 小时」里包着的就是数)
+const COUNT_SLOT = /^[\d.,~–\-\s一二两三四五六七八九十百千半几数约\uE000-\uE0FF]+$/;
+// 写死不到三个汉字的句式太宽:槽里带着冒号 / 分号 / 句号的是另一句话,不是这条句式的一个空
+const SENTENCE_SLOT = /[：；。]/;
+function slotsMisfit(t, m){
+	const last = m[m.length - 1];
+	if(COUNT_TPL.test(t.zh) && last && !COUNT_SLOT.test(last)){ return true; }
+	return t.few && m.slice(1).some((v)=>v && CJK.test(v) && SENTENCE_SLOT.test(v));
 }
 function byTemplate(core){
 	if(core.length > TPL_CORE_MAX){ return undefined; }
@@ -237,7 +260,7 @@ function byTemplate(core){
 		if(!hasLiterals(core, t.lits)){ continue; }
 		if(!t.re){ Object.assign(t, compileTemplate(t.zh)); }
 		const m = core.match(t.re);
-		if(!m){ continue; }
+		if(!m || slotsMisfit(t, m)){ continue; }
 		const vals = {};
 		let ok = true;
 		t.names.forEach((n, k)=>{ if(!ok){ return; } const v = (t.one && CJK.test(m[k + 1]) && !n.map) ? looseSlot(m[k + 1], t.zh) : templateSlot(m[k + 1], n.map); if(v === undefined){ ok = false; } else { vals[n.name] = v; } });
@@ -265,6 +288,10 @@ function translatePiece(core){
 	if(inFlight.has(core)){ return undefined; }
 	inFlight.add(core);
 	try{
+		if(curScopes.indexOf('bazi') >= 0 && BAZI_LINE.test(core)){
+			const b = baziLineEn(core, translatePiece);
+			if(b !== undefined){ return b; }
+		}
 		const t = byTemplate(core);
 		if(t !== undefined){ return t; }
 		const p = byPattern(core);
@@ -289,7 +316,8 @@ function bySegments(core){
 	const out = [];
 	for(let i = 0; i < parts.length; i += 1){
 		const p = parts[i];
-		if(i % 2 === 1){ out.push(punct(p)); continue; }   // 分隔符:整段换英文时换全角标点
+		// 分隔符:整段换英文时换全角标点;中文里不留空的半角「, ; :」后面接着中文词,英文补一格
+		if(i % 2 === 1){ out.push(/^[,;:]$/.test(p) && CJK.test(parts[i + 1] || '') ? `${p} ` : punct(p)); continue; }
 		if(!p || !CJK.test(p)){ out.push(p); continue; }
 		// 括号里 / 分号后那半句本身带着逗号、冒号(「X（昼夜，各半）」):从这一段起先找能整条对上的最长连续几段,再退回单段
 		let t; let to = i;
@@ -444,10 +472,12 @@ function dedupeGloss(out, core){
 }
 
 // 数目是 1 时量词用单数(「{0} 枚」→「1 piece」)。只认独立的数:串首、或标点 / 分隔点之后 —— 「House 1 planets」里的 1 是序号,不动
-const PLURAL_ONE = /(^|[(,;:·—|]\s*)1 (pieces|items|cards|lines|layers|times|charts|records|matches|hits|points|days|years|months|weeks|hours|minutes|signs|stars|planets|results|rows|cases|entries|groups|steps|coins|names)(?![A-Za-z-])/g;
-const ONE_IRREG = { matches: 'match', entries: 'entry' };
+const PLURAL_ONE = /(^|[(,;:·—|]\s*|\d [a-z]+ in )1 (pieces|items|cards|lines|layers|times|charts|records|matches|hits|points|days|years|months|weeks|hours|minutes|signs|stars|planets|results|rows|cases|entries|groups|steps|coins|names|characters|paragraphs|books|messages|candidates|sections|places|rules|events|counterexamples|chars|tokens|rounds|yrs|chats|ranges|techniques|chapters|bars|periods|duplicates|intervals|moments|volumes|vols|images|models|combinations|figures|terms|settings|schemes|categories|highlights|notes|pages|passages|materials|conditions|files|works|sources|tags|excerpts|classics|titles|citations|aspects|conflicts|contacts|segments|samples|suggestions|notices|warnings|drafts|copies)(?![A-Za-z-])/g;
+const ONE_IRREG = { matches: 'match', entries: 'entry', categories: 'category', copies: 'copy' };
 function singularOne(t){
-	return t.indexOf('1 ') < 0 ? t : t.replace(PLURAL_ONE, (x, pre, w)=>`${pre}1 ${ONE_IRREG[w] || w.slice(0, -1)}`);
+	if(t.indexOf('1 ') < 0){ return t; }
+	const one = (s)=>s.replace(PLURAL_ONE, (x, pre, w)=>`${pre}1 ${ONE_IRREG[w] || w.slice(0, -1)}`);
+	return one(one(t));   // 「1 place in 1 paragraphs」后一个接在前一个后面,一遍只认得到前一个
 }
 
 function toEnOnce(text, scope, inHelp){
@@ -466,10 +496,19 @@ function toEnOnce(text, scope, inHelp){
 	curScope = scopes[0];
 	curScopes = scopes;
 	curHelp = !!inHelp;
+	const inQimen = scopes.indexOf('dunjia') >= 0 || scopes.indexOf('sanshiunited') >= 0;
 	try{
 		let out = westPlanetNode(core, scopes);
 		if(out === undefined){ out = elementNode(core, scopes); }
 		if(out === undefined && VEDIC_COND.test(core) && scopes.indexOf('indiachart') >= 0){ out = vedicCondEn(core); }
+		// 择日条件卡的描述与实际值:由条件表按「柱 / 宫 / 星 + 关系 + 取值」拼出,照拼法拆开译(上万种组合,不逐条对照)
+		// 整条已有现成译文的先用现成的(「水平」「木旺」是普通说法,不当成「水星 · 平」);要照条件写法译的列在 ZERI_COND_FIRST。七政择日里「木旺」说的是木星
+		if(out === undefined && scopes.indexOf('zeri') >= 0 && !ZERI_PLAIN.has(core)){
+			const ready = exact(core);
+			if(typeof ready !== 'string' || CJK.test(ready) || ZERI_COND_FIRST.has(core) || (STAR_STATE.test(core) && scopes.indexOf('guolao') >= 0)){
+				out = /^[金木水火土]弱$/.test(core) && scopes.indexOf('guolao') < 0 ? undefined : zeriCondEn(core, translatePiece, false, inQimen);
+			}
+		}
 		if(out === undefined){ out = translatePiece(core); }
 		// 对照表的键在抽取时把空白串(含换行)收成一个空格:多行原文(模板字面量的说明段)按收拢后的整段再对一次,
 		// 免得整段译文在那里却退回逐段切词
@@ -478,6 +517,10 @@ function toEnOnce(text, scope, inHelp){
 		if(out === undefined && core.indexOf('\n') >= 0){ out = byLines(core); }
 		if(out === undefined){ out = byLabel(core); }
 		if(out === undefined){ out = bySegments(core); }
+		if((out === undefined || out === null || CJK.test(out)) && scopes.indexOf('zeri') >= 0){
+			const z = zeriCondEn(core, translatePiece, true, inQimen);
+			if(z !== undefined){ out = z; }
+		}
 		// 盘图以外的单字术语与连写:别的对照都落空(或只译出一半)时,每一段都认得才整串换
 		if((out === undefined || out === null || CJK.test(out)) && scopes.indexOf(GLYPH_SCOPE) >= 0){
 			const g = glyphTextEn(core, scopes.find((x)=>GLYPH_PAGES.indexOf(x) >= 0) || scopes[0], translatePiece);

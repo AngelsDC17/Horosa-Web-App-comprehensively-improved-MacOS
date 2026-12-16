@@ -2,7 +2,7 @@ import { lockDayBoundary, dayBoundaryLockHeld } from '../../utils/dayBoundaryLoc
 import { Component, createRef } from 'react';
 import { claimTrigger, settleTrigger, identityOf } from '../../utils/singleTrigger';   // 双触发收敛
 import { message } from 'antd';
-import { XQButton as Button, XQSelect as Select, XQTabs as Tabs, XQSideSection, XQSpin } from '../xq-ui';
+import { XQButton as Button, XQSelect as Select, XQTabs as Tabs, XQSideNote, XQSideSection, XQSpin } from '../xq-ui';
 import { saveModuleAISnapshotLazy, saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
 import { loadFreshModuleAISnapshot } from '../../utils/moduleSnapshotRefresh';
 import { fetchPreciseNongli } from '../../utils/preciseCalcBridge';
@@ -1037,7 +1037,7 @@ class TaiYiMain extends Component {
 
 				{!isLifeStyle && (
 					<XQSideSection iconName="taiyi" title="流派设置" storageKey="taiyi.school" className="horosa-taiyi-input-section">
-						<div style={{ fontSize: 11, color: 'var(--horosa-text-secondary, #8a8a8a)', marginBottom: 4 }}>默认＝从盘，不改原盘；改文昌重留 / 计神方向 / 客算间辰任一项时，主客算改按古法几何逐宫重算（始击随文昌、计神重推）；三基、游神只改所涉神煞的落处</div>
+						<XQSideNote>默认＝从盘，不改原盘；改文昌重留 / 计神方向 / 客算间辰任一项时，主客算改按古法几何逐宫重算（始击随文昌、计神重推）；三基、游神只改所涉神煞的落处</XQSideNote>
 						<div className="horosa-taiyi-select-grid">
 							{/* 古法公式(积年常数派)归流派设置分组;命法style下前面已隐藏本整段 */}
 							<label className="horosa-taiyi-select-field">
@@ -1173,7 +1173,13 @@ class TaiYiMain extends Component {
 				) : '无显著掩迫囚格对') : '—'],
 				['值使门', pan && doorJx ? `${doorJx.door}门·${doorJx.jixiong}` : '—'],
 				['厄会', pan ? (ehui.length ? (<span style={{ color: 'var(--horosa-danger, #c0563a)' }}>{ehui.join('、')}</span>) : '无厄会') : '—'],
-				['限运', pan && limitYun ? `大限太乙临${limitYun.daxian.at}(${limitYun.daxian.span})·小限文昌临${limitYun.xiaoxian.at}(${limitYun.xiaoxian.span})·二限大游${limitYun.erxian.dayou}/小游${limitYun.erxian.xiaoyou}` : '—'],
+				['限运', pan && limitYun ? (
+					<span className="horosa-taiyi-limit-lines">
+						<span>{`大限：太乙临${limitYun.daxian.at}（${limitYun.daxian.span}）`}</span>
+						<span>{`小限：文昌临${limitYun.xiaoxian.at}（${limitYun.xiaoxian.span}）`}</span>
+						<span>{`二限：大游${limitYun.erxian.dayou} / 小游${limitYun.erxian.xiaoyou}`}</span>
+					</span>
+				) : '—'],
 				['阳九/百六', `${this.getSectionValue('陽九')}/${this.getSectionValue('百六')}`],
 			] });
 			sections.push({ title: '盘面要素', rows: [

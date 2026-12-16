@@ -593,7 +593,7 @@ class XiaoChengTuMain extends Component {
 					<Collapse ghost className="horosa-xct-64">
 						<Collapse.Panel header="六十四式总表(上卦 × 下卦,由判式派生)" key="all">
 							<div style={{ overflowX: 'auto' }}>
-								<table className="horosa-xct-64-table">
+								<table className="horosa-xct-64-table" data-horosa-i18n='xct64 cnyibu'>
 									<thead>
 										<tr><th>上＼下</th>{GUA8.map((g)=><th key={g}>{g}</th>)}</tr>
 									</thead>

@@ -1,9 +1,14 @@
 import React, { Component } from 'react';
 import { Row, Col } from 'antd';
+import { isUiEnglish } from '../../utils/uiEnglish';
 import { XQButton as Button, XQInputNumber as InputNumber, XQSelect as Select } from '../xq-ui';
 
 // 年月日四列各需 ≈67px("2026"+内衬+箭头),小于 270px 的行折成两列;zoom=1 的 276px 侧栏仍四列、零改动。
 const NARROW_ROW_WIDTH = 270;
+// 英文的月份 / 时区 / 时分秒(Dec (12)、UTC+8、52 min)比中文长:一行四格要更宽才放得下
+const NARROW_ROW_WIDTH_EN = 400;
+// 时区 / 时 / 分 / 秒与步进行比年月日更挤(「41分」「四分钟」),中文不足 320px 就先折这两行
+const NARROW_TIME_ROW_WIDTH = 320;
 
 import DateTime from './DateTime';
 import { fireStepSelectPrefetch } from '../../utils/stepPrefetch';
@@ -68,6 +73,7 @@ class DateTimeSelector extends Component{
 		this.syncNarrow = this.syncNarrow.bind(this);
 		this.state = {
 			narrow: false,
+			narrowTime: false,
 			timeType: tmType,
 			tik: 0,
 			// 年份输入草稿:输入期间不提交(旧行为每键立即重排盘,4/5 位年被打断截半,
@@ -776,8 +782,9 @@ class DateTimeSelector extends Component{
 		const el = this.rootRef ? this.rootRef.current : null;
 		if(!el){ return; }
 		const w = el.clientWidth;
-		const narrow = w > 0 && w < NARROW_ROW_WIDTH;
-		if(narrow !== this.state.narrow){ this.setState({ narrow }); }
+		const narrow = w > 0 && w < (isUiEnglish() ? NARROW_ROW_WIDTH_EN : NARROW_ROW_WIDTH);
+		const narrowTime = narrow || (w > 0 && w < NARROW_TIME_ROW_WIDTH);
+		if(narrow !== this.state.narrow || narrowTime !== this.state.narrowTime){ this.setState({ narrow, narrowTime }); }
 	}
 
 	genMdDom(){
@@ -837,10 +844,10 @@ class DateTimeSelector extends Component{
 		const showZone = this.props.showZone !== false;
 		const showSeconds = this.props.showSeconds !== false;
 		const count = 2 + (showZone ? 1 : 0) + (showSeconds ? 1 : 0);
-		const xl = this.state.narrow ? 12 : Math.floor(24 / count);
+		const xl = this.state.narrowTime ? 12 : Math.floor(24 / count);
 		// 时那一格写成「10点巳」比「0分」「0秒」长:四格并排时时格多给一点(6 / 8 / 5 / 5),免得被截成「10…」;三格时 10 / 7 / 7
 		const SPANS = { 4: { zone: 6, hour: 8, minute: 5, second: 5 }, 3: showZone ? { zone: 7, hour: 10, minute: 7, second: 7 } : { hour: 10, minute: 7, second: 7 } };
-		const span = (k)=>(this.state.narrow ? 12 : ((SPANS[count] && SPANS[count][k]) || xl));
+		const span = (k)=>(this.state.narrowTime ? 12 : ((SPANS[count] && SPANS[count][k]) || xl));
 
 		let zn = this.genZone();
 		let zone = (
@@ -930,7 +937,7 @@ class DateTimeSelector extends Component{
 
 	genAdjustDom(){
 		// 行宽 <270 时 ⊖/选择/⊕ 一行、此刻/确定 折第二行(span 总和 >24 antd 自动换行),选择框才放得下「四分钟」。
-		const narrow = !!(this.state && this.state.narrow);
+		const narrow = !!(this.state && this.state.narrowTime);
 		let timetypedom = this.genTimeTypeDom();
 		let row = (
 			<Row>
@@ -1064,7 +1071,7 @@ class DateTimeSelector extends Component{
 		}
 
 		return (
-			<Row ref={this.rootRef}>
+			<Row ref={this.rootRef} className="xq-datetime-grid">
 				<Col span={24}>
 					<Row>
 						<Col lg={adspan} xl={adspanLg}>

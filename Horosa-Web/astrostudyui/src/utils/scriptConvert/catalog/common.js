@@ -163,10 +163,11 @@ const lrVal = (v, tr)=>{
 	if(lrGz(t)){ return lrGz(t); }
 	if(t === '是' || t === '否'){ return t === '是' ? 'yes' : 'no'; }
 	if(/^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]$/.test(t)){ return `${STEM_PY[t[0]]}-${BRANCH_PY[t[1]]}`; }
+	if(/^空[子丑寅卯辰巳午未申酉戌亥]$/.test(t)){ return `${BRANCH_PY[t[1]]} (void)`; }
 	if(/^([甲乙丙丁戊己庚辛壬癸]{2}|[子丑寅卯辰巳午未申酉戌亥]{2,3})$/.test(t)){ return [...t].map(lrGz).join('-'); }
 	if(HAS_OWN.call(LR_NOTE, t)){ return LR_NOTE[t]; }
 	if(TY_GOD12[t]){ return TY_GOD12[t]; }
-	if(WXQ_EN[t]){ return WXQ_EN[t]; }
+	if(WXQ_EN[t] || t === '王'){ return WXQ_EN[t] || WXQ_EN.旺; }
 	if(ELEM5_EN[t]){ return ELEM5_EN[t]; }
 	let m;
 	if((m = t.match(/^第([一二三四\d])课 (.)\((.)\) ↔ (.)\((.)\)$/))){ return `Lesson ${cnNum(m[1]) || m[1]}, ${lrGz(m[2])} (${lrGz(m[3])}) ↔ ${lrGz(m[4])} (${lrGz(m[5])})`; }

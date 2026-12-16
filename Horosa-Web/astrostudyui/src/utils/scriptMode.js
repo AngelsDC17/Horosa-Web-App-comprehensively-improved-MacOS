@@ -251,6 +251,10 @@ function baseScopeOf(el){
 const SEAM_WORD = /[A-Za-z0-9)\]”’%]/;
 const SEAM_WORD_START = /[A-Za-z0-9(\[“‘]/;
 const SEAM_CJK = /[㐀-鿿豈-﫿]/;
+// 句末 / 句中标点(邻居那侧可能还没换成英文,全角的也认);对面要是一段话(有单词或中文),纯数字 / 时刻不补
+const SEAM_STOP = /[:;,.!?…]/;
+const SEAM_STOP_PREV = /[:;,.!?…：；，。！？]/;
+const SEAM_WORDY = /[A-Za-z]{2}|[㐀-鿿豈-﫿]/;
 // 只穿过句内强调一类标签(span / label 是控件外壳,穿出去会把并排的控件当成一句)
 const SEAM_INLINE = new Set(['B', 'STRONG', 'EM', 'A', 'CODE', 'SMALL', 'MARK', 'U', 'SUB', 'SUP', 'FONT']);
 const SEAM_BLOCK = new Set(['DIV', 'P', 'LI', 'UL', 'OL', 'TABLE', 'TR', 'TD', 'TH', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'SECTION', 'BR', 'HR']);
@@ -284,8 +288,11 @@ function spaceAtSeams(node, v, out){
 	const prev0 = seamText(seamNeighbor(node, 'prev'));
 	if(/^\s/.test(s) && !/^\s/.test(v) && (!prev0 || SEAM_OPEN_END.test(prev0.slice(-1)))){ s = s.replace(/^\s+/, ''); }
 	if(next && !/\s$/.test(v) && SEAM_WORD.test(s.slice(-1)) && (SEAM_WORD_START.test(next[0]) || SEAM_CJK.test(next[0]))){ s = `${s} `; }
+	// 原文以全角 / 紧排标点收尾(「写成一句话:」「……吗?」「……。」),后面紧接另一段话:英文标点后要空一格
+	if(next && SEAM_STOP.test(s.slice(-1)) && !/\s$/.test(v) && SEAM_WORDY.test(next) && (SEAM_WORD_START.test(next[0]) || SEAM_CJK.test(next[0]))){ s = `${s} `; }
 	const prev = seamText(seamNeighbor(node, 'prev'));
 	const last = prev.slice(-1);
+	if(last && SEAM_STOP_PREV.test(last) && !/^\s/.test(v) && SEAM_CJK.test(v[0]) && SEAM_WORD_START.test(s[0]) && SEAM_WORDY.test(prev)){ s = ` ${s}`; }
 	if(last && !/^\s/.test(v) && SEAM_WORD_START.test(s[0]) && (SEAM_WORD.test(last) || SEAM_CJK.test(last))){ s = ` ${s}`; }
 	return s;
 }
@@ -361,9 +368,16 @@ function claimSelfAttr(el, name){
 
 // fresh = 这是框架写来的新值(即使恰好等于上次转出的结果,也当新原文)
 function convertTextNode(node, fresh){
+	// 观察者这一批里按此刻的值转了就记下:同一节点排在后面的改字记录不再处理,否则刚写上的译文会被当成新原文,切回中文也带着英文
+	if(batchDone && !batchDone.has(node)){
+		const rec = textRec.get(node);
+		if(fresh || !rec || (node.nodeValue || '') !== rec.conv){ batchDone.add(node); }
+	}
 	if(displayMode === UI_EN){
 		const run = textRun(node);
 		if(run){ convertRunOrSingles(run, node, fresh); return; }
+		const kids = mixedKids(node);
+		if(kids){ convertMixedOrSingles(kids, node, fresh); return; }
 	}
 	convertSingle(node, fresh);
 }
@@ -419,6 +433,62 @@ function convertRunOrSingles(run, node, fresh){
 	dropRunRecs(run, node, fresh);
 	run.forEach((n)=>{ if(batchDone){ batchDone.add(n); } convertSingle(n, n === node ? fresh : false); });
 }
+// 一行字夹着行内元素(「微宫 <b>巨蟹</b>」):照旧逐段转;有一段还露中文时,把行内元素当占位符、整行再对一次。
+// 译文里占位符一个不少、次序不变,且每段译文都有原来的文字节点可放,才采用;元素里面的字各转各的
+const MIXED_HOLE = 0xE000;         // 占位用的私有区字符,界面文字里不会有
+const MIXED_INLINE = new Set([...SEAM_INLINE, 'SPAN', 'I', 'IMG', 'svg']);
+function mixedKids(node){
+	const p = node && node.parentNode;
+	if(!p || p.nodeType !== 1){ return null; }
+	const kids = p.childNodes;
+	if(kids.length < 2 || kids.length > RUN_MAX){ return null; }
+	for(let i = 0; i < kids.length; i += 1){
+		if(kids[i].nodeType === 3){ continue; }
+		if(kids[i].nodeType !== 1 || !MIXED_INLINE.has(kids[i].tagName)){ return null; }
+	}
+	return Array.from(kids);
+}
+function convertMixed(kids, node, fresh){
+	const p = node.parentElement;
+	if(!p || (typeof p.closest === 'function' && p.closest(EN_ORIG_SELECTOR)) || p.hasAttribute(SCRIPT_WORD_ATTR)){ return false; }
+	const origs = kids.map((n)=>(n.nodeType === 3 ? nodeOrig(n, node, fresh) : null));
+	let holes = 0;
+	const joined = origs.map((t)=>{ if(t !== null){ return t; } holes += 1; return String.fromCharCode(MIXED_HOLE + holes - 1); }).join('');
+	if(!CJK_RE.test(joined) || runFailed.get(p) === joined){ return false; }
+	const fail = ()=>{ runFailed.set(p, joined); return false; };
+	const out = enConvert(joined, i18nScopeOf(p), inHelpBook(p));
+	if(out === joined || CJK_RE.test(out)){ return fail(); }
+	const conv = spaceAtSeams(SEAM_INLINE.has(p.tagName) ? p : NO_SEAM, joined, out);
+	const marks = (conv.match(/[\uE000-\uE0FF]/g) || []).map((c)=>c.charCodeAt(0) - MIXED_HOLE);
+	if(marks.length !== holes || marks.some((m, i)=>m !== i)){ return fail(); }
+	const segs = conv.split(/[\uE000-\uE0FF]/);
+	const groups = [[]];
+	kids.forEach((n, i)=>{ if(n.nodeType === 3){ groups[groups.length - 1].push(i); } else { groups.push([]); } });
+	if(groups.some((g, i)=>!g.length && segs[i].trim())){ return fail(); }
+	if(!guardGlyphFont(p)){ return false; }
+	runFailed.delete(p);
+	groups.forEach((g, gi)=>g.forEach((i, k)=>{
+		const n = kids[i];
+		if(batchDone){ batchDone.add(n); }
+		const c = k === 0 && segs[gi] ? segs[gi] : RUN_FILL;
+		textRec.set(n, { orig: origs[i], conv: c, run: true });
+		if(n.nodeValue !== c){ writeText(n, c); }
+	}));
+	return true;
+}
+function convertMixedOrSingles(kids, node, fresh){
+	const rec = textRec.get(node);
+	if(!fresh && rec && rec.run && (node.nodeValue || '') === rec.conv){ return; }
+	const texts = kids.filter((n)=>n.nodeType === 3);
+	if(texts.some((n)=>{ const r = textRec.get(n); return r && r.run; })){
+		if(convertMixed(kids, node, fresh)){ return; }
+		dropRunRecs(kids, node, fresh);
+		texts.forEach((n)=>{ if(batchDone){ batchDone.add(n); } convertSingle(n, n === node ? fresh : false); });
+		return;
+	}
+	convertSingle(node, fresh);
+	if(CJK_RE.test(node.nodeValue || '')){ convertMixed(kids, node, false); }
+}
 // 整句译文作废(某节点改了字 / 增删了节点后整句对不上):整句记录的节点先放回原文,再逐节点转
 function dropRunRecs(nodes, node, fresh){
 	nodes.forEach((n)=>{
@@ -442,6 +512,9 @@ function rerunTextRun(el){
 		// 原先不是整句(夹着元素节点)、删掉元素后成了纯文字:按整句转一次
 		const run = kids.length ? textRun(kids[0]) : null;
 		if(run && !(batchDone && run.every((n)=>batchDone.has(n)))){ convertTextNode(kids[0]); }
+		// 夹着行内元素、还露着中文的一行:元素换了,整行再试一次
+		const left = run ? null : Array.from(kids).find((n)=>n.nodeType === 3 && CJK_RE.test(n.nodeValue || ''));
+		if(left && mixedKids(left)){ convertTextNode(left); }
 		return;
 	}
 	const list = Array.from(kids);
@@ -450,7 +523,7 @@ function rerunTextRun(el){
 	runFailed.delete(el);
 	const first = list.find((n)=>n.nodeType === 3);
 	if(first){ convertTextNode(first); }
-	if(!textRun(first)){ list.forEach((n)=>{ if(n.nodeType === 3 && n !== first){ if(batchDone){ batchDone.add(n); } convertSingle(n); } }); }
+	if(!textRun(first)){ list.forEach((n)=>{ if(n.nodeType === 3 && n !== first){ if(batchDone){ batchDone.add(n); } convertTextNode(n); } }); }
 }
 
 function convertSingle(node, fresh){

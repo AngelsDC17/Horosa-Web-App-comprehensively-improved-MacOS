@@ -1,6 +1,6 @@
 import { Component } from 'react';
 import { XQPolarityMark } from '../xq-icons';
-import { XQTabs, XQSelect } from '../xq-ui';
+import { XQTabs, XQSelect, XQClamp } from '../xq-ui';
 import { runHorary, ASPECT_CN } from '../../divination/horary/horaryEngine';
 import { THIRDS_SHARED_NOTE } from '../../divination/engine/perfection';
 import { groundingVerdict, CONSIDERATIONS_MODE_CN, CONSIDERATIONS_MODE_DESC } from '../../divination/engine/radicality';
@@ -185,7 +185,7 @@ class HoraryJudgment extends Component{
 		try{ j = chart ? runHorary(chart, category, opts) : null; }catch(e){ err = e; console.error('runHorary failed', e); }
 		this._j = j;
 		if(!chart) return <div className="horosa-divi-judge"><div className="horosa-divi-note">排盘中…</div></div>;
-		if(err || !j) return <div className="horosa-divi-judge"><div className="horosa-divi-note">判断生成失败：{String((err && err.message) || err || '无结果')}</div></div>;
+		if(err || !j) return <div className="horosa-divi-judge"><XQClamp className="horosa-divi-note" lines={3}>判断生成失败：{String((err && err.message) || err || '无结果')}</XQClamp></div>;
 
 		const sig = j.significators;
 		const rad = j.radicality;

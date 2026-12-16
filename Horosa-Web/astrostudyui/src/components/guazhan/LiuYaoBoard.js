@@ -543,7 +543,7 @@ function RefBlock({ title, children }){
 }
 function RefRow({ k, v, hi, i, n }){
 	return (
-		<div style={{ display: 'flex', padding: '5px 9px', fontSize: 12, background: hi ? C.accentSoft : (i % 2 ? 'transparent' : 'rgba(127,127,127,0.04)'), borderBottom: i < n - 1 ? `1px solid ${C.line}` : 'none' }}>
+		<div style={{ display: 'flex', padding: '5px 9px', fontSize: 12, background: hi ? C.accentSoft : (i % 2 ? 'transparent' : 'rgba(127,127,127,0.04)'), columnGap: 8, borderBottom: i < n - 1 ? `1px solid ${C.line}` : 'none' }}>
 			<div style={{ width: 92, flex: '0 0 auto', color: hi ? C.cinnabar : C.label, fontWeight: 600 }}>{k}{hi ? <span style={{ marginLeft: 4 }} data-horosa-i18n="liuyaocurrent"><XQCurrentMark />持世</span> : ''}</div>
 			<div style={{ flex: 1, color: C.text }}>{v}</div>
 		</div>

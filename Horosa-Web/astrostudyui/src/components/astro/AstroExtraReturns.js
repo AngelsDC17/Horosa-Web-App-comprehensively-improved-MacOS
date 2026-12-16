@@ -1,6 +1,6 @@
 import { Component } from 'react';
 
-import { XQSelect as Select, XQSpin } from '../xq-ui';
+import { XQSelect as Select, XQSpin, XQSideNote } from '../xq-ui';
 import request from '../../utils/request';
 import * as Constants from '../../utils/constants';
 import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
@@ -180,7 +180,7 @@ class AstroExtraReturns extends Component{
 				{/* 与界推运等表页同一套头卡(标题 · 副标题 · 说明 · 控件) */}
 				<div className="horosa-balbillus-head">
 				<div className="horosa-balbillus-title">多重回归<span className="horosa-balbillus-sub">行星回到本命黄经的时刻 · 人生周期标记</span></div>
-				<div className="horosa-balbillus-desc" style={{ marginBottom: 10 }}>第 n 回 = 该星从出生起走满 n 圈、回到本命黄经那一次；逆行年份同一回会经过本命黄经三次，逐次列出。常用：土返≈29.5 年（成熟/责任/结构转折）、木返≈12 年（扩展/机遇）、月交返≈18.6 年（关系/方向循环）。</div>
+				<XQSideNote>第 n 回 = 该星从出生起走满 n 圈、回到本命黄经那一次；逆行年份同一回会经过本命黄经三次，逐次列出。常用：土返≈29.5 年（成熟/责任/结构转折）、木返≈12 年（扩展/机遇）、月交返≈18.6 年（关系/方向循环）。</XQSideNote>
 				<div style={{ display: 'flex', gap: 8, marginBottom: 12, maxWidth: 360 }}>
 					<Select value={this.state.body} onChange={this.changeBody} style={{ flex: 1 }}>
 						{BODIES.map((b) => <Option key={b.key} value={b.key}>{b.cn}（{b.period}）</Option>)}

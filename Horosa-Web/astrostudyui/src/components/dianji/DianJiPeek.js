@@ -113,7 +113,7 @@ export default function DianJiPeek({ open, at, onClose, onOpenFull, onAt, onInse
 				{!hits && err ? <XQState status="error" title="原文没取到" error={err} onRetry={load} layout="inline" /> : null}
 				{!hits && !busy && !err && book && data ? (
 					<React.Fragment>
-						<div className="dianji-peek-head horosa-script-keep"><b>《{book.title}》</b><span>{data.title}{p >= 0 && nums[p] ? ` · 第 ${nums[p]} 段` : ''}</span></div>
+						<div className="dianji-peek-head"><b className="horosa-script-keep">《{book.title}》</b><span><span className="horosa-script-keep">{data.title}</span>{p >= 0 && nums[p] ? ` · 第 ${nums[p]} 段` : ''}</span></div>
 						<div className="dianji-peek-acts">
 							<XQSegmented name="dianji-peek-fmt" aria-label="复制出处写法" value={fmt} options={DIANJI_CITE_FORMATS.map((k)=>({ value: k, label: DIANJI_CITE_FORMAT_LABELS[k] }))} onChange={(e)=>setFmt(e.target.value)} />
 							<XQButton size="small" onClick={copy}>复制这段带出处</XQButton>

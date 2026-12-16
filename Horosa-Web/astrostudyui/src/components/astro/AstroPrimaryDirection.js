@@ -319,9 +319,9 @@ class AstroPrimaryDirection extends Component{
 		// 方位法名称最长,给稍宽;其余收窄到刚好不遮文字。
 		// 宽度随选中项:受影响的方法带「（改进）/（经典）」后缀,定宽会把后缀截成省略号
 		const methodSelectStyle = { width: 'auto', minWidth: compactControls ? 108 : 124, maxWidth: 260, flex: '0 0 auto', };
-		const timeKeySelectStyle = { width: compactControls ? 88 : 96, flex: '0 0 auto', };
+		const timeKeySelectStyle = { width: 'auto', minWidth: compactControls ? 88 : 96, maxWidth: 260, flex: '0 0 auto', };
 		// 方向类型显示英文 In Zodiaco / In Mundo,稍加宽避免截断。
-		const typeSelectStyle = { width: compactControls ? 90 : 100, flex: '0 0 auto', };
+		const typeSelectStyle = { width: 'auto', minWidth: compactControls ? 90 : 100, maxWidth: 260, flex: '0 0 auto', };
 		const yearsInputStyle = { width: compactControls ? 64 : 72, flex: '0 0 auto', };
 		const buttonStyle = {
 			minWidth: 84,
@@ -453,7 +453,7 @@ class AstroPrimaryDirection extends Component{
 						<span style={labelStyle}>流派</span>
 						<Select
 							size='small'
-							style={{ width: compactControls ? 96 : 110, flex: '0 0 auto' }}
+							style={{ width: 'auto', minWidth: compactControls ? 96 : 110, maxWidth: 260, flex: '0 0 auto' }}
 							value={this.getSelectedPdPreset()}
 							onChange={(v)=>this.handlePdPresetChange(v)}
 							dropdownMatchSelectWidth={false}

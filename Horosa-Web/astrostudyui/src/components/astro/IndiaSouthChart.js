@@ -4,6 +4,7 @@ import * as AstroText from '../../constants/AstroText';
 import { splitDegree } from './AstroHelper';
 import { sameDisplayList, shallowPropsEqual } from '../../utils/chartUpdateGuard';
 import { chartSCUEnabled } from '../../utils/perfFlags';
+import { isUiEnglish } from '../../utils/uiEnglish';
 import '../../css/styles.less';
 // 方盘格子变小时的紧凑版式开关与字号基准(直接量盘,布局域;见 utils/boxSizeVars)
 import { boxSizeVarsRef, indiaSquareSizeVars } from '../../utils/boxSizeVars';
@@ -86,6 +87,26 @@ const INDIA_PLANET_LABELS = {
 	[AstroConst.DESC]: 'Ds',
 	[AstroConst.MC]: 'MC',
 	[AstroConst.IC]: 'IC',
+};
+
+// 其余点位:中文取前两字(福点、日月);英文界面用缩写,译名全称(Lot of Fortune)放不进格子
+const INDIA_POINT_LABELS_EN = {
+	[AstroConst.PARS_FORTUNA]: 'LoF',
+	[AstroConst.VERTEX]: 'Vx',
+	[AstroConst.ANTIVERTEX]: 'Av',
+	[AstroConst.EAST_POINT]: 'EP',
+	[AstroConst.SYZYGY]: 'Syz',
+	[AstroConst.PHOLUS]: 'Pho',
+	[AstroConst.CERES]: 'Cer',
+	[AstroConst.PALLAS]: 'Pal',
+	[AstroConst.JUNO]: 'Jun',
+	[AstroConst.VESTA]: 'Ves',
+	[AstroConst.ERIS]: 'Eri',
+	[AstroConst.INTP_APOG]: 'Apo',
+	[AstroConst.INTP_PERG]: 'Per',
+	[AstroConst.MOONSUN]: 'Su/Mo',
+	[AstroConst.SATURNMARS]: 'Ma/Sa',
+	[AstroConst.JUPITERVENUS]: 'Ve/Ju',
 };
 
 export function normalizeDegree(lon){
@@ -181,6 +202,9 @@ export function getObjectLabel(obj){
 	}
 	if(INDIA_PLANET_LABELS[obj.id]){
 		return INDIA_PLANET_LABELS[obj.id];
+	}
+	if(isUiEnglish() && INDIA_POINT_LABELS_EN[obj.id]){
+		return INDIA_POINT_LABELS_EN[obj.id];
 	}
 	const cn = AstroText.AstroMsgCN[obj.id] || obj.name || obj.id;
 	return `${cn}`.slice(0, 2);

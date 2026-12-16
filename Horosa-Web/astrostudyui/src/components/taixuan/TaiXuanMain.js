@@ -8,7 +8,7 @@ import DateTime from '../comp/DateTime';
 import SpaceTimePanel, { buildDateTimeFromFields, formatSpaceTime } from '../comp/SpaceTimePanel';
 import { subscribeRemoteNongli, geoPatchFromRec } from '../../utils/divinationTimeDraft';
 import XQIcon from '../xq-icons';
-import { XQButton as Button, XQTabs as Tabs, XQSideSection, XQInput, XQSpin } from '../xq-ui';
+import { XQButton as Button, XQTabs as Tabs, XQSideSection, XQInput, XQSpin, XQSideNote } from '../xq-ui';
 import { saveModuleAISnapshotLazy, saveModuleAISnapshot, clearModuleAISnapshot } from '../../utils/moduleAiSnapshot';
 import { rareSafeDeep } from '../../utils/rareChars';
 import { castSourceKey, castFailureKeeps } from '../../utils/derivedChartSource';
@@ -453,7 +453,7 @@ class TaiXuanMain extends Component{
 								onChange={(e)=>{ const bad = manualSeedInputProblem(e.target.value); if(bad){ message.warning(bad); return; } this.setState({ seed: parseManualSeedInput(e.target.value, 999999999) }); }} />
 						</label>
 					</div>
-					<div className="horosa-taixuan-note">太玄筮法本为随机揲筮。每次「重起」都当场取系统的真随机数来揲筮，并把这段真随机记录存进本盘（同一记录再起结果相同）；也可以在「起筮种子」框手填一个数字，得到可重复的一盘。</div>
+					<XQSideNote>太玄筮法本为随机揲筮。每次「重起」都当场取系统的真随机数来揲筮，并把这段真随机记录存进本盘（同一记录再起结果相同）；也可以在「起筮种子」框手填一个数字，得到可重复的一盘。</XQSideNote>
 					{this.seedIsTimeDerived() ? <div className="horosa-taixuan-note">「起筮种子」框里现在是按起课时间推出的数（AI 按起课时间建事盘用的就是它），与 AI 分析读到的是同一盘；点「重起」换成真随机后，就与 AI 分析读到的不是同一盘了。</div> : null}
 				</XQSideSection>
 				<div className="horosa-huangji-action-row">

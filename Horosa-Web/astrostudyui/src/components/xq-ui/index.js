@@ -8,9 +8,12 @@ import { safeJsonParseFromStorage, safeJsonStringifyToStorage } from '../../util
 import { parseQuickDigitsForFormat, pickerDigitsLength, QUICK_DIGITS_ERROR_PREFIX } from '../../utils/quickDateTimeDigits';
 import { pointerLocalRatio } from '../../utils/zoomDomain';
 import { pressable } from '../../utils/pressable';
+import { useSideNotes } from './XQSideNote';
 export { XQPopconfirm } from './XQPopconfirm';
 export { XQDropdown } from './XQDropdown';
 export { XQPopover } from './XQPopover';
+export { XQSideNote } from './XQSideNote';
+export { XQClamp } from './XQClamp';
 
 // 统一件一律转 ref(原件收得下 ref 的):页面往统一件上挂 ref(量宽度、聚焦…)不会静默失效。合同:xqRefForwarding.test.js
 export const XQButton = React.forwardRef(function XQButton({children, iconName, className = '', variant = 'default', ...rest}, ref){
@@ -1048,6 +1051,7 @@ export function XQSideSection({iconName, title, extra, collapsible = true, defau
 		return defaultOpen;
 	});
 	const expanded = collapsible ? open : true;
+	const notes = useSideNotes();
 	const toggle = ()=>{
 		if(!collapsible){ return; }
 		const next = !expanded;
@@ -1078,13 +1082,13 @@ export function XQSideSection({iconName, title, extra, collapsible = true, defau
 					{/* 窄栏 / 大缩放下标题会被截断(缩放档省略号判定有引擎缺陷时退成直接截断):纯文字标题挂悬停全文 */}
 					<span className="xq-side-section-title" title={typeof title === 'string' ? title : undefined}>{title}</span>
 				</button>
-				{extra ? (
-					<span className="xq-side-section-extra" onClick={(e)=>e.stopPropagation()} role="presentation">{extra}</span>
+				{extra || notes.button ? (
+					<span className="xq-side-section-extra" onClick={(e)=>e.stopPropagation()} role="presentation">{extra}{notes.button}</span>
 				) : null}
 				{collapsible ? <XQIcon name="chevronDown" className="xq-side-section-arrow" /> : null}
 			</div>
 			<div className="xq-side-section-body" aria-hidden={expanded ? undefined : true}>
-				<div className="xq-side-section-body-inner">{children}</div>
+				<div className="xq-side-section-body-inner"><notes.Host value={notes.host}>{children}</notes.Host></div>
 			</div>
 		</section>
 	);

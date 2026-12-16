@@ -146,6 +146,8 @@ describe('⑤ 盘面最小字视觉下限', () => {
 		// 宿主不方:短边说了算,不看外面(同一行还有右栏,外层的横向「余地」是右栏占着的)
 		expect(F.fitChartWidthBinds(box(346, 491, box(960, 491)), null)).toBe(true);
 		expect(F.fitChartWidthBinds(box(900, 408, box(960, 900)), null)).toBe(false);
+		// 只窄 6px(栅格列的内距)也是宽说了算,不能因为外面还有横向余地就当成高说了算
+		expect(F.fitChartWidthBinds(box(485, 491, box(842, 491)), null)).toBe(true);
 	});
 	test('不动点迭代:中栏吃掉加宽量的比例 α < 1 时收敛到 (需求 − 原宽) / α,α = 1 一步到位', () => {
 		const run = (alpha, need, base)=>{

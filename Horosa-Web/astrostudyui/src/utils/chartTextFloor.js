@@ -184,7 +184,8 @@ function measureFitChart(svg, spec, z, tr){
 export function fitChartWidthBinds(svg, stop){
 	const L = svg.clientWidth || 0;
 	const H = svg.clientHeight || 0;
-	if(Math.abs(L - H) > 8){ return L < H; }
+	// 差 2px 以内才算「自身方的」(取整);栅格列左右各 3px 内距就让宿主窄 6px,那是宽说了算,往外找会误判成高
+	if(Math.abs(L - H) > 2){ return L < H; }
 	for(let a = svg.parentElement, i = 0; a && a !== stop && i < 14; a = a.parentElement, i += 1){
 		const sw = (a.clientWidth || 0) - L;
 		const sh = (a.clientHeight || 0) - H;

@@ -1,3 +1,4 @@
+import { XQSideNote } from '../xq-ui';
 import { Component } from 'react';
 import moment from 'moment';
 import { birthMomentOfChart } from '../../utils/civilMoment';
@@ -67,7 +68,7 @@ class AstroLunationPhase extends Component{
 				{/* 与界推运等表页同一套头卡(标题 · 副标题 · 说明 · 控件) */}
 				<div className="horosa-balbillus-head">
 				<div className="horosa-balbillus-title">月相推运<span className="horosa-balbillus-sub">次限日月八相 · 约 29.5 年一轮</span></div>
-				<div className="horosa-balbillus-desc" style={{ marginBottom: 10 }}>次限「一日为一年」:N 岁的推运日月差 = 出生后第 N 天真实的月日黄经差(按星历逐日精算,月亮快慢都算进去);八相各 45°,主导人生节律的「萌发—显化—释放」循环阶段。</div>
+				<XQSideNote>次限「一日为一年」:N 岁的推运日月差 = 出生后第 N 天真实的月日黄经差(按星历逐日精算,月亮快慢都算进去);八相各 45°,主导人生节律的「萌发—显化—释放」循环阶段。</XQSideNote>
 				</div>
 				{d && d.natalPhase ? (
 					<div>
