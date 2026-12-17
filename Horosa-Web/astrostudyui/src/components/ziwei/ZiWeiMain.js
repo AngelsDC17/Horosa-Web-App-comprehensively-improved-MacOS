@@ -925,7 +925,7 @@ class ZiWeiMain extends Component{
 						</div>
 						</div>
 						{this.renderBottomQuickDock()}
-						<Modal
+						<Modal data-agent-ok="1"
 							open={this.state.centerInfoVisible}
 							title="命盘信息"
 							footer={null}

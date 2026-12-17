@@ -9,7 +9,7 @@ import YiZhangJingMain from '../../yizhangjing/YiZhangJingMain';
 import YanQinBranchPanel from '../../yanqin/YanQinBranchPanel';
 import renderCetianSectionList from '../CetianSections';
 import QuickDockBar from '../../common/QuickDockBar';
-import { XQTabs as Tabs, XQSwitch as Switch, XQSpin } from '../../xq-ui';
+import { XQTabs as Tabs, XQSwitch as Switch, XQSpin, XQSideNote } from '../../xq-ui';
 import { INTERNAL_SECTION_TITLES, CETIAN_TAB_SECTIONS } from './config';
 import { fmtValue, buildSnapshotText, sectionByTitle } from './snapshot';
 import { formatGeoRowValue } from './ziweiChart';
@@ -225,7 +225,7 @@ export const rightPanelMethods = {
 				<div className="horosa-cetian-toggle-list">
 					{cetianDisplayToggles(this.state.cetianMethod).map(toggle)}
 				</div>
-				<div className="horosa-cetian-settings-hint">算法（书法 / 原法）、农历、正曜等在左栏选择；此处与左栏的显示勾选是同一组开关，随所选算法变化。</div>
+				<XQSideNote>算法（书法 / 原法）、农历、正曜等在左栏选择；此处与左栏的显示勾选是同一组开关，随所选算法变化。</XQSideNote>
 			</div>
 		);
 	},

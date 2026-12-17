@@ -7,9 +7,10 @@
 不可复现、也拦不住回归，故把整套判据固化成本脚本。
 
 覆盖矩阵：3 个页面 × 多种窗口尺寸(含各自最小尺寸与极端宽高比) × 12 个缩放档
-(0.7–1.8，与壳的 MIN_ZOOM/MAX_ZOOM/ZOOM_STEP 对齐) × 明暗两种系统外观。
+(0.7–1.8，与壳的 MIN_ZOOM/MAX_ZOOM/ZOOM_STEP 对齐) × 明暗两种系统外观;
+英文界面再走一遍浅色(英文普遍比中文长,放不放得下要单独看;配色与语言无关,不重复查深色)。
 
-七类判据（每类都对应一个真实修过的缺陷，不是凭空加的）：
+八类判据（每类都对应一个真实修过的缺陷，不是凭空加的）：
   1. OUT-X        横向出界        —— 这类界面不该有横向滚动
   2. OUT-Y        纵向出界且滚不到 —— 区分「固定版面」与「流式可滚页面」，判据不同
   3. HIDDEN-CLIP  被 overflow:hidden 祖先切掉
@@ -17,6 +18,7 @@
   5. CLIP         文本被裁切      —— 排除 ellipsis / line-clamp 这类设计意图
   6. VERTICAL     中文逐字竖排    —— 数值上不算裁切但极难看，只有肉眼或本判据能抓
   7. CONTRAST     对比度低于 WCAG AA（正文 4.5:1，大字/粗体 3:1）
+  8. CJK          英文界面里还看得见中文（原始日志与文件路径除外）
 
 🔴 两条必须遵守的纪律（都是本轮踩出来的）：
   · 判据改动后必须先跑 --self-test（判别向量：人为制造每类缺陷，确认全部判红）。
@@ -49,12 +51,12 @@ REVIEW_SAMPLE = json.dumps({
     "mode": "install",
     "defaultSelections": {"installed_app": "replace", "shared_runtime": "keep"},
     "items": [
-        {"kind": "installed_app", "label": "星阙 App", "state": "outdated", "replaceRecommended": True,
-         "requiresAdmin": True, "details": "已装 3.14.0 → 新版 3.16.0", "path": "/Applications/星阙.app"},
+        {"kind": "installed_app", "label": "已安装 app", "state": "outdated", "replaceRecommended": True,
+         "requiresAdmin": True, "details": "已安装版本 3.14.0。当前将以这个 app 作为替换目标", "path": "/Applications/星阙.app"},
         {"kind": "shared_runtime", "label": "共享本机组件", "state": "healthy", "replaceRecommended": False,
          "requiresAdmin": True, "details": "3.16.0-runtime1", "path": "/Users/Shared/Horosa/runtime"},
-        {"kind": "cached_runtime_archive", "label": "本机组件缓存", "state": "cache_only", "replaceRecommended": False,
-         "requiresAdmin": False, "details": "上次下载留下的组件包", "path": "~/Library/Caches/com.horacedong.horosa/runtime"},
+        {"kind": "cached_runtime_archive", "label": "已下载的本机组件归档", "state": "cache_only", "replaceRecommended": False,
+         "requiresAdmin": False, "details": "这些归档会在本次替换时重新下载或重新整理。", "path": "~/Library/Caches/com.horacedong.horosa/runtime"},
     ],
     "blockingIssues": [],
 }, ensure_ascii=False)
@@ -63,7 +65,7 @@ ERROR_SAMPLE = json.dumps({
     "title": "本机组件不完整，当前无法继续打开 星阙",
     "summary": "这台 Mac 之前通过离线安装包完成准备，但当前共享本机组件缺失、损坏或版本不完整。",
     "detail": "请优先重新运行 Horosa-3.16.0-offline.pkg。重新安装会把离线路径需要的本机组件重新接管到位。\n"
-              "诊断日志目录:/Users/someone/Library/Application Support/com.horacedong.horosa/logs(菜单栏「打开日志」可直达)",
+              "诊断日志目录:/Users/someone/Library/Application Support/com.horacedong.horosa/logs(菜单栏「在 Finder 中显示日志」可直达)",
     "recommendation": "重新安装离线包是首选恢复方式；诊断中心和 Finder 入口仍然保留给你排查。",
     "installSource": "pkg_offline", "recoveryKind": "offline_reinstall_required",
     "primaryAction": "reinstall_offline_package",
@@ -126,14 +128,14 @@ SHELL_MOCK_JS = r"""
       '[app] old process exited', '[app] attempt 1', '[app] atomic swap succeeded', '[open] attempt 1',
       '[open] relaunch confirmed', '===== update helper success 2026-12-02 21:40:02 ====='],
     assets: [
-      {kind: 'installed_app', label: '已安装 app', path: '/Applications/星阙.app', state: 'healthy', replaceRecommended: false, requiresAdmin: true, details: '已安装版本 3.16.0'},
-      {kind: 'shared_runtime', label: '共享本机组件', path: '/Users/Shared/Horosa/runtime/current', state: warnCase() ? 'broken' : 'healthy', replaceRecommended: warnCase(), requiresAdmin: true, details: warnCase() ? '缺少 manifest.json,版本对不上' : '当前版本 3.16.0-runtime1'},
-      {kind: 'cached_runtime_archive', label: '已下载的本机组件归档', path: '/Users/Shared/Horosa/downloads/horosa-runtime-macos-arm64.tar.gz', state: 'cache_only', replaceRecommended: false, requiresAdmin: false, details: '下次替换时会重新下载或重新整理。'}
+      {kind: 'installed_app', label: '已安装 app', path: '/Applications/星阙.app', state: 'healthy', replaceRecommended: false, requiresAdmin: true, details: '已安装版本 3.16.0。当前将以这个 app 作为替换目标'},
+      {kind: 'shared_runtime', label: '共享本机组件', path: '/Users/Shared/Horosa/runtime/current', state: warnCase() ? 'broken' : 'healthy', replaceRecommended: warnCase(), requiresAdmin: true, details: warnCase() ? '结构不完整或缺少运行文件' : '当前版本 3.16.0-runtime1'},
+      {kind: 'cached_runtime_archive', label: '已下载的本机组件归档', path: '/Users/Shared/Horosa/downloads/horosa-runtime-macos-arm64.tar.gz', state: 'cache_only', replaceRecommended: false, requiresAdmin: false, details: '这些归档会在本次替换时重新下载或重新整理。'}
     ],
     updatedAt: Math.floor(now / 1000), ledgerLines: ledger.map((r) => JSON.stringify(r)), updateHistoryLines: histLines(),
     sharedRuntimeWarning: warnCase() ? SHARED : null
   });
-  const table = {load_preferences_payload: prefs, read_diagnostics_snapshot: diag};
+  const table = {load_preferences_payload: prefs, read_diagnostics_snapshot: diag, get_shell_script_command: () => window.__AUDIT_LANG || 'hans'};
   window.__TAURI_INTERNALS__ = {invoke: async (cmd) => (table[cmd] ? table[cmd]() : null)};
 })();
 """
@@ -150,7 +152,7 @@ PAGES = {
         # 「替换前确认」「出错」(最长的真实文案)各体检一遍：只查默认态等于没查它们。
         "states": [
             ("默认", ""),
-            ("等待", "window.__horosaProgress(70, '启动本地服务', true)"),
+            ("等待", "window.__horosaProgress(82, '正在后台启动本地服务,通常需 10~20 秒…', true)"),
             ("就绪", "window.__horosaReady(location.href.split('#')[0] + '#ready')"),
             ("确认", "window.__horosaPresentReview(" + REVIEW_SAMPLE + ")"),
             ("出错", "window.__horosaError(" + ERROR_SAMPLE + ")"),
@@ -323,6 +325,18 @@ AUDIT_JS = r"""
     }
   });
 
+  // 英文界面:看得见的文字与提示里不该还有中文(原始日志、路径里的用户自己的名字除外)
+  if (window.__AUDIT_LANG === 'en') {
+    const RAW = 'pre,.path-value,.rv-path,.asset-row-path,.horosa-script-keep,script,style';
+    document.querySelectorAll('body *').forEach(el => {
+      if (!vis(el) || el.closest(RAW)) return;
+      const own = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue).join('');
+      [own, el.getAttribute('title'), el.getAttribute('aria-label'), el.getAttribute('placeholder')].forEach(t => {
+        if (t && /[\u3400-\u9fff]/.test(t)) bad.push('CJK:' + t.trim().slice(0, 40));
+      });
+    });
+  }
+
   if (d.scrollWidth > d.clientWidth + 2) bad.push('PAGE-X-SCROLL:' + (d.scrollWidth - d.clientWidth));
   return [...new Set(bad)];
 })()
@@ -436,6 +450,19 @@ SELF_TEST_JS = r"""
       probe('CONTRAST', textSel, 'background-color:' + fgc + ';background-image:none', 'CONTRAST');
     }
   }
+  // CJK(只在英文一遍):塞一段没有译文的中文、再塞一个中文提示,都必须判红;放进原始日志块里的不算
+  if (window.__AUDIT_LANG === 'en') {
+    const host = document.querySelector('.lx-main,.diag-card,.prefs-card') || document.body;
+    const kid = document.createElement('span');
+    const cjk = () => audit().filter(v => v.startsWith('CJK')).length;
+    host.appendChild(kid);
+    kid.textContent = '甲乙丙丁戊己庚'; 
+    const a = cjk();
+    kid.textContent = 'ok'; kid.setAttribute('title', '甲乙丙丁戊己庚'); const b = cjk();
+    kid.removeAttribute('title'); kid.className = 'horosa-script-keep'; kid.textContent = '甲乙丙丁戊己庚'; const c = cjk();
+    host.removeChild(kid);
+    results['CJK'] = a && b && !c ? 'PASS' : ('FAIL:' + [a, b, c].join(','));
+  }
   results['baseline_clean'] = audit().length === 0 ? 'PASS' : ('DIRTY:' + audit().join(','));
   return results;
 })()
@@ -459,8 +486,10 @@ def main():
             browser = pw.chromium.launch()
             for page_file, cfg in PAGES.items():
                 sizes = cfg["sizes"][:1] if quick else cfg["sizes"]
-                for scheme in (["light"] if quick else ["light", "dark"]):
+                for (scheme, lang) in ([("light", "hans"), ("light", "en")] if quick or self_test
+                                       else [("light", "hans"), ("dark", "hans"), ("light", "en")]):
                     ctx = browser.new_context(color_scheme=scheme)
+                    ctx.add_init_script(f"window.__HOROSA_SHELL_SCRIPT = window.__AUDIT_LANG = '{lang}';")   # 与壳建窗时注入的同一个变量
                     if cfg.get("init"):
                         ctx.add_init_script(cfg["init"])
                     page = ctx.new_page()
@@ -482,7 +511,7 @@ def main():
                             page.evaluate("(src) => { window.__AUDIT_SRC = src; }", AUDIT_JS)
                             res = page.evaluate(SELF_TEST_JS)
                             bad = {k: v for k, v in res.items() if v not in ("PASS", "no-target")}
-                            print(f"  {cfg['label']:8s} {scheme:5s} {w}x{h}  判别力 {res}")
+                            print(f"  {cfg['label']:8s} {scheme:5s} {lang} {w}x{h}  判别力 {res}")
                             if bad:
                                 failures.append(f"{cfg['label']} 判别力自证失败: {bad}")
                             break  # 判别力与尺寸、状态无关，一次足够
@@ -493,14 +522,12 @@ def main():
                             checked += 1
                             if defects:
                                 failures.append(
-                                    f"{cfg['label']}({page_file}) {state_name} {scheme} {w}x{h} z={z} "
+                                    f"{cfg['label']}({page_file}) {state_name} {scheme} {lang} {w}x{h} z={z} "
                                     f"[density={density}]: {', '.join(defects[:6])}"
                                 )
                       if self_test:
                           break
                     ctx.close()
-                    if self_test:
-                        break
                 if self_test:
                     continue
             browser.close()
@@ -525,7 +552,7 @@ def main():
             print(f"   …… 另有 {len(failures) - 40} 处")
         return 1
     print(f"✅ 壳内页面体检全绿：{checked} 个组合"
-          f"（3 页 × 尺寸 × {len(ZOOMS)} 缩放档 × 明暗两态；启动页另含等待 / 就绪 / 确认 / 出错四态，偏好 / 诊断各有常态与出问题两套载荷、偏好另有待安装一态），七类判据零缺陷。")
+          f"（3 页 × 尺寸 × {len(ZOOMS)} 缩放档 × 明暗两态 + 英文浅色；启动页另含等待 / 就绪 / 确认 / 出错四态，偏好 / 诊断各有常态与出问题两套载荷、偏好另有待安装一态），八类判据零缺陷。")
     return 0
 
 

@@ -371,7 +371,7 @@ pub(crate) fn classify_permission_issue(paths: &RuntimePaths) -> Option<String> 
             }
             Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => {
                 return Some(format!(
-                    "目录权限异常:{} 不可写。可尝试菜单「重装运行时」修复;公司管控机请联系管理员放开该目录。",
+                    "目录权限异常:{} 不可写。可尝试菜单「重装本机组件」修复;公司管控机请联系管理员放开该目录。",
                     dir.display()
                 ));
             }

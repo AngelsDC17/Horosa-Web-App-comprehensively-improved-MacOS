@@ -517,7 +517,7 @@ export const quickPanelMethods = {
 		const key = this.state.moiraQuickDialog;
 		const meta = MOIRA_QUICK_ACTIONS.find((item)=>item.key === key);
 		return (
-			<XQModal
+			<XQModal data-agent-ok="1"
 				className="horosa-guolao-quick-modal"
 				visible={!!key}
 				title={meta ? `Moira ${meta.label}` : 'Moira'}

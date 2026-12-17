@@ -30,7 +30,7 @@ fn normalize_update_notes(notes: &str) -> String {
         .trim()
         .to_string();
     if normalized.is_empty() {
-        return "暂无更新说明。".to_string();
+        return shell_text("update.notes.none");
     }
     let max_chars = 3200;
     let char_count = normalized.chars().count();
@@ -39,10 +39,9 @@ fn normalize_update_notes(notes: &str) -> String {
     }
     let trimmed: String = normalized.chars().take(max_chars).collect();
     format!(
-        "{}
-
-[更新说明较长，已截断显示。完整内容请查看 GitHub Release。]",
-        trimmed.trim_end()
+        "{}\n\n{}",
+        trimmed.trim_end(),
+        shell_text("update.notes.truncated")
     )
 }
 
@@ -59,7 +58,7 @@ fn strip_markdown_prefix(line: &str) -> &str {
 
 fn summarize_update_notes(notes: &str) -> String {
     let normalized = normalize_update_notes(notes);
-    if normalized == "暂无更新说明。" {
+    if normalized == shell_text("update.notes.none") {
         return normalized;
     }
     let mut items = Vec::new();
@@ -74,7 +73,7 @@ fn summarize_update_notes(notes: &str) -> String {
         }
     }
     if items.is_empty() {
-        return "暂无可提炼的更新摘要。".to_string();
+        return shell_text("update.notes.no_summary");
     }
     items.join(
         "

@@ -147,14 +147,14 @@ export default function LiuYaoDuanJueView({ analysis, ctx }){
 				<Card title="通例命中">
 					{dj.anDong.length ? <div><Hit tone="good">暗动</Hit>{dj.anDong.map((p) => `第${p}爻`).join('、')}(静而旺相被日冲,能生克他爻)</div> : null}
 					{dj.chongSan.length ? <div><Hit tone="bad">日破冲散</Hit>{dj.chongSan.map((p) => `第${p}爻`).join('、')}</div> : null}
-					{dj.jueSheng.map((j, i) => <div key={i}><Hit tone="good">绝处逢生</Hit>第{j.pos}爻{j.liuqin},动爻{j.savers.join('/')}生之</div>)}
-					{dj.heChong.map((j, i) => <div key={i}><Hit>合处逢冲</Hit>第{j.pos}爻{j.liuqin}被日{j.by}:{j.duan}</div>)}
+					{dj.jueSheng.map((j, i) => <div key={i}><Hit tone="good">绝处逢生</Hit>{`第${j.pos}爻${j.liuqin},动爻${j.savers.join('/')}生之`}</div>)}
+					{dj.heChong.map((j, i) => <div key={i}><Hit>合处逢冲</Hit>{`第${j.pos}爻${j.liuqin}被日${j.by}:${j.duan}`}</div>)}
 					{dj.suiGuan ? <div><Hit tone="bad">{dj.suiGuan.hits.map((h) => h.kind).join('·')}</Hit>{dj.suiGuan.duan}</div> : null}
 					{dj.zhuGui ? <div><Hit tone="bad">助鬼伤身</Hit>{dj.zhuGui.duan}</div> : null}
 					{dj.wuGui ? <div><Hit>无鬼无气</Hit>{dj.wuGui.duan}</div> : null}
 					{dj.mieMo ? <div><Hit tone="bad">四卦{dj.mieMo.kind}例</Hit>{dj.mieMo.duan}({dj.mieMo.season})</div> : null}
 					{dj.chengGang.length ? <div><Hit>承刚</Hit>{dj.chengGang.map((p) => `第${p}爻`).join('、')}(阴居阳下)</div> : null}
-					{dj.xieQi.map((x, i) => <div key={i}><Hit>泄气</Hit>第{x.pos}爻{x.duan}</div>)}
+					{dj.xieQi.map((x, i) => <div key={i}><Hit>泄气</Hit>{`第${x.pos}爻${x.duan}`}</div>)}
 					{!dj.anDong.length && !dj.chongSan.length && !dj.jueSheng.length && !dj.heChong.length && !dj.suiGuan && !dj.zhuGui && !dj.wuGui && !dj.mieMo && !dj.chengGang.length && !dj.xieQi.length ? <span style={{ color: C.muted }}>本盘无通例命中。</span> : null}
 				</Card>
 			) : null}

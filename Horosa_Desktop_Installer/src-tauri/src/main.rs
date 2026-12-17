@@ -231,9 +231,9 @@ fn main() {
         ]))
         .setup(|app| {
             let app_handle = app.handle().clone();
-            // 原生菜单 / 对话框随界面简繁:读上次页面报来的档,是繁体就按繁体重建菜单(页面开机后还会再报一次)
+            // 原生菜单 / 对话框随界面显示语言:读上次页面报来的档,不是简体就按那一档重建菜单(页面开机后还会再报一次)
             load_persisted_shell_script(&app_handle);
-            if shell_script_is_hant() {
+            if shell_script() != ShellScript::Hans {
                 if let Ok(menu) = build_menu(&app_handle) {
                     let _ = app_handle.set_menu(menu);
                 }
@@ -426,7 +426,7 @@ fn main() {
                                 .set_title(shell_text("dlg.relocate.title"))
                                 .set_description(shell_text_fmt(
                                     "dlg.relocate.failed",
-                                    &[("err", &format!("{err:#}"))],
+                                    &[("err", &shell_error_text(&format!("{err:#}")))],
                                 ))
                                 .show();
                         }
@@ -441,7 +441,10 @@ fn main() {
                         Ok(()) => (MessageLevel::Info, shell_text("dlg.restart.ok")),
                         Err(err) => (
                             MessageLevel::Error,
-                            shell_text_fmt("dlg.restart.failed", &[("err", &format!("{err:#}"))]),
+                            shell_text_fmt(
+                                "dlg.restart.failed",
+                                &[("err", &shell_error_text(&format!("{err:#}")))],
+                            ),
                         ),
                     };
                     MessageDialog::new()
@@ -462,6 +465,8 @@ fn main() {
                 let _ = adjust_window_zoom(app, -ZOOM_STEP);
             } else if id == MENU_ZOOM_RESET {
                 let _ = set_window_zoom(app, DEFAULT_ZOOM);
+            } else if let Some(command) = page_command_of_menu_id(id.as_ref()) {
+                run_page_command(app, command);
             }
         })
         .build(build_app_context())
@@ -622,7 +627,7 @@ pub(crate) fn request_update_check(app: &AppHandle) {
                 MessageDialog::new()
                     .set_level(MessageLevel::Error)
                     .set_title(shell_text("dlg.update_failed.title"))
-                    .set_description(format!("{err:#}"))
+                    .set_description(shell_error_text(&format!("{err:#}")))
                     .set_buttons(MessageButtons::Ok)
                     .show();
             }

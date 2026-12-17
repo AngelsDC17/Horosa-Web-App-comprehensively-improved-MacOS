@@ -282,7 +282,7 @@ fn writable_by_other_accounts(meta: &fs::Metadata) -> bool {
 }
 
 /// 别的账户名下、所有本机账户可写的一处(本账户收不动):要用完整安装包更新一次。
-/// 存结构化发现,话在显示那一刻取:原生对话框按当前界面简繁(`message_in(shell_script_is_hant())`),
+/// 存结构化发现,话在显示那一刻取:原生对话框按当前显示语言(`message_in(shell_script())`),
 /// 设置页 / 诊断页的一行提示给简体原文(页面显示层自己转)
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct ForeignSharedTree {
@@ -292,9 +292,9 @@ pub(crate) struct ForeignSharedTree {
 }
 
 impl ForeignSharedTree {
-    pub(crate) fn message_in(&self, hant: bool) -> String {
+    pub(crate) fn message_in(&self, script: ShellScript) -> String {
         fill_placeholders(
-            &shell_text_in("update.shared_tree.foreign", hant),
+            &shell_text_in("update.shared_tree.foreign", script),
             &[
                 ("path", &self.path.display().to_string()),
                 ("uid", &self.uid.to_string()),
@@ -317,7 +317,7 @@ impl SharedTreeFinding {
     /// 给设置页 / 诊断页的一行提示 + 能不能在 App 里一键收紧
     pub(crate) fn warning(&self) -> (Option<String>, bool) {
         if let Some(found) = &self.foreign {
-            return (Some(found.message_in(false)), false);
+            return (Some(found.message_in(ShellScript::Hans)), false);
         }
         match self.mine_open.first() {
             Some(p) => (

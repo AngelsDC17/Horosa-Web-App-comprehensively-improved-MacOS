@@ -8,7 +8,7 @@ import { appendPlanetHouseInfoById, splitPlanetHouseInfoText, } from '../../util
 import { buildMeaningTipByCategory, } from './AstroMeaningData';
 import { isMeaningEnabled, wrapWithMeaning, } from './AstroMeaningPopover';
 import styles from '../../css/styles.less';
-import { XQTable as Table } from '../xq-ui';
+import { XQTable as Table, XQSideNote } from '../xq-ui';
 import { getFirdariaInterp } from '../../utils/firdariaInterp';
 
 class AstroFirdaria extends Component{
@@ -138,7 +138,7 @@ class AstroFirdaria extends Component{
 			const cell = (
 				<div key={`s2-${i}`}>
 					{interp ? (
-						<div style={{ fontSize: 11, opacity: 0.78, lineHeight: '16px', margin: '0 0 4px', padding: '4px 8px', background: 'var(--horosa-accent-soft, rgba(184,134,11,0.08))', borderRadius: 6 }}>
+						<div className="horosa-firdaria-interp" style={{ fontSize: 11, opacity: 0.78, lineHeight: '16px', margin: '0 0 4px', padding: '4px 8px', background: 'var(--horosa-accent-soft, rgba(184,134,11,0.08))', borderRadius: 6 }}>
 							<b>{interp.mainShort}主限</b> · {interp.mainTheme}
 						</div>
 					) : null}
@@ -174,11 +174,11 @@ class AstroFirdaria extends Component{
 			<div className={`${styles.scrollbar} horosa-balbillus-shell`} style={{ ...style, paddingRight: 8 }} >
 				<div className="horosa-balbillus-head">
 					<div className="horosa-balbillus-title">
-						法达星限<span className="horosa-balbillus-sub">Firdaria · 主限 · 子限{firdaria.length ? ` · 共 ${firdaria.length} 段主限` : ''}</span>
+						法达星限<span className="horosa-balbillus-sub"><span className="horosa-en-gloss">Firdaria · </span>主限 · 子限{firdaria.length ? ` · 共 ${firdaria.length} 段主限` : ''}</span>
 					</div>
-					<div className="horosa-balbillus-desc" style={{ marginBottom: 0 }}>
+					<XQSideNote>
 						按昼夜生定起始星:昼生自太阳、夜生自月亮,依迦勒底序轮掌人生各期(另含南北交两段);每段主限再按同序七分为子限;每张表是一段主限。
-					</div>
+					</XQSideNote>
 				</div>
 				{doms}
 			</div>

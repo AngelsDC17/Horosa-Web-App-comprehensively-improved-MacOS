@@ -115,18 +115,18 @@ pub(crate) struct UpdatePlan {
 }
 
 impl UpdatePlan {
-    /// 只通知不自动下载时给用户看的那句(原因不同,话不同;按当前界面简繁档)
+    /// 只通知不自动下载时给用户看的那句(原因不同,话不同;按当前显示语言)
     pub(crate) fn notify_only_message(&self) -> String {
-        self.notify_only_message_in(shell_script_is_hant())
+        self.notify_only_message_in(shell_script())
     }
 
-    pub(crate) fn notify_only_message_in(&self, hant: bool) -> String {
+    pub(crate) fn notify_only_message_in(&self, script: ShellScript) -> String {
         match &self.full_pkg_reason {
             Some(reason) => fill_placeholders(
-                &shell_text_in("update.notify_only.full_pkg", hant),
-                &[("reason", reason.message_in(hant).as_str())],
+                &shell_text_in("update.notify_only.full_pkg", script),
+                &[("reason", reason.message_in(script).as_str())],
             ),
-            None => shell_text_in("update.notify_only.no_manifest", hant),
+            None => shell_text_in("update.notify_only.no_manifest", script),
         }
     }
 }

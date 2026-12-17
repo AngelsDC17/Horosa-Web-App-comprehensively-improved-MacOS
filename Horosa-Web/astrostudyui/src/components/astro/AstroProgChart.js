@@ -155,13 +155,13 @@ class ProgMethodPanel extends Component{
 					<FillCard key="pos" title={decl ? '推运赤纬' : '推运位置'} extra="七政与上升 / 天顶(与 AI 导出同)">
 						{decl ? (
 							<SmallTable rows={posRows} fill scrollClassName={styles.scrollbar} columns={[
-								{ key: 'id', title: '点', width: '34%', render: (v)=>sm(v) },
+								{ key: 'id', title: '点', width: '34%', render: (v)=><span data-horosa-i18n='astropt'>{sm(v)}</span> },
 								{ key: 'decl', title: '赤纬', width: '22%', align: 'right', render: (v)=>`${fmtNum(v, 2)}°` },
 								{ key: 'side', title: '', render: (_v, row)=><span style={MUTED}>{Number(row.decl) >= 0 ? '北' : '南'}</span> },
 							]} />
 						) : (
 							<SmallTable rows={posRows} fill scrollClassName={styles.scrollbar} columns={[
-								{ key: 'id', title: '点', width: '32%', render: (v)=>sm(v) },
+								{ key: 'id', title: '点', width: '32%', render: (v)=><span data-horosa-i18n='astropt'>{sm(v)}</span> },
 								{ key: 'sign', title: '推运位置', width: '38%', render: (_v, row)=><span style={{ whiteSpace: 'nowrap' }}>{fmtDegree(row)}</span> },
 								{ key: 'lonspeed', title: '速度', align: 'right', render: (v)=>fmtNum(v, 3) },
 							]} />
@@ -170,16 +170,16 @@ class ProgMethodPanel extends Component{
 					<FillCard key="asp" grow style={aspRows.length ? undefined : { minHeight: 0 }} title={decl ? '赤纬平行 / 反平行' : '与本命相位'}>
 						{!aspRows.length ? <div style={{ ...MUTED, fontSize: 12, padding: '6px 4px' }}>{decl ? '无平行 / 反平行' : '无相位'}</div> : (decl ? (
 							<SmallTable rows={aspRows} fill scrollClassName={styles.scrollbar} columns={[
-								{ key: 'a', title: '推运点', width: '31%', render: (v)=>sm(v) },
+								{ key: 'a', title: '推运点', width: '31%', render: (v)=><span data-horosa-i18n='astropt'>{sm(v)}</span> },
 								{ key: 'type', title: '类型', width: '16%', render: (v)=>typeLabel(v) },
-								{ key: 'b', title: '本命点', width: '31%', render: (v)=>sm(v) },
+								{ key: 'b', title: '本命点', width: '31%', render: (v)=><span data-horosa-i18n='astropt'>{sm(v)}</span> },
 								{ key: 'orb', title: '误差', align: 'right', render: (v)=>fmtNum(v, 3) },
 							]} />
 						) : (
 							<SmallTable rows={aspRows} fill scrollClassName={styles.scrollbar} columns={[
-								{ key: 'a', title: '推运点', width: '31%', render: (v)=>sm(v) },
-								{ key: 'aspect', title: '相位', width: '16%', render: (v)=>aspName(v) },
-								{ key: 'b', title: '本命点', width: '31%', render: (v)=>sm(v) },
+								{ key: 'a', title: '推运点', width: '31%', render: (v)=><span data-horosa-i18n='astropt'>{sm(v)}</span> },
+								{ key: 'aspect', title: '相位', width: '16%', render: (v)=><span data-horosa-i18n='astropt'>{aspName(v)}</span> },
+								{ key: 'b', title: '本命点', width: '31%', render: (v)=><span data-horosa-i18n='astropt'>{sm(v)}</span> },
 								{ key: 'orb', title: '误差', align: 'right', render: (v)=>fmtNum(v, 3) },
 							]} />
 						))}

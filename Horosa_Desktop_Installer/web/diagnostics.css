@@ -512,3 +512,12 @@ summary:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
+
+/* 英文:「today 13:50」单独成行时首字母大写 */
+:root[lang="en"] .history-when {
+  display: block;
+}
+
+:root[lang="en"] .history-when::first-letter {
+  text-transform: uppercase;
+}

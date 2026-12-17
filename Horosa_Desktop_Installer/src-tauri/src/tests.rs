@@ -3560,10 +3560,18 @@ fn legacy_open_shared_tree_detected_and_forces_full_pkg() {
     let found = legacy_open_shared_tree_at(&shared, &root, me.wrapping_add(1))
         .expect("别人名下所有账户可写的树必须报出");
     assert_eq!(found.path, root, "{found:?}");
-    assert!(found.message_in(false).contains("完整安装包"), "{found:?}");
+    assert!(
+        found.message_in(ShellScript::Hans).contains("完整安装包"),
+        "{found:?}"
+    );
     // 同一发现,两个档的话都从表里取(原生对话框随界面简繁)
-    assert!(found.message_in(true).contains("完整安裝包"), "{found:?}");
-    assert!(found.message_in(true).contains(&root.display().to_string()));
+    assert!(
+        found.message_in(ShellScript::Hant).contains("完整安裝包"),
+        "{found:?}"
+    );
+    assert!(found
+        .message_in(ShellScript::Hant)
+        .contains(&root.display().to_string()));
     assert_eq!(
         fs::metadata(&root).unwrap().permissions().mode() & 0o002,
         0o002,
@@ -3627,16 +3635,26 @@ fn legacy_open_shared_tree_detected_and_forces_full_pkg() {
         plan.notify_only_message()
     );
     assert!(
-        plan.notify_only_message_in(true).contains("請到發佈頁"),
+        plan.notify_only_message_in(ShellScript::Hant)
+            .contains("請到發佈頁"),
         "{}",
-        plan.notify_only_message_in(true)
+        plan.notify_only_message_in(ShellScript::Hant)
     );
-    assert!(plan.notify_only_message_in(true).contains("完整安裝包"));
+    assert!(plan
+        .notify_only_message_in(ShellScript::Hant)
+        .contains("完整安裝包"));
     let mut clean = mk();
     apply_shared_tree_policy(&mut clean, None);
     assert!(!clean.notify_only && clean.full_pkg_reason.is_none());
-    assert!(clean.notify_only_message_in(false).contains("更新清单"));
-    assert!(clean.notify_only_message_in(true).contains("更新清單"));
+    assert!(clean
+        .notify_only_message_in(ShellScript::Hans)
+        .contains("更新清单"));
+    assert!(clean
+        .notify_only_message_in(ShellScript::Hant)
+        .contains("更新清單"));
+    assert!(clean
+        .notify_only_message_in(ShellScript::En)
+        .contains("update manifest"));
     let _ = fs::remove_dir_all(&shared);
 }
 
@@ -3687,7 +3705,7 @@ fn legacy_open_shared_root_downloads_and_marker_detected() {
         assert!(
             found
                 .as_ref()
-                .map(|f| f.message_in(false))
+                .map(|f| f.message_in(ShellScript::Hans))
                 .unwrap_or_default()
                 .contains(&target.display().to_string()),
             "{label} 必须报出:{found:?}"

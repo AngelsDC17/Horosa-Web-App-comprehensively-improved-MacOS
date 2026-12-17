@@ -162,6 +162,7 @@ ALLOW = {
   'components/sanshi/SanShiUnitedMain.js': 'owner: null',
   'components/xuanshi/XuanShiPersons.js': 'var(--horosa',
   'components/fengshui/FengShuiMain.js': 'new FengShuiEngine(canvas',
+  'components/common/QuickDockBar.js': 'measureText(',   # 2D 画布只离屏量按钮文字宽,不作画
   'components/planetarium/PlanetariumBabylon.js': 'measureCtx = canvas.getContext(',   # 纯天文星空,不随界面主题;2D 画布只离屏量名牌字宽
 }
 # 拆成子模块的大文件按一个整体普查(登记表 astrostudyui/scripts/source-sets.json):子模块折回门面、门面按全集读,判据口径与拆分前同
@@ -429,14 +430,21 @@ PY
   grep -qF 'dianji.scan.unknown_file' "${S338_PY}/astrostudy/dianji/scans.py" && grep -qF 'certifi' "${S338_PY}/astrostudy/dianji/scans.py" \
     || { bad "[${PF_NO}] 🔴 影印页取图丢了登记白名单或证书包(会变成任意转发 / 正式包里取不到图)"; S338_BAD=1; }
   # ⑤ 古籍原文不随界面简繁转换:正文区、检索摘录、书封题签都带保留标记
-  for S338_A in 'dianji-reader-text horosa-script-keep' ; do
-    grep -qF "${S338_A}" "${S338_UI}/components/dianji/DianJiReader.js" || { bad "[${PF_NO}] 🔴 阅读器正文区不再带原文保留标记(界面切繁体会改古籍原文)"; S338_BAD=1; }
-  done
+  #    标记打在原文元素本身上(外层块里还有界面文字要随界面语言走):段落正文 / 底本原貌 / 底本行款 / 眉批
+  while IFS='|' read -r S338_F S338_A; do
+    grep -qF "${S338_A}" "${S338_UI}/components/dianji/${S338_F}" || { bad "[${PF_NO}] 🔴 阅读器原文不再带保留标记(界面切繁体会改古籍原文):${S338_F} ${S338_A}"; S338_BAD=1; }
+  done <<'S338_KEEP'
+DianJiReader.js|dianji-p-body horosa-script-keep
+DianJiReader.js|dianji-chapter-title horosa-script-keep
+reader/DianJiFolio.js|dianji-baseflow horosa-script-keep
+reader/DianJiFolio.js|dianji-folio-body horosa-script-keep
+reader/DianJiMeipi.js|dianji-mei horosa-script-keep
+S338_KEEP
   # 检索页已拆到 search/ 目录、书架拆到 shelf/ 目录:检索摘录的标记在检索视图里查,书封题签在书架里查
   grep -qF 'dianji-result-text horosa-script-keep' "${S338_UI}/components/dianji/search/DianJiSearchView.js" \
     || { bad "[${PF_NO}] 🔴 检索视图的摘录不再带原文保留标记(界面切繁体会改古籍原文):dianji-result-text horosa-script-keep"; S338_BAD=1; }
-  grep -qF 'dianji-cover horosa-script-keep' "${S338_UI}/components/dianji/shelf/DianJiShelf.js" \
-    || { bad "[${PF_NO}] 🔴 书架的书封不再带原文保留标记(界面切繁体会改书名):dianji-cover horosa-script-keep"; S338_BAD=1; }
+  grep -qF 'dianji-cover-slip horosa-script-keep' "${S338_UI}/components/dianji/shelf/DianJiShelf.js" \
+    || { bad "[${PF_NO}] 🔴 书架的书封不再带原文保留标记(界面切繁体会改书名):dianji-cover-slip horosa-script-keep"; S338_BAD=1; }
   # ⑥ 三件工具只读:级别都是 read、文件里没有写入级
   [ "$(grep -cF "level: 'read'" "${S338_UI}/utils/aiTools/tools/classics.js" || true)" = "3" ] && [ "$(grep -cF "level: 'additive'" "${S338_UI}/utils/aiTools/tools/classics.js" || true)" = "0" ] \
     || { bad "[${PF_NO}] 🔴 典籍工具应恰三件且全部只读"; S338_BAD=1; }

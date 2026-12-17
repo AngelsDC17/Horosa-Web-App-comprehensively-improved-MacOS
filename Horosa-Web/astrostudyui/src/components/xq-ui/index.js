@@ -3,21 +3,28 @@ import { Button, Card, Checkbox, DatePicker, TimePicker, Drawer, Empty, Input, I
 import moment from 'moment';
 import XQIcon from '../xq-icons';
 import { scriptFilterBy } from '../../utils/scriptMode';
+import { useUiEnglish } from '../../utils/uiEnglish';
 import { safeJsonParseFromStorage, safeJsonStringifyToStorage } from '../../utils/safeStorage';
 import { parseQuickDigitsForFormat, pickerDigitsLength, QUICK_DIGITS_ERROR_PREFIX } from '../../utils/quickDateTimeDigits';
 import { pointerLocalRatio } from '../../utils/zoomDomain';
 import { pressable } from '../../utils/pressable';
+import { useSideNotes } from './XQSideNote';
 export { XQPopconfirm } from './XQPopconfirm';
 export { XQDropdown } from './XQDropdown';
 export { XQPopover } from './XQPopover';
+export { XQSideNote } from './XQSideNote';
+export { XQClamp } from './XQClamp';
 
 // 统一件一律转 ref(原件收得下 ref 的):页面往统一件上挂 ref(量宽度、聚焦…)不会静默失效。合同:xqRefForwarding.test.js
 export const XQButton = React.forwardRef(function XQButton({children, iconName, className = '', variant = 'default', ...rest}, ref){
 	const icon = iconName ? <XQIcon name={iconName} /> : rest.icon;
 	const visualVariant = variant === 'default' && rest.type === 'primary' ? 'primary' : variant;
+	// 只有图标 / 记号(‹ › ＋ − ⟲)的按钮:悬停提示就是它的名字,读屏也要念得出
+	const bare = !rest['aria-label'] && typeof rest.title === 'string' && (children == null || (typeof children === 'string' && !/[\p{L}\p{N}]/u.test(children)));
 	return (
 		<Button
 			{...rest}
+			{...(bare ? { 'aria-label': rest.title } : null)}
 			ref={ref}
 			icon={icon}
 			className={`xq-button xq-button-${visualVariant} ${className}`.trim()}
@@ -283,6 +290,17 @@ export function useSegmentedWrap(containerRef, deps = []){
 		const measure = ()=>{
 			const btns = el.querySelectorAll('.ant-radio-button-wrapper');
 			if(!btns.length){ return; }
+			// 已换成下拉(英文档放不下时,见 XQSegmented):各项按单行自然宽隐藏排着,合计放得下一行就换回分段
+			if(el.classList.contains('xq-segmented-select-mode')){
+				const avail = el.getBoundingClientRect().width;
+				if(avail > 0){
+					let sum = 0;
+					btns.forEach((b)=>{ sum += b.getBoundingClientRect().width; });
+					const next = sum <= avail - 1 ? 0 : 2;
+					setWrapped((w)=>(w === next ? w : next));
+				}
+				return;
+			}
 			// 有排版引擎(控件真有布局宽):试排定档
 			if(el.clientWidth > 0){
 				const next = segmentedTrialLevel(el);
@@ -347,6 +365,10 @@ export function XQSegmented({value, options, onChange, className = '', size = 's
 	const thumb = useSlidingIndicator(groupRef, '.ant-radio-button-wrapper-checked', [value, optionCount, wrapped]);
 	const folded = wrapped === 1 || wrapped === 2;
 	const sliding = thumb.ready && !folded;
+	// 英文档:一行放不下(要折成两列 / 一项一行)就整组换成单选下拉 —— 英文译名常比中文长两三倍,折行的分段既难读又占高。
+	// 各项照旧排在组里(隐藏、按单行自然宽),供上面的量法判断什么时候又放得下;值与 onChange(e.target.value)口径不变
+	const en = useUiEnglish();
+	const selectMode = en && folded;
 	return (
 		<Radio.Group
 			ref={groupRef}
@@ -358,7 +380,7 @@ export function XQSegmented({value, options, onChange, className = '', size = 's
 			style={style}
 			name={name}
 			{...ariaProps}
-			className={`xq-segmented ${sliding ? 'xq-segmented-sliding' : ''} ${disabled ? 'xq-segmented-disabled' : ''} ${segmentedLevelClass(wrapped)} ${className}`.trim().replace(/\s+/g, ' ')}
+			className={`xq-segmented ${sliding ? 'xq-segmented-sliding' : ''} ${disabled ? 'xq-segmented-disabled' : ''} ${selectMode ? 'xq-segmented-select-mode' : segmentedLevelClass(wrapped)} ${className}`.trim().replace(/\s+/g, ' ')}
 		>
 			{sliding ? (
 				<span
@@ -368,8 +390,24 @@ export function XQSegmented({value, options, onChange, className = '', size = 's
 				/>
 			) : null}
 			{(options || []).map((item)=>(
-				<Radio.Button key={item.value} value={item.value} disabled={item.disabled}>{item.label}</Radio.Button>
+				<Radio.Button key={item.value} value={item.value} disabled={item.disabled} tabIndex={selectMode ? -1 : undefined}>{item.label}</Radio.Button>
 			))}
+			{selectMode ? (
+				<XQSelect
+					key="__xq-segmented-select"
+					className="xq-segmented-select"
+					size={size === 'small' ? 'small' : undefined}
+					value={value}
+					disabled={disabled}
+					aria-label={ariaProps['aria-label']}
+					aria-labelledby={ariaProps['aria-labelledby']}
+					onChange={(v)=>{ if(onChange){ onChange({ target: { value: v } }); } }}
+				>
+					{(options || []).map((item)=>(
+						<Select.Option key={item.value} value={item.value} disabled={item.disabled}>{item.label}</Select.Option>
+					))}
+				</XQSelect>
+			) : null}
 		</Radio.Group>
 	);
 }
@@ -933,8 +971,8 @@ function XQTabRailBar({ tabs, activeKey, onSelect, tabsId, extra, style }){
 				</div>
 			</div>
 			{extra ? <div className="ant-tabs-extra-content">{extra}</div> : null}
-			{hidden.up > 0 ? <button type="button" className="xq-tab-rail-more is-up" tabIndex={-1} aria-hidden="true" onClick={()=>page(-1)}>还有 {hidden.up} 项</button> : null}
-			{hidden.down > 0 ? <button type="button" className="xq-tab-rail-more is-down" tabIndex={-1} aria-hidden="true" onClick={()=>page(1)}>还有 {hidden.down} 项</button> : null}
+			{hidden.up > 0 ? <button type="button" className="xq-tab-rail-more is-up" tabIndex={-1} aria-hidden="true" onClick={()=>page(-1)}>{`还有 ${hidden.up} 项`}</button> : null}
+			{hidden.down > 0 ? <button type="button" className="xq-tab-rail-more is-down" tabIndex={-1} aria-hidden="true" onClick={()=>page(1)}>{`还有 ${hidden.down} 项`}</button> : null}
 		</div>
 	);
 }
@@ -1016,6 +1054,7 @@ export function XQSideSection({iconName, title, extra, collapsible = true, defau
 		return defaultOpen;
 	});
 	const expanded = collapsible ? open : true;
+	const notes = useSideNotes();
 	const toggle = ()=>{
 		if(!collapsible){ return; }
 		const next = !expanded;
@@ -1046,13 +1085,13 @@ export function XQSideSection({iconName, title, extra, collapsible = true, defau
 					{/* 窄栏 / 大缩放下标题会被截断(缩放档省略号判定有引擎缺陷时退成直接截断):纯文字标题挂悬停全文 */}
 					<span className="xq-side-section-title" title={typeof title === 'string' ? title : undefined}>{title}</span>
 				</button>
-				{extra ? (
-					<span className="xq-side-section-extra" onClick={(e)=>e.stopPropagation()} role="presentation">{extra}</span>
+				{extra || notes.button ? (
+					<span className="xq-side-section-extra" onClick={(e)=>e.stopPropagation()} role="presentation">{extra}{notes.button}</span>
 				) : null}
 				{collapsible ? <XQIcon name="chevronDown" className="xq-side-section-arrow" /> : null}
 			</div>
 			<div className="xq-side-section-body" aria-hidden={expanded ? undefined : true}>
-				<div className="xq-side-section-body-inner">{children}</div>
+				<div className="xq-side-section-body-inner"><notes.Host value={notes.host}>{children}</notes.Host></div>
 			</div>
 		</section>
 	);

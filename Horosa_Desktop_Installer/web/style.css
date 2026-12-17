@@ -1168,3 +1168,18 @@ body.compact-layout .lx-kicker {
     transition: none;
   }
 }
+
+/* 英文:小写字母不加字距(那是给汉字小标题留的);说明句按行均衡断开,免得末行只剩一个词 */
+:root[lang="en"] .lx-kicker {
+  letter-spacing: 0.04em;
+}
+
+:root[lang="en"] .lx-title,
+:root[lang="en"] body.is-indeterminate .lx-num {
+  letter-spacing: 0.01em;
+}
+
+:root[lang="en"] .lx-sub {
+  max-width: 62ch;
+  text-wrap: balance;
+}

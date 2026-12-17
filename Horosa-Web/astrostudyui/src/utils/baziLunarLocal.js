@@ -1,5 +1,6 @@
 import { Solar, LunarUtil, Lunar, LunarMonth, EightChar } from 'lunar-javascript';
 import { isLunarJsYearReliable, lunarDomainNotice } from './lunarDomainGuard';
+import { lunarYearSafe } from './lunarText';
 import { NaYin } from '../constants/ZWConst';
 import { calcFourPillarShenSha } from './baziShenShaLocal';
 import { computeWuxingStrength } from './baziWuxing';
@@ -1075,7 +1076,7 @@ function buildNongli(lunar, solar, apparentSolar, ziweiLunar, jieqiLunar, jieqiS
 	}
 	const zwLunar = ziweiLunar || lunar;
 	return {
-		year: lunar.getYearInChinese(),
+		year: lunarYearSafe(lunar.getYearInChinese()),
 		month: `${lunar.getMonthInChinese()}月`,
 		day: lunar.getDayInChinese(),
 		leap: lunar.getMonth ? lunar.getMonth() < 0 : false,

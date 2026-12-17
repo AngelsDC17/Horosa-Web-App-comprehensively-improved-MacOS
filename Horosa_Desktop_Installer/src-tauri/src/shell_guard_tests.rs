@@ -838,6 +838,26 @@ fn native_menu_and_dialog_texts_come_from_the_shell_string_table() {
 }
 
 #[test]
+fn page_command_menu_items_only_run_registered_commands() {
+    for (_, command, _) in PAGE_COMMAND_ITEMS {
+        assert!(
+            command.chars().all(|c| c.is_ascii_lowercase() || c == '.'),
+            "{command}"
+        );
+        assert_eq!(
+            page_command_of_menu_id(&format!("{MENU_PAGE_COMMAND_PREFIX}{command}")),
+            Some(*command)
+        );
+    }
+    assert_eq!(page_command_of_menu_id("page:x');alert(1)//"), None);
+    assert_eq!(page_command_of_menu_id("chart.new"), None);
+    assert_eq!(
+        page_command_script("chart.new"),
+        "window.__horosaMenuCommand&&window.__horosaMenuCommand('chart.new')"
+    );
+}
+
+#[test]
 fn shell_string_ids_used_in_source_all_exist_and_none_is_dead() {
     let table: std::collections::HashMap<String, serde_json::Value> =
         serde_json::from_str(include_str!("../shell_strings.json")).unwrap();
@@ -853,9 +873,11 @@ fn shell_string_ids_used_in_source_all_exist_and_none_is_dead() {
             let body = &rest[q + 1..];
             let Some(end) = body.find('"') else { break };
             let lit = &body[..end];
-            if ["menu.", "dlg.", "btn.", "update.", "win.", "notify."]
-                .iter()
-                .any(|p| lit.starts_with(p))
+            if [
+                "menu.", "dlg.", "btn.", "update.", "win.", "notify.", "err.",
+            ]
+            .iter()
+            .any(|p| lit.starts_with(p))
                 && lit
                     .chars()
                     .all(|c| c.is_ascii_lowercase() || c == '.' || c == '_')
@@ -873,7 +895,12 @@ fn shell_string_ids_used_in_source_all_exist_and_none_is_dead() {
         let v = &table[id];
         let hans = v["hans"].as_str().unwrap();
         let hant = v["hant"].as_str().unwrap();
-        assert!(!hans.is_empty() && !hant.is_empty(), "{id}");
+        let en = v["en"].as_str().unwrap();
+        assert!(
+            !hans.is_empty() && !hant.is_empty() && !en.is_empty(),
+            "{id}"
+        );
+        assert!(!has_cjk(en), "{id} 英文一栏混进中文:{en}");
         assert_eq!(
             hans.chars().count(),
             hant.chars().count(),
@@ -882,25 +909,86 @@ fn shell_string_ids_used_in_source_all_exist_and_none_is_dead() {
     }
 }
 
+/// 界面语言档是全局的:会换档的测试排队跑,免得并行时互相改档
+fn script_switch_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+#[test]
+fn error_reasons_shown_in_native_dialogs_follow_the_script() {
+    let en = |s: &str| error_text_in(s, ShellScript::En);
+    assert_eq!(
+        en("启动/修复/更新流程正在进行,请稍候片刻再试"),
+        "Horosa is starting, repairing or updating. Try again in a moment."
+    );
+    // 带路径的、外面还包着一层原因链的:认得的换掉,路径与系统原文照原样
+    let perm = en("目录权限异常:/Users/甲/库 不可写。可尝试菜单「重装本机组件」修复;公司管控机请联系管理员放开该目录。: Permission denied (os error 13)");
+    assert!(
+        perm.starts_with("Folder permission problem: /Users/甲/库 can't be written."),
+        "{perm}"
+    );
+    assert!(
+        perm.ends_with(": Permission denied (os error 13)"),
+        "{perm}"
+    );
+    assert_eq!(en("No such file or directory"), "No such file or directory");
+    let raw = "主窗口不可用: x";
+    assert_eq!(error_text_in(raw, ShellScript::Hans), raw);
+    // 表里每一句都真由壳源码写出(源码改了措辞、表没跟上 → 换不动,这里就红),且英文里不剩中文
+    let src = concat!(
+        include_str!("services.rs"),
+        include_str!("updater_check.rs")
+    );
+    let table: std::collections::HashMap<String, serde_json::Value> =
+        serde_json::from_str(include_str!("../shell_strings.json")).unwrap();
+    let mut n = 0;
+    for (id, v) in table.iter().filter(|(k, _)| k.starts_with("err.")) {
+        let hans = v["hans"].as_str().unwrap();
+        assert!(src.contains(&hans.replace("{dir}", "{}")), "{id}:{hans}");
+        assert_eq!(en(hans), v["en"].as_str().unwrap(), "{id}");
+        n += 1;
+    }
+    assert_eq!(n, 8);
+    // 三个会带错误原因的对话框都经这一步
+    assert_eq!(
+        include_str!("main.rs")
+            .matches("shell_error_text(&format!")
+            .count(),
+        3
+    );
+}
+
 #[test]
 fn shell_text_follows_script_mode_and_fills_placeholders_once() {
-    let was = shell_script_is_hant();
-    set_shell_script_hant(false);
+    let _one_at_a_time = script_switch_lock();
+    let was = shell_script();
+    set_shell_script(ShellScript::Hans);
     assert_eq!(shell_text("menu.check_updates"), "检查更新");
-    set_shell_script_hant(true);
+    set_shell_script(ShellScript::En);
+    assert_eq!(shell_text("menu.check_updates"), "Check for Updates");
+    assert_eq!(
+        shell_text_fmt("dlg.relocate.failed", &[("err", "x")]),
+        "The move didn't finish: x"
+    );
+    set_shell_script(ShellScript::Hant);
     assert_eq!(shell_text("menu.check_updates"), "檢查更新");
     assert_eq!(
         shell_text_fmt("dlg.relocate.failed", &[("err", "x {err} y")]),
         "搬遷未完成:x {err} y"
     );
-    set_shell_script_hant(was);
+    set_shell_script(was);
+    assert_eq!(ShellScript::parse("EN"), None);
+    for m in [ShellScript::Hans, ShellScript::Hant, ShellScript::En] {
+        assert_eq!(ShellScript::parse(m.as_str()), Some(m));
+    }
     assert_eq!(shell_text("no.such.id"), "no.such.id");
     assert_eq!(
         fill_placeholders("{a}-{b}-{c}", &[("a", "1"), ("b", "{a}")]),
         "1-{a}-{c}"
     );
     assert_eq!(fill_placeholders("no brace {", &[]), "no brace {");
-    // 两个档的模板占位符一致
+    // 三个档的模板占位符一致(英文语序不同,只比集合)
     let table: std::collections::HashMap<String, serde_json::Value> =
         serde_json::from_str(include_str!("../shell_strings.json")).unwrap();
     let holes = |s: &str| -> Vec<String> {
@@ -920,25 +1008,37 @@ fn shell_text_follows_script_mode_and_fills_placeholders_once() {
             holes(v["hant"].as_str().unwrap()),
             "{id}"
         );
+        let mut a = holes(v["hans"].as_str().unwrap());
+        let mut b = holes(v["en"].as_str().unwrap());
+        a.sort();
+        b.sort();
+        assert_eq!(a, b, "{id}");
     }
 }
 
 #[test]
 fn shell_pages_get_script_mode_at_window_build_and_on_switch() {
-    let was = shell_script_is_hant();
-    set_shell_script_hant(true);
+    let _one_at_a_time = script_switch_lock();
+    let was = shell_script();
+    set_shell_script(ShellScript::En);
+    assert_eq!(
+        shell_script_init_script(),
+        r#"window.__HOROSA_SHELL_SCRIPT = "en";"#
+    );
+    assert_eq!(get_shell_script_command(), "en");
+    set_shell_script(ShellScript::Hant);
     assert_eq!(
         shell_script_init_script(),
         r#"window.__HOROSA_SHELL_SCRIPT = "hant";"#
     );
     assert_eq!(get_shell_script_command(), "hant");
-    set_shell_script_hant(false);
+    set_shell_script(ShellScript::Hans);
     assert_eq!(
         shell_script_init_script(),
         r#"window.__HOROSA_SHELL_SCRIPT = "hans";"#
     );
     assert_eq!(get_shell_script_command(), "hans");
-    set_shell_script_hant(was);
+    set_shell_script(was);
     // 建窗链:主窗口与次窗口都注入档位;切换时推给已开着的壳自带页面
     let windows = include_str!("ui_windows.rs");
     assert_eq!(

@@ -51,7 +51,7 @@
         try {
           const row = JSON.parse(line);
           const t = row.t_ms != null ? `t=${row.t_ms}ms` : '';
-          const ms = row.ms != null ? ` 段耗时=${row.ms}ms` : '';
+          const ms = row.ms != null ? ` dur=${row.ms}ms` : '';
           const extra = row.extra ? ` ${JSON.stringify(row.extra)}` : '';
           return `${String(row.layer || '').padEnd(4)} ${String(row.seg || '').padEnd(24)} ${t}${ms}${extra}`;
         } catch (e) {

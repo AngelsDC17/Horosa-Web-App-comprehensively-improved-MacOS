@@ -131,7 +131,7 @@ class AstroDeclinationLadder extends Component{
 				<div style={{ position: 'absolute', top: 40, left: natalSpineX, transform: 'translateX(-50%)', fontSize: 13, fontWeight: 600, opacity: 0.9 }}>本命</div>
 				<div style={{ position: 'absolute', top: 40, left: progSpineX, transform: 'translateX(-50%)', fontSize: 13, fontWeight: 600, opacity: 0.9 }}>推运</div>
 				{/* 图里的字不描边(外层线色经继承漏到字上会发粗):挂全站统一的 horosa-plain-text-board */}
-				<svg className="horosa-plain-text-board" width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }}>
+				<svg role="group" aria-label="赤纬梯图" className="horosa-plain-text-board" width={W} height={H} style={{ position: 'absolute', left: 0, top: 0 }}>
 					{ticks.map((t)=>(
 						<g key={'t' + t}>
 							<line x1={leftEdge} x2={rightEdge} y1={y(t)} y2={y(t)} stroke={axisColor} strokeWidth="0.5" opacity="0.18" />

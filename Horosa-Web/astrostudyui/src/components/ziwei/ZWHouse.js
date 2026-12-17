@@ -6,6 +6,8 @@ import * as GraphHelper from '../graph/GraphHelper';
 import ZWCommHouse from './ZWCommHouse';
 import { isLaiyinPalace } from './ziweiSchools';
 import {randomStr,} from '../../utils/helper';
+import { enFitFontSize, enFitBadgeText } from './zwEnFit';
+import { fitSvgTextWidth } from '../../utils/svgDesignBox';
 // 流派叠层角标/借宫/活盘重排 + 亮度显示层:实现全在基类 ZWCommHouse(四化盘/三合盘共用),本类只调用不再直接依赖开关/名表。
 
 class ZWHouse extends ZWCommHouse {
@@ -203,12 +205,12 @@ class ZWHouse extends ZWCommHouse {
 	drawHouseTitleText(group, ord){
 		const name = `${this.effectiveHouseName()}`.replace(/[宫宮]$/, '');
 		const ganzi = this.houseObj.ganzi || '';
-		const nameSize = Math.max(14, Math.min(ord.w * 0.46, ord.h * 0.54));
+		const nameSize = enFitFontSize(name, ord.w, Math.max(14, Math.min(ord.w * 0.46, ord.h * 0.54)));
 		const ganziSize = Math.max(9, Math.min(ord.w * 0.30, ord.h * 0.28));
 		const cx = ord.x + ord.w / 2;
 		const nameY = ord.y + ord.h * 0.36;
 		const ganziY = ord.y + ord.h * 0.72;
-		group.append('text')
+		const nameText = group.append('text')
 			.attr('class', 'horosa-ziwei-house-name-hit')
 			.attr('x', cx)
 			.attr('y', nameY)
@@ -220,6 +222,9 @@ class ZWHouse extends ZWCommHouse {
 			.attr('font-weight', 800)
 			.attr('font-family', AstroConst.NormalFont)
 			.text(name);
+		// 上面按紫微页的译名估字号;宫名在别的页里(命 · 其他的策天盘「相貌」→ Appearance)按那一页的分区译,估不到 ——
+		// 译文落地后按实测宽再收一次(放得下就不动,中文两字永远放得下)
+		fitSvgTextWidth(nameText.node(), ord.w * 0.96, 8);
 		group.append('text')
 			.attr('class', 'horosa-ziwei-house-ganzi-hit')
 			.attr('x', cx)
@@ -466,6 +471,7 @@ class ZWHouse extends ZWCommHouse {
 				.attr('stroke-width', 0.55)
 				.attr('paint-order', 'stroke')
 				.attr('font-weight', 850);
+			enFitBadgeText(huasvg, hua, badgeSize, badgeSize - 2);
 			cursorY += badgeSize + 2;
 		}
 
@@ -496,7 +502,7 @@ class ZWHouse extends ZWCommHouse {
 				.attr('stroke', 'var(--horosa-gold)')
 				.attr('stroke-width', 1.25)
 				.attr('stroke-linejoin', 'round');
-			const flyFont = Math.max(14, Math.min(17, Math.round(flyW * 0.72)));
+			const flyFont = enFitFontSize(flyBranch, flyW, Math.max(14, Math.min(17, Math.round(flyW * 0.72))));
 			group.append('text')
 				.attr('class', 'horosa-ziwei-kinastro-fly-text')
 				.attr('x', flyMidX)
