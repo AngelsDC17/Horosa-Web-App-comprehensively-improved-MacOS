@@ -7,6 +7,7 @@ import ZWCommHouse from './ZWCommHouse';
 import { isLaiyinPalace } from './ziweiSchools';
 import {randomStr,} from '../../utils/helper';
 import { enFitFontSize, enFitBadgeText } from './zwEnFit';
+import { fitSvgTextWidth } from '../../utils/svgDesignBox';
 // 注:getYearJiang/getTaisui 原用于「点宫后把本命将前/岁前十二神改写成流年神煞」,
 // 该逻辑已按 BUG-H 移除(本命神煞应恒定),故不再 import。
 
@@ -215,9 +216,11 @@ class ZWHouseSangHe extends ZWCommHouse {
 		if(!this.kinastroBorrowed || !this.houseObj || !this.houseObj.kinastroCornerMark){
 			return;
 		}
-		const sz = Math.max(14, Math.min(w * 0.42, h * 0.58));
+		// 英文角标(身 → Body)按译文长度收字号,不顶出格子
+		const sz = enFitFontSize(this.houseObj.kinastroCornerMark, w, Math.max(14, Math.min(w * 0.42, h * 0.58)), 'kincorner');
 		group.append('text')
 			.attr('class', 'horosa-ziwei-kinastro-corner-mark')
+			.attr('data-horosa-i18n', 'kincorner')
 			.attr('x', x + w / 2)
 			.attr('y', y + h / 2)
 			.attr('dominant-baseline', 'middle')
@@ -250,7 +253,7 @@ class ZWHouseSangHe extends ZWCommHouse {
 			.attr('font-weight', 800)
 			.attr('font-family', AstroConst.NormalFont)
 			.text(name);
-		group.append('text')
+		const ganziText = group.append('text')
 			.attr('class', 'horosa-ziwei-house-ganzi-hit')
 			.attr('x', cx)
 			.attr('y', ganziY)
@@ -262,6 +265,8 @@ class ZWHouseSangHe extends ZWCommHouse {
 			.attr('font-weight', 620)
 			.attr('font-family', AstroConst.NormalFont)
 			.text(ganzi);
+		// 英文干支(Bing Shen)比两个汉字宽:按格宽收字号,不压格线;中文两字放得下,不动
+		fitSvgTextWidth(ganziText.node(), ord.w * 0.94, 8);
 		return group;
 	}
 

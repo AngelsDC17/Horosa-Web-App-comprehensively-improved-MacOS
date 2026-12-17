@@ -16,6 +16,7 @@
 // 真内核判据 wkprobe 的 TINYTEXT 看守同一口径(盘被缩小、或放大档时,svg 字视觉 < 9 px 记红);组件标注的纯装饰刻度
 // [data-tinytext-decor] 两边都不算。
 import { getDeclaredZoom } from './zoomDomain';
+import { SCRIPT_APPLIED_EVENT, UI_EN } from './scriptMode';
 
 export const CHART_TEXT_FLOOR_PX = 9;
 export const CHART_TEXT_FLOOR_TOLERANCE = 0.1;   // 亚像素取整容差:视觉 8.9 以上算够(1 档七政外圈 8.92 不为 0.08 px 去动版面)
@@ -431,6 +432,21 @@ function schedule(){
 	timer = setTimeout(()=>{ timer = null; lastRun = Date.now(); try{ runChartTextFloor(); }catch(e){ /* 扫描失败不影响页面 */ } }, wait);
 }
 
+// 界面语言换了:盘里的字整套换过(英文字多半更小),「见过的最小字号」与按它加的宽高都作废 ——
+// 留着的话切回中文后盘仍按英文的小字撑着,中文版面与从没切过时不一样。全部清零,等新字落定再从头量。
+// 只认中英之间的切换:简繁字宽相同,整页重绘的补发通知也不算,不为它们动版面。
+let lastEnglish = false;
+export function resetChartTextFloorForScript(e){
+	if(!hasDom()){ return; }
+	const english = !!(e && e.detail && e.detail.mode === UI_EN);
+	if(english === lastEnglish){ return; }
+	lastEnglish = english;
+	track = new WeakMap();
+	applyExtra(0, 0);
+	lastApplyAt = Date.now();
+	schedule();
+}
+
 export function scheduleChartTextFloor(){
 	if(hasDom()){ schedule(); }
 }
@@ -442,6 +458,7 @@ export function installChartTextFloor(){
 	installed = true;
 	const onResize = ()=>schedule();
 	window.addEventListener('resize', onResize);
+	window.addEventListener(SCRIPT_APPLIED_EVENT, resetChartTextFloorForScript);
 	const attach = ()=>{
 		const main = document.getElementById('mainContent');
 		if(!main || mo || typeof MutationObserver !== 'function'){ return !!mo; }
@@ -477,6 +494,7 @@ export function installChartTextFloor(){
 	return ()=>{
 		installed = false;
 		window.removeEventListener('resize', onResize);
+		window.removeEventListener(SCRIPT_APPLIED_EVENT, resetChartTextFloorForScript);
 		if(mo){ try{ mo.disconnect(); }catch(e){ /* ignore */ } mo = null; }
 		if(timer){ clearTimeout(timer); timer = null; }
 	};
@@ -487,6 +505,7 @@ export function __resetChartTextFloorForTests(){
 	extraW = 0;
 	extraH = 0;
 	lastApplyAt = 0;
+	lastEnglish = false;
 	_qKey = null;
 	if(timer){ clearTimeout(timer); timer = null; }
 	if(mo){ try{ mo.disconnect(); }catch(e){ /* ignore */ } mo = null; }

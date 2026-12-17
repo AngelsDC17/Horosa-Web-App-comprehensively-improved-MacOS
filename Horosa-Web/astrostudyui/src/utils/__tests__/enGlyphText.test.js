@@ -22,7 +22,7 @@ describe('英文界面 · 盘图以外的单字与连写', ()=>{
 		expect(toEn('未 / 寅 / 未', 'cnyibu')).toBe('未 / 寅 / 未');
 	});
 	test('金函玉镜的门、星逐宫连写', ()=>{
-		expect(on('門：乾休、兌生；星：乾太乙、中攝提、巽軒轅', 'taiyi')).toBe('Doors: Qian: Rest, Dui: Life; Stars: Qian: Tai Yi, Center: She Ti, Xun: Xuan Yuan');
+		expect(on('門：乾休、兌生；星：乾太乙、中攝提、巽軒轅', 'taiyi')).toBe('Gates: Qian: Rest, Dui: Life; Stars: Qian: Tai Yi, Center: She Ti, Xun: Xuan Yuan');
 	});
 	test('古文句子不拆:有一段认不出就整串留原文', ()=>{
 		expect(on('憂人災而天下亂。', 'taiyi')).toBe('憂人災而天下亂。');

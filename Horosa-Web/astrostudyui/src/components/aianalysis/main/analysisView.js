@@ -83,14 +83,23 @@ export function renderLandingSetup({
 	);
 }
 
-// 空态输入框顶行:挂载入口(选了案例后)+ 「状态」展开钮。案例与模型只在顶栏选(这里不重复放);有消息后不出现(那时上方是「当前挂载」条与常驻状态胶囊)
+// 空态输入框顶行:挂载入口(选了案例后才有)。案例与模型只在顶栏选(这里不重复放);有消息后不出现(那时上方是「当前挂载」条与常驻状态胶囊)
+// part === 'status':只出「状态」展开钮,放在底部工具栏「更多」之后(放顶行会单独占一行,把输入框上沿顶高、整块失衡)
 export function renderComposerContextRow({
 	activeTechniqueKeys, referenceIds, partnerSource, activeSource, setMountDrawerOpen, chatAssist, landingStatusOpen, setLandingStatusOpen,
-}){
+}, part){
+	if(part === 'status'){
+		if(!chatAssist.statusBarNode){ return null; }
+		return (
+			<button type="button" className={[styles.composerStatusToggle, styles.composerStatusToggleInBar].join(' ')} aria-expanded={landingStatusOpen} title="模型 / 行动能力 / 挂载字数 / 费用 / 缓存 / 上下文 / 策略" onClick={()=>setLandingStatusOpen((v)=>!v)}>
+				状态<XQIcon name="chevronDown" />
+			</button>
+		);
+	}
 	const tCnt = activeTechniqueKeys ? activeTechniqueKeys.length : 0;
 	const refCnt = referenceIds ? referenceIds.length : 0;
 	const mountText = [`${tCnt} 技法`, refCnt > 0 ? `${refCnt} 资料/组合` : '', partnerSource ? `对方 ${partnerSource.title}` : ''].filter(Boolean).join(' · ');
-	if(!activeSource && !chatAssist.statusBarNode){ return null; }
+	if(!activeSource){ return null; }
 	return (
 		<div className={styles.composerContextRow} data-composer-context="1">
 			{activeSource ? (
@@ -99,16 +108,11 @@ export function renderComposerContextRow({
 					<span className={styles.composerPickValue}>{mountText}</span>
 				</button>
 			) : null}
-			{chatAssist.statusBarNode ? (
-				<button type="button" className={styles.composerStatusToggle} aria-expanded={landingStatusOpen} title="模型 / 行动能力 / 挂载字数 / 费用 / 缓存 / 上下文 / 策略" onClick={()=>setLandingStatusOpen((v)=>!v)}>
-					状态<XQIcon name="chevronDown" />
-				</button>
-			) : null}
 		</div>
 	);
 }
 
-// landing = 空态(还没有消息):顶行是挂载入口与「状态」钮(案例 / 模型在顶栏选),状态胶囊收起,工具按钮带文字、次要动作进「更多」;有消息后的停靠态不变
+// landing = 空态(还没有消息):顶行只有挂载入口(选了案例后),「状态」钮在底部工具栏(案例 / 模型在顶栏选),状态胶囊收起,工具按钮带文字、次要动作进「更多」;有消息后的停靠态不变
 export function renderComposer({
 	sending, prompt, pendingImages, activeConversation, resetConversationDraft,
 	handleRegenerateLastReply, handleEditLastUserAndBranch, setSources, setComposerDragOver,
@@ -207,6 +211,7 @@ export function renderComposer({
 					{landing ? <Tooltip title="本轮带哪些技法与资料"><Button size="small" type="text" icon={<XQIcon name="tool" />} onClick={()=>setMountDrawerOpen(true)}>挂载</Button></Tooltip> : null}
 					{landing ? <Tooltip title="提示词模版"><Button size="small" type="text" onClick={()=>setInnerTab('templates')}>模版</Button></Tooltip> : null}
 					{landing ? <XQDropdown trigger={['click']} placement="topLeft" menu={moreMenu}><Button size="small" type="text" icon={<XQIcon name="more" />} aria-label="更多" title="更多：新对话 / 重新生成 / 编辑上一条 / 刷新案例列表" /></XQDropdown> : null}
+					{landing ? renderComposerContextRow('status') : null}
 					{sending ? <Tooltip title="停止生成"><Button aria-label="停止生成" size="small" type="text" danger icon={<XQIcon name="stop" />} onClick={handleStopStreaming}>停止</Button></Tooltip> : null}
 				</Space>
 				<div className={styles.composerSend}>

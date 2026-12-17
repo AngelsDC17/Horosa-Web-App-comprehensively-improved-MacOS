@@ -483,7 +483,7 @@ class GuoLaoMoiraWheel extends Component{
 						? arcUprightTextMoira(TWELVE_SIGNS_ALT[i], (rs('branchStars', 0) + rs('branchStars', 1)) / 2, theta, {size: 20, color: BLACK, weight: 600})
 						: pairedRadialText(RING1[i], theta, rs('branchStars', 0), rs('branchStars', 1), {size: 22, primaryColor: MUTED_PLANET, secondaryColor: BLACK, weight: 600})}
 					{aspectsMode ? null : weakSolidMarkers(weakSolid, theta, rs('branchStars', 0), rs('branchStars', 1))}
-					{horizontalRingText(houseName, houseNameRadius, theta, {size: 20, color: GREEN, weight: 700})}
+					{horizontalRingText(houseName, houseNameRadius, theta, {size: 20, color: GREEN, weight: 700, i18n: 'ringpalace guolao'})}
 					{(this.westernCusps() || aspectsMode) ? null : (
 						<text
 							x={pNumber.x}

@@ -13,6 +13,7 @@ import { SA_RATE } from '../../utils/uranianDial';
 import { getPageLayoutWidth, getPageLayoutHeight } from '../../utils/shellZoom';   // 页面排版视口(地板到工作区包络 960 × 560)
 import { pointerToLocal } from '../../utils/zoomDomain';
 import { yearMonthKey } from '../../utils/dateStrSafe';
+import { createDeferredResizeObserver } from '../../utils/deferredResizeObserver';
 
 const RangePicker = XQDatePicker.RangePicker;
 
@@ -158,13 +159,15 @@ export default class UranianGraphicEphemeris extends Component {
 		};
 		if (this.props.hook) this.props.hook.fun = () => { if (!this.unmounted) this.requestData(); };
 	}
-	componentDidMount(){ this.unmounted = false; this.requestData(); this._measure(); if (typeof window !== 'undefined') { window.addEventListener('resize', this._onResize); window.addEventListener('horosa-uranian-ephembase', this._onEphemBase); } }
-	componentWillUnmount(){ this.unmounted = true; if (typeof window !== 'undefined') { window.removeEventListener('resize', this._onResize); window.removeEventListener('horosa-uranian-ephembase', this._onEphemBase); } }
-	componentDidUpdate(prev){ if (prev.fields !== this.props.fields) this.requestData(); this._measure(); }
+	componentDidMount(){ this.unmounted = false; this.requestData(); this._measure(); this._watchWrap(); if (typeof window !== 'undefined') { window.addEventListener('resize', this._onResize); window.addEventListener('horosa-uranian-ephembase', this._onEphemBase); } }
+	componentWillUnmount(){ this.unmounted = true; if (this._wrapRO) { this._wrapRO.disconnect(); this._wrapRO = null; } if (typeof window !== 'undefined') { window.removeEventListener('resize', this._onResize); window.removeEventListener('horosa-uranian-ephembase', this._onEphemBase); } }
+	componentDidUpdate(prev){ if (prev.fields !== this.props.fields) this.requestData(); this._measure(); this._watchWrap(); }
 	_onResize(){ if (!this.unmounted) { this.setState({ vw: getPageLayoutWidth(), vh: getPageLayoutHeight() }); this._measure(); } }
 	// 线 hover 弹窗(任务 B):鼠标移到行运曲线/本命参考线 → 显「色点 + 星名(本命/行运)」,像 ACG 地图;state 驱动 absolute div,host 须 position:relative。
 	showTip(e, id, kind){ if (this.unmounted || !this._tipHost) return; const p = pointerToLocal(e, this._tipHost); /* 鼠标位移(视觉域)折回宿主布局域,缩放档下提示才贴着鼠标 */ this.setState({ tip: { x: p.x + 14, y: p.y + 14, id, kind, color: toneOf(id, '#888') } }); }
 	hideTip(){ if (!this.unmounted && this.state.tip) this.setState({ tip: null }); }
+	// 窗口没变、容器自己变宽变窄(右侧页签名换了显示语言、侧栏收放)时也要按新宽重画
+	_watchWrap(){ if (this._wrapSeen === this._wrap) return; if (this._wrapRO) { this._wrapRO.disconnect(); this._wrapRO = null; } this._wrapSeen = this._wrap; if (!this._wrap) return; this._wrapRO = createDeferredResizeObserver(() => this._measure()); if (this._wrapRO) this._wrapRO.observe(this._wrap); }
 	_measure(){ if (this.unmounted || !this._wrap) return; const w = this._wrap.clientWidth - 16; if (w > 0 && Math.abs(w - this.state.cw) > 2) this.setState({ cw: w }); }
 
 	saveDisp(patch, cb){ this.setState(patch, cb); try { const cur = JSON.parse(localStorage.getItem(GEPHEM_STORE_KEY) || '{}') || {}; safeLocalStorageSet(GEPHEM_STORE_KEY, JSON.stringify({ ...cur, ...patch })); } catch (e) { /* noop */ } }

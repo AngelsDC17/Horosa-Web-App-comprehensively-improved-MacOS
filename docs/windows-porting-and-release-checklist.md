@@ -791,6 +791,36 @@ Windows 版完成的定义不是“能打开”，而是：
 ### macOS 独有(Windows 无对应动作)
 - 安装 / 更新后原生库首次加载预检(`config/native_prewarm_priority.json`、`installer-scripts/postinstall.template`、壳子命令 `--horosa-native-prewarm`)、增量更新暂存槽硬链接搭 + 换完即预检(Windows 的差分更新按文件树下载、不走整棵克隆)、签名缓存自动种子与稳定部件对拍(`prepare_sign_seed.py` / `verify_stable_parts_headers.py`)。
 
+## v3.17.0 同步要点(Mac 已落地,Windows 按此对齐)
+
+### 版本 lockstep
+- 同 v3.11.0 的清单,版本 `3.17.0` / `runtimeVersion` = `3.17.0-runtime1`;`RuntimeWire.RUNTIME_VERSION` 同步(改后重建后端 jar)。**`PD_SYNC_REV` 升 `pd_method_sync_v30`**:前端 `primaryDirectionSync` / Python `helper.py` / `webchartsrv.py` / Java `PdWire` 四处同值。
+
+### 共享 Python(重打 Python 运行时)
+- `perpredict.py` / `astroextra_parts/progressions.py` / `solararc.py`:恒星黄道非缺省岁差时返照求根套本盘岁差;返照年表按连续太阳年轴;最近一次日出 / 日落取不晚于出生时刻的最后一次。
+- `pd_engine.py`:主限法「Kepler / Brahe(经典)」一年 = 出生后 24 小时太阳黄经行度。
+- `india/`:右栏取盘三档(跟显示盘 / 出生时刻量取 D1 / 全取 D1)、Karakamsa / Swamsa 恒按 D1、分盘 KP 链接取座、大运首段子运、棒 / 杵瑜伽分开;`websrv/webindiasrv.py` 收取盘参数。
+- `jieqi/BirthJieQi.py`(节气秒差四舍五入)、`election_scan*.py`、`websrv/webtaiyisrv.py` + `vendor/kintaiyi`(太乙「年月计交界」「日计积日」两项)。
+
+### 共享 Java(重建 jar)
+- `NongliHelper`:冬月过小寒月柱丑月;上一年 / 本年 / 下一年三张节气表合查;公元前与 1000 年以前按年月日数值认日;人元司令每段最后一天归本段。`CALENDAR_CACHE_REV` 升 `cal10`。
+- `BaZi` / `BaZiDirect`:交节比较两档、节气按纬度调整、命宫起法星命式、卦释配卦(`GuaHelper` + `gua.json`)、禄刃定格。`LiuRengHelper` 贵人支按值比;`gods.json` 玉堂夜贵辛干与六壬表对齐。
+- 新测试:`NongliChefSegmentTest` · `GuiRenTablesConsistencyTest` · `BaZiGuaSchemeTest` · `NongliEraBoundaryAdTest` · `NongliXiaohanCrossYearTest` 等。
+
+### 共享前端
+- 英文显示层:`utils/scriptMode.js` 第三档 `en`,`utils/scriptConvert/`(英文对照、句式、术语出处登记),`layouts/app/21b-english.less`(只在根属性 `data-horosa-script='en'` 时生效,中文版面不变)。界面档位存储键 `horosa.ui.script` 取值增加 `en`。
+- 命令面板与快捷键(一张命令表同时驱动命令面板、快捷键、系统菜单与 AI 工具);AI 行动能力照用户的话操作当前页。
+- 各技法新选项(八字五项、紫微三盘命主、太乙两项、奇门两项、卜卦应期单位表、金口诀贵人表、印占右栏取盘、黄历值宿)与挂载齿轮、AI 快照同步。本地缓存 `horosa.localcalc.nongli.v8` / `horosa.localcalc.jieqiYear.v5`。
+
+### macOS 独有(Windows 无对应动作)
+- 系统菜单 / 系统对话框 / 启动 · 偏好 · 诊断窗口英文(`web/shell_en_table.js` / `web/shell_script.js`);偏好设置检查更新改走增量路径;更新应用失败立即拉起服务(含静态服务器);修复运行环境先停服;新版 macOS netstat「进程名:pid」;解压启动带身份;`postinstall` `set -E`;诊断包脱敏;更新源仓名 `Horosa-MacOS`。
+- 发布通道 `releaseChannel` 改 `stable`。
+
+### 真机验收
+- 英文:页头「设置」切 English,各页与帮助手册为英文;切回中文与直接中文打开逐字相同。
+- 八字:乌鲁木齐 2024-02-04 17:30,「交节比较」缺省(按换算后时刻)为癸卯年乙丑月、大运逆行;选「按绝对时刻」为甲辰年丙寅月、顺行。
+- 农历:2026-01-06 前后(冬月已过小寒)月柱为丑月。
+
 ## v3.16.1 同步要点(Mac 已落地,Windows 按此对齐)
 
 ### 版本 lockstep

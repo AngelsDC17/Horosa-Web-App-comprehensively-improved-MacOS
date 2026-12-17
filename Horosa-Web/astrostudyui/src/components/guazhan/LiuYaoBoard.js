@@ -54,10 +54,11 @@ export function LiuYaoXunKong({ analysis }){
 	const day = analysis.kongPair || '—';
 	const mon = analysis.monthKong || '';
 	return (
-		<div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '6px 10px', marginBottom: 8, background: C.accentSoft, border: `1px solid ${C.line}`, borderRadius: 6, fontSize: 13, color: C.text }}>
-			<span style={{ color: C.label, fontWeight: 600 }}>旬空</span>
-			<span>日空 <b style={{ color: C.accent }}>{day}</b></span>
-			{mon ? <span>月空 <b style={{ color: C.accent }}>{mon}</b></span> : null}
+		// 三段各自不断行、放不下整段折到下一行(英文「Day Void Xu-Hai」不在连字符处断开);中文一行放得下,版面不变
+		<div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 8px', alignItems: 'center', padding: '6px 10px', marginBottom: 8, background: C.accentSoft, border: `1px solid ${C.line}`, borderRadius: 6, fontSize: 13, color: C.text }}>
+			<span style={{ color: C.label, fontWeight: 600, whiteSpace: 'nowrap' }}>旬空</span>
+			<span style={{ whiteSpace: 'nowrap' }}>日空 <b style={{ color: C.accent }}>{day}</b></span>
+			{mon ? <span style={{ whiteSpace: 'nowrap' }}>月空 <b style={{ color: C.accent }}>{mon}</b></span> : null}
 		</div>
 	);
 }
@@ -306,7 +307,8 @@ function RiYueLine({ label, rel }){
 	tags.forEach((t) => { if(t.why && whys.indexOf(t.why) < 0){ whys.push(t.why); } });
 	return (
 		<div style={{ display: 'flex', gap: 6, padding: '2px 0', fontSize: 12, alignItems: 'baseline' }}>
-			<span style={{ width: 32, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>{label}</span>
+			{/* 标签列宽:中文「日辰 / 月建」两字 32px;英文(Day Stem & Branch)由英文样式表放宽,两行仍对齐 */}
+			<span style={{ width: 'var(--horosa-ly-riyue-label-w, 32px)', flex: '0 0 auto', color: C.label, fontWeight: 600 }}>{label}</span>
 			<span style={{ flex: 1 }}>
 				{tags.length
 					? tags.map((t, i) => <MHit key={i} tone={t.tone === 'bad' ? 'bad' : t.tone === 'good' ? 'good' : undefined}>{t.t}</MHit>)

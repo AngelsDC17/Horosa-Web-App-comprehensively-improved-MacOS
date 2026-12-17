@@ -4,7 +4,7 @@ import * as AstroText from '../../constants/AstroText';
 import { splitDegree } from './AstroHelper';
 import { sameDisplayList, shallowPropsEqual } from '../../utils/chartUpdateGuard';
 import { chartSCUEnabled } from '../../utils/perfFlags';
-import { isUiEnglish } from '../../utils/uiEnglish';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import '../../css/styles.less';
 // 方盘格子变小时的紧凑版式开关与字号基准(直接量盘,布局域;见 utils/boxSizeVars)
 import { boxSizeVarsRef, indiaSquareSizeVars } from '../../utils/boxSizeVars';
@@ -509,6 +509,15 @@ export function getAspectedSignNumbers(chartObj, aspectSourceId, aspectParadigm)
 }
 
 class IndiaSouthChart extends Component{
+	// 点位标签随显示语言取中文 / 英文缩写:换语言时数据没变,更新守卫不放行,得自己重画一次
+	componentDidMount(){
+		this._offUiScript = subscribeUiScript(()=>this.forceUpdate());
+	}
+
+	componentWillUnmount(){
+		if(this._offUiScript){ this._offUiScript(); this._offUiScript = null; }
+	}
+
 	shouldComponentUpdate(nextProps){
 		// 南印为固定 4×4 星座网格,不用 counterClockwise → 用基础 keys(不含镜像项)。
 		return indiaChartShouldUpdate(this, nextProps, INDIA_CHART_SCU_KEYS);

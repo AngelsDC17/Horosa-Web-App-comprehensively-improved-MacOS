@@ -198,7 +198,9 @@ export function ProgPageSide({ title, desc, result, method, methodLabel, targetD
 	const methods = Array.isArray(r.methods) ? r.methods : [];
 	const m = method || {};
 	const ageDays = Number(r.ageDays);
-	const age = Number.isFinite(ageDays) ? `${(ageDays / 365.2425).toFixed(2)} 岁` : '';
+	// 目标日期在出生前几小时内时年龄是极小的负数,toFixed 会写成「-0.00」:按 0 显示
+	const ageText = Number.isFinite(ageDays) ? (ageDays / 365.2425).toFixed(2).replace(/^-(0\.00)$/, '$1') : '';
+	const age = ageText ? `${ageText} 岁` : '';
 	const when = m.progressedDate && m.progressedDate.datetime ? `推运时刻 ${`${m.progressedDate.datetime}`.replace(/(\d{1,2}:\d{2}):\d{2}(\.\d+)?$/, '$1')}` : '';   // 去秒(到分钟):标题行不折两行;不按位置截(公元前日期带负号)
 	const rate = METHOD_RATE_NOTE[m.method];
 	return (

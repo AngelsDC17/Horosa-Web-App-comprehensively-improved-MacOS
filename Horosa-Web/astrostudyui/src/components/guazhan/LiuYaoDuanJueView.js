@@ -44,7 +44,8 @@ export function Card({ title, children }){
 function Row({ k, v }){
 	return (
 		<div style={{ display: 'flex', padding: '3px 0' }}>
-			<div style={{ width: 108, flex: '0 0 auto', color: C.label, fontWeight: 600 }}>{k}</div>
+			{/* 名列宽:中文 108px;英文名(Day Stem: Lu, Horse, Birth…)由英文样式表放宽 */}
+			<div style={{ width: 'var(--horosa-ly-row-label-w, 108px)', flex: '0 0 auto', color: C.label, fontWeight: 600 }}>{k}</div>
 			<div style={{ flex: 1 }}>{v}</div>
 		</div>
 	);
@@ -126,7 +127,7 @@ export default function LiuYaoDuanJueView({ analysis, ctx }){
 						{ tier: '日建', sub: '一日之君', zhi: env.riZhi, poName: '日破', po: env.riPo, note: '日下暗中之应' },
 					].map((t) => (
 						<div key={t.tier} style={{ border: `1px solid ${C.line}`, borderRadius: 10, padding: '8px 6px 7px', textAlign: 'center', background: C.accentSoft }}>
-							<div style={{ fontSize: 11, color: C.muted, marginBottom: 2 }}>{t.tier}<span style={{ opacity: 0.7 }}>·{t.sub}</span></div>
+							<div style={{ fontSize: 11, color: C.muted, marginBottom: 2 }}>{t.tier}<span className='horosa-ly-tier-sub' style={{ opacity: 0.7 }}><span className='horosa-ly-tier-dot'>·</span>{t.sub}</span></div>
 							<div style={{ fontSize: 19, fontWeight: 700, color: C.accent, lineHeight: 1.15 }}>{t.zhi || '—'}</div>
 							<div style={{ fontSize: 11, color: C.danger, marginTop: 3 }}>{t.poName} {t.po || '—'}</div>
 							{t.note ? <div style={{ fontSize: 10, color: C.muted, marginTop: 3, lineHeight: 1.3 }}>{t.note}</div> : null}

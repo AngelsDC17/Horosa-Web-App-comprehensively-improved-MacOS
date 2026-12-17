@@ -71,7 +71,7 @@ class AstroPlanet extends Component{
 			<span>
 				<span style={{fontFamily: AstroConst.AstroFont}}>{one.label}</span>
 				{one.info ? <span style={{fontFamily: AstroConst.NormalFont}}>{`(${one.info})`}</span> : null}
-				<span data-horosa-i18n="astropt" style={{fontFamily: AstroConst.NormalFont}}>{`(${AstroText.AstroTxtMsg[objid] || objid})`}</span>
+				<span className="horosa-astropt-name" data-horosa-i18n="astropt" style={{fontFamily: AstroConst.NormalFont}}>{`(${AstroText.AstroTxtMsg[objid] || objid})`}</span>
 			</span>
 		);
 		return this.withPlanetMeaning(titleNode, objid);

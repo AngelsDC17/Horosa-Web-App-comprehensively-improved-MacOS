@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { Row, Col } from 'antd';
-import { isUiEnglish } from '../../utils/uiEnglish';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import { XQButton as Button, XQInputNumber as InputNumber, XQSelect as Select } from '../xq-ui';
 
 // 年月日四列各需 ≈67px("2026"+内衬+箭头),小于 270px 的行折成两列;zoom=1 的 276px 侧栏仍四列、零改动。
@@ -660,9 +660,12 @@ class DateTimeSelector extends Component{
 			}catch(e){ this._narrowRO = null; }
 		}
 		this.syncNarrow();
+		// 中英的折行宽度不同:换语言时行宽没变,尺寸观察不触发,得自己再判一次
+		this._offUiScript = subscribeUiScript(this.syncNarrow);
 	}
 
 	componentWillUnmount(){
+		if(this._offUiScript){ this._offUiScript(); this._offUiScript = null; }
 		if(this._narrowRO){ try{ this._narrowRO.disconnect(); }catch(e){ /* ignore */ } this._narrowRO = null; }
 		this._unmounted = true;
 		this.scrubDetach();

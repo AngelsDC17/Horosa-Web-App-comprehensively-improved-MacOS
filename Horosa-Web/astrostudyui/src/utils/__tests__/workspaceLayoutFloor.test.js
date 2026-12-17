@@ -494,6 +494,21 @@ describe('⑤″ 加量控制器在真 DOM 桩上收敛、定死的盘不失控'
 		for(let i = 0; i < 60; i += 1){ F.runChartTextFloorNow(); }
 		expect(r.extra()).toBeLessThan(200);
 	});
+	test('切到英文(盘里字更小)再切回中文:加量与从没切过时相同,不留英文小字的记忆;简繁之间不重来', () => {
+		const r = rig(0.3);
+		const settleAll = ()=>{ for(let i = 0; i < 40; i += 1){ F.runChartTextFloorNow(); } };
+		const say = (mode)=>F.resetChartTextFloorForScript({ detail: { mode } });
+		settleAll();
+		const before = r.extra();
+		expect(before).toBeGreaterThan(0);
+		say('hant');
+		expect(r.extra()).toBe(before);
+		const t = document.querySelector('svg text');
+		say('en'); t.style.fontSize = '9px'; settleAll();
+		expect(r.extra()).toBeGreaterThan(before + 20);
+		say('hans'); t.style.fontSize = '13.4px'; settleAll();
+		expect(r.extra()).toBe(before);
+	});
 	test('加量改动后不到 400ms 不判定死(版面要经事件 → 高度派发 → 重渲染才跟上);到点后照判', () => {
 		Date.now.mockImplementation(()=>(clock += 50));   // 每拍只过 50ms:一直在「等版面跟上」窗口里
 		const r = rig(0);

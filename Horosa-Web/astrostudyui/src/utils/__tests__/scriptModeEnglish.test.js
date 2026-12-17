@@ -127,6 +127,24 @@ describe('英文档:换字与复原', ()=>{
 	});
 });
 
+describe('从英文换回:表格重新量高', ()=>{
+	it('离开英文时标记加过、量完即撤;简繁互换不加', async ()=>{
+		const seen = [];
+		const mo = new MutationObserver((l)=>l.forEach((m)=>seen.push(m.attributeName)));
+		mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-horosa-relayout'] });
+		await applyScriptMode(SCRIPT_HANT);
+		await applyScriptMode(SCRIPT_HANS);
+		await new Promise((r)=>setTimeout(r, 0));
+		expect(seen).toEqual([]);
+		await applyScriptMode(UI_EN);
+		await applyScriptMode(SCRIPT_HANS);
+		await new Promise((r)=>setTimeout(r, 0));
+		expect(seen.length).toBeGreaterThan(0);
+		expect(document.documentElement.hasAttribute('data-horosa-relayout')).toBe(false);
+		mo.disconnect();
+	});
+});
+
 describe('英文档:检索口径与简体档相同', ()=>{
 	it('不当作繁体:不做简繁归一', async ()=>{
 		await applyScriptMode(UI_EN);
@@ -157,7 +175,7 @@ describe('存储与开机回放', ()=>{
 		expect(document.getElementById('s').textContent).toBe('Settings');
 	});
 
-	it('帮助手册对照后台加载:不挡切换;到了之后页面再过一遍,手册里的字换上', async ()=>{
+	it('帮助手册对照迟迟不到:先换字,不一直挡着;到了之后页面再过一遍,手册里的字换上', async ()=>{
 		let help = {};
 		let release;
 		__setEnConverterForTest(null);
@@ -176,6 +194,23 @@ describe('存储与开机回放', ()=>{
 		expect(document.getElementById('h').textContent).toBe('One line of the manual');
 		await setScriptMode(SCRIPT_HANS);
 		expect(document.getElementById('h').textContent).toBe('手册里的一句说明');
+	});
+
+	it('帮助手册对照到了才换字:同一段字第一次切英文和以后切,译文一样', async ()=>{
+		let help = {};
+		__setEnConverterForTest(null);
+		__setEnConverterLoaderForTest(()=>Promise.resolve({
+			toEn: (s)=>{ const t = `${s}`.trim(); return Object.prototype.hasOwnProperty.call(help, t) ? help[t] : (t === '朔 · 新月' ? 'New Moon · New Moon' : s); },
+			setHelpTable: (t)=>{ help = t || {}; },
+		}));
+		__setEnHelpLoaderForTest(()=>new Promise((r)=>setTimeout(()=>r({ default: { '朔 · 新月': 'New Moon' } }), 60)));
+		document.body.innerHTML = '<span id="a">朔 · 新月</span>';
+		await setScriptMode(UI_EN);
+		const first = document.getElementById('a').textContent;
+		await setScriptMode(SCRIPT_HANS);
+		await setScriptMode(UI_EN);
+		expect(first).toBe('New Moon');
+		expect(document.getElementById('a').textContent).toBe(first);
 	});
 
 	it('对照加载失败:留在简体,不写存储', async ()=>{
@@ -229,7 +264,7 @@ describe('对照器 toEn', ()=>{
 		expect(toEn('农历11月4日')).toBe('Lunar 11th Month, Day 4');
 		expect(toEn('农历13月4日')).toBe('农历13月4日');
 		expect(toEn('2026年12月12日12时')).toBe('2026-12-12 12:00');
-		expect(toEn('出生后8年1个月20天起运')).toBe('Luck starts 8 yr 1 mo 20 d after birth');
+		expect(toEn('出生后8年1个月20天起运')).toBe('Luck starts 8\u00a0yr 1\u00a0mo 20\u00a0d after birth');
 		expect(toEn('出生后起运')).toBe('出生后起运');
 		expect(toEn('大雪后第6天')).toBe('Day 6 after Major Snow');
 		expect(toEn('某某后第6天')).toBe('某某后第6天');
@@ -340,10 +375,10 @@ describe('对照器 toEn', ()=>{
 		expect(toEn('宝剑侍从♠♠', 'tarot')).toBe('宝剑侍从♠♠');
 		// 六壬干支关系 / 三传连写;太乙内外宫击与提挟(繁体写法按简体再查);塔罗计数;易卜旺相
 		expect(toEn('丑克癸', 'liureng')).toBe('Chou controls Gui');
-		expect(toEn('三传丑→寅→卯尽入四课上神', 'liureng')).toBe("Three Transmissions Chou→Yin→Mao all among the Four Lessons' upper spirits");
+		expect(toEn('三传丑→寅→卯尽入四课上神', 'liureng')).toBe("Three Transmissions Chou→Yin→Mao all among the Four Prognostications' upper spirits");
 		expect(toEn('丑克癸', 'astrochart')).toBe('丑克癸');
 		expect(toEn('始擊內宮擊', 'taiyi')).toBe('Shi Ji strikes Tai Yi from the inner palace');
-		expect(toEn('客大將與客參將提太乙', 'taiyi')).toBe('Guest Great General and Guest Aide General flank Tai Yi');
+		expect(toEn('客大將與客參將提太乙', 'taiyi')).toBe('Guest Great General and Guest Lieutenant flank Tai Yi');
 		expect(toEn('陰遁六十二局', 'taiyi')).toBe('Yin Dun Ju 62');
 		expect(toEn('7驚', 'taiyi')).toBe('7驚');
 		expect(toEn('逆位0', 'tarot')).toBe('Reversed 0');
@@ -429,6 +464,20 @@ describe('对照器 toEn', ()=>{
 		expect(toEn('福点左90°')).toBe('Fortune sinister 90°');
 		expect(toEn('偏左30°')).toBe('偏左30°');
 		expect(toEn('自由光+5')).toBe('Free of the beams +5');
+		// 同字两义按页取:七政的月限是行限,占星行星卡里的是月相;印占的危宿是九宿之一,别处是二十八宿
+		expect(toEn('月限', 'guolao')).toBe('Monthly Limit');
+		expect(toEn('月限', 'astrochart')).toBe('Moon phase');
+		expect(toEn('大格', 'liureng')).toBe('Major Patterns');
+		expect(toEn('大格', 'dunjia')).toBe('Da Ge');
+		expect(toEn('上元', 'dunjia')).toBe('Upper Epoch');
+		expect(toEn('上元', 'fengshui')).toBe('Upper Era');
+		expect(toEn('独星', 'babylon auxchart')).toBe('Single Star');
+		expect(toEn('贵人临门：子', 'liureng')).toBe('Gui Ren at the door: Zi');
+		expect(toEn('命宫', 'ringpalace guolao')).toBe('Life');
+		expect(toEn('危宿吉', 'calendar')).toBe('Wei Mansion (Favorable)');
+		expect(toEn('2–12 岁', 'guolao')).toBe('Ages 2–12');
+		expect(toEn('年长:365.25 日/年(全大运族统一取用)', 'indiachart')).toContain('365.25 days/yr');
+		expect(toEn('Alcabitus', 'astrochart')).toBe('Alcabitius');
 		expect(toEn('设置。显示')).toBe('Settings. Display');
 	});
 
@@ -551,7 +600,7 @@ describe('英文档:页面分区与符号字体', ()=>{
 		expect(toEn('太阳', 'astrochart')).toBe('Sun');   // 区内没有的落回全站对照
 		expect(toEn('三分', 'astrochart')).toBe('Triplicity');   // 西洋页庙旺表里是三分性
 		expect(toEn('三分·右', 'aspect')).toBe('Trine · dexter');   // 相位写法里是 120° 三分相
-		expect(toEn('庙·有情', 'astrochart')).toBe('Domicile · With favor');   // 逐段也先查分区
+		expect(toEn('庙·有情', 'astrochart')).toBe('Domicile · Concordant');   // 逐段也先查分区
 	});
 
 	it('译出英文的字落在占星符号字体里:元素换回正文字体;切回简体摘掉', async ()=>{
@@ -770,6 +819,40 @@ describe('英文档:一行字夹着行内元素,整行再对一次', ()=>{
 		expect(readOriginalText(r, (x)=>x.textContent)).toBe('微段:白羊第 7 段 → 微宫 巨蟹');
 		await applyScriptMode(SCRIPT_HANS);
 		expect(Array.from(r.childNodes).map((n)=>n.textContent)).toEqual(['微段:', '白羊', '第 ', '7', ' 段 → 微宫 ', '巨蟹']);
+	});
+
+	it('标签与取值各包一个行内标签:英文冒号后补一格,切回逐字复原', async ()=>{
+		__setEnConverterForTest((x)=>({ '农历:': 'Lunar Calendar:', '2026年': '2026' }[x] || x));
+		document.body.innerHTML = '<div id="r"><span>农历:</span><span>2026年</span></div>';
+		const r = document.getElementById('r');
+		await applyScriptMode(UI_EN);
+		expect(r.textContent).toBe('Lunar Calendar: 2026');
+		await applyScriptMode(SCRIPT_HANS);
+		expect(r.innerHTML).toBe('<span>农历:</span><span>2026年</span>');
+	});
+
+	it('新插进来的控件随即补了读屏名(同一批变动):切回仍是中文', async ()=>{
+		__setEnConverterForTest((x)=>({ '搜索': 'Search', '清空': 'Clear' }[x] || x));
+		document.body.innerHTML = '<div id="r"></div>';
+		await applyScriptMode(UI_EN);
+		const btn = document.createElement('button');
+		document.getElementById('r').appendChild(btn);
+		btn.setAttribute('aria-label', '搜索');
+		btn.setAttribute('title', '搜索');
+		btn.setAttribute('title', '清空');
+		await flush();
+		expect([btn.getAttribute('aria-label'), btn.getAttribute('title')]).toEqual(['Search', 'Clear']);
+		await applyScriptMode(SCRIPT_HANS);
+		expect([btn.getAttribute('aria-label'), btn.getAttribute('title')]).toEqual(['搜索', '清空']);
+	});
+
+	it('取值比标签晚到:冒号后照样有一格', async ()=>{
+		__setEnConverterForTest((x)=>({ '农历:': 'Lunar Calendar:', '2026年': '2026' }[x] || x));
+		document.body.innerHTML = '<div id="r"><span>农历:</span><span id="v"></span></div>';
+		await applyScriptMode(UI_EN);
+		document.getElementById('v').textContent = '2026年';
+		await flush();
+		expect(document.getElementById('r').textContent).toBe('Lunar Calendar: 2026');
 	});
 
 	it('英文把行内元素换了位置:放不回原来的节点,不采用', async ()=>{

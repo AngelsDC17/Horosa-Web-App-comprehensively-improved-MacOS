@@ -113,7 +113,7 @@ export default function QuickDockCustomize({ kind, open, onClose, afterClose }){
 					<h4 id="qdc-pool">可以放的{full ? <small>已放满,先拿掉一个</small> : null}</h4>
 					{catalog.map((g)=>(
 						<div key={g.title} className="quick-dock-customize-group">
-							<div className="quick-dock-customize-group-title">{g.title}</div>
+							<div className="quick-dock-customize-group-title" data-horosa-i18n="nav">{g.title}</div>
 							<div className="quick-dock-customize-pool">
 								{g.items.map((it, gi)=>{
 									const placed = list.indexOf(it.id) >= 0;

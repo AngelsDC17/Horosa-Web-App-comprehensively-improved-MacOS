@@ -21,7 +21,7 @@ import {
 	matchAcrossScripts, indexAcrossScripts, equalsAcrossScripts, queryVariantsAcrossScripts,
 } from './scriptConvert/scriptMatch';
 import { spanAcrossScripts, mapUnitIndexBetween } from './scriptConvert/scriptMatch';
-import { GLYPH_PAGES, GLYPH_SCOPE } from './scriptConvert/enGlyphText';
+import { BOARD_SCOPE, GLYPH_PAGES, GLYPH_SCOPE } from './scriptConvert/enGlyphText';
 
 export const SCRIPT_HANS = 'hans';
 export const SCRIPT_HANT = 'hant';
@@ -146,13 +146,16 @@ export function ensureScriptConverter(){
 
 const importEnConverter = ()=>import(/* webpackChunkName: "ui-en" */ './scriptConvert/enConverter');
 let enConverterLoader = importEnConverter;
-// 帮助手册对照量大,单独一块:英文对照到了之后后台再取,不挡切换;取到时英文档已开着就把页面再过一遍(手册里没换上的字这时换上)
+// 帮助手册对照量大,单独一块。它也是全站对照的最后一层(见 enConverter 的 exact),所以等它到了再换字:
+// 先换再补的话,同一段字第一次切英文按逐段拼的译法、以后按整段的译法,两次不一样,行高也跟着变。
+// 与英文对照同时开始取(都是本机文件);迟迟不到就先换字,到了再把页面过一遍(手册里没换上的字这时换上)
 const importEnHelp = ()=>import(/* webpackChunkName: "ui-en-help" */ './scriptConvert/en/help.json');
 let enHelpLoader = importEnHelp;
 let enHelpLoading = null;
-function loadEnHelp(m){
-	if(enHelpLoading || !m || typeof m.setHelpTable !== 'function'){ return; }
-	enHelpLoading = enHelpLoader().then((t)=>{
+const EN_HELP_WAIT_MS = 2000;
+function loadEnHelp(m, table){
+	if(enHelpLoading || !m || typeof m.setHelpTable !== 'function'){ return enHelpLoading || Promise.resolve(); }
+	enHelpLoading = (table || enHelpLoader()).then((t)=>{
 		m.setHelpTable((t && t.default) || t);
 		runFailed = new WeakMap();   // 手册对照到了:先前整句没对上的重试
 		if(active && displayMode === UI_EN && typeof document !== 'undefined' && document.documentElement){
@@ -160,12 +163,16 @@ function loadEnHelp(m){
 			extraDocs.forEach((d)=>{ try{ convertSubtree(d.documentElement); }catch(_){ /* 文档已卸载 */ } });
 		}
 	}).catch(()=>{ enHelpLoading = null; });
+	return enHelpLoading;
 }
 function loadEnConverter(){
 	if(enConvert){ return Promise.resolve(enConvert); }
 	if(!enLoading){
+		const table = enHelpLoader();
+		table.catch(()=>{ /* 由 loadEnHelp 收 */ });
 		enLoading = enConverterLoader()
-			.then((m)=>{ enConvert = (m && (m.toEn || m.default)) || null; loadEnHelp(m); return enConvert; })
+			.then((m)=>Promise.race([loadEnHelp(m, table), new Promise((r)=>setTimeout(r, EN_HELP_WAIT_MS))]).then(()=>m))
+			.then((m)=>{ enConvert = (m && (m.toEn || m.default)) || null; return enConvert; })
 			.catch((e)=>{ enLoading = null; throw e; });
 	}
 	return enLoading;
@@ -229,7 +236,9 @@ function i18nScopeOf(el){
 	const sc = baseScopeOf(el);
 	if(!sc){ return sc; }
 	const pages = sc.split(/\s+/);
-	return pages.some((p)=>GLYPH_PAGES.indexOf(p) >= 0) && !el.closest(GLYPH_FACE_SELECTOR) ? `${sc} ${GLYPH_SCOPE}` : sc;
+	if(!pages.some((p)=>GLYPH_PAGES.indexOf(p) >= 0)){ return sc; }
+	if(!el.closest(GLYPH_FACE_SELECTOR)){ return `${sc} ${GLYPH_SCOPE}`; }
+	return pages.indexOf('zeri') >= 0 ? `${sc} ${BOARD_SCOPE}` : sc;
 }
 function baseScopeOf(el){
 	if(!el || typeof el.closest !== 'function'){ return undefined; }
@@ -284,7 +293,13 @@ function spaceAtSeams(node, v, out){
 	// 「57'；」单独包在 span 里、span 后面才是「in ♄ bounds」:本节点没有兄弟,但标点后的空格要留,否则粘成「57';in」
 	const keepPunctSpace = !next && /[;,:] $/.test(s) && !node.nextSibling && node.parentElement
 		&& !SEAM_BLOCK.has(node.parentElement.tagName) && /^[A-Za-z0-9(\[“‘㐀-鿿]/.test(seamText(node.parentElement.nextSibling));
-	if(!keepPunctSpace && /\s$/.test(s) && !/\s$/.test(v) && (!next || SEAM_PUNCT_START.test(next[0]))){ s = s.replace(/\s+$/, ''); }
+	// 「<span>农历:</span><span>2026年…</span>」:标签与取值各包一个行内标签,冒号后补一格(弹性布局里行尾空格不占位,不影响已有间距)
+	const labelNext = !node.nextSibling && node.parentElement && !SEAM_BLOCK.has(node.parentElement.tagName) ? node.parentElement.nextSibling : null;
+	// 取值常比标签晚到:右邻是还空着的行内标签也先补上
+	const labelColon = !next && /[:：]$/.test(v) && /:$/.test(s) && !!labelNext
+		&& (/^[A-Za-z0-9([“‘㐀-鿿]/.test(seamText(labelNext)) || (labelNext.nodeType === 1 && labelNext.tagName === node.parentElement.tagName && !labelNext.textContent));
+	if(labelColon){ s = `${s} `; }
+	else if(!keepPunctSpace && /\s$/.test(s) && !/\s$/.test(v) && (!next || SEAM_PUNCT_START.test(next[0]))){ s = s.replace(/\s+$/, ''); }
 	const prev0 = seamText(seamNeighbor(node, 'prev'));
 	if(/^\s/.test(s) && !/^\s/.test(v) && (!prev0 || SEAM_OPEN_END.test(prev0.slice(-1)))){ s = s.replace(/^\s+/, ''); }
 	if(next && !/\s$/.test(v) && SEAM_WORD.test(s.slice(-1)) && (SEAM_WORD_START.test(next[0]) || SEAM_CJK.test(next[0]))){ s = `${s} `; }
@@ -624,7 +639,19 @@ function clearGlyphFontGuards(){
 	});
 }
 
+// 观察者这一批里已按此刻的值处理过的属性:同批后面的旧记录不再处理,否则刚写上的译文会被当成新原文,切回中文也带着英文
+let batchAttrs = null;
+function attrDone(el, name){
+	const set = batchAttrs && batchAttrs.get(el);
+	return !!(set && set.has(name));
+}
+
 function convertAttr(el, name, fresh){
+	if(batchAttrs){
+		let set = batchAttrs.get(el);
+		if(!set){ set = new Set(); batchAttrs.set(el, set); }
+		set.add(name);
+	}
 	const v = el.getAttribute(name);
 	let map = attrRec.get(el);
 	const rec = map ? map[name] : null;
@@ -706,11 +733,14 @@ function handleRecords(records){
 function handleBatch(records){
 	const doneText = new Set();     // 同一批里同一节点只按它此刻的值处理一次
 	const outerDone = batchDone;
+	const outerAttrs = batchAttrs;
 	batchDone = doneText;
+	batchAttrs = new Map();
 	try{
 		handleBatchRecords(records, doneText);
 	}finally{
 		batchDone = outerDone;
+		batchAttrs = outerAttrs;
 	}
 }
 
@@ -744,7 +774,7 @@ function handleBatchRecords(records, doneText){
 				else if(!skippedElement(el)){ convertSubtree(el); }
 				continue;
 			}
-			if(!attrsSkipped(el)){
+			if(!attrsSkipped(el) && !attrDone(el, name)){
 				if(name === 'value'){
 					if(el.tagName === 'INPUT' && VALUE_INPUT_TYPES[`${el.type}`.toLowerCase()]){ convertAttr(el, 'value', true); }
 				}else{
@@ -909,6 +939,76 @@ function broadcast(mode, extra){
 	}catch(_){ /* noop */ }
 }
 
+// 中英互换后让表格重新量一次高:英文折行多、表格行被撑高,换回中文时 WebKit 留着旧行高不收(DOM 一字不差,
+// 表格下面的内容却比没切过时低几像素)。给根元素加一下标记(样式里表格下内边距 1px)、量一次、再撤掉即可;
+// 只加 1px 再撤,滚动位置不动。盘与页面收到通知后会再画一遍,所以过一会儿再量一次。
+const RELAYOUT_ATTR = 'data-horosa-relayout';
+const RELAYOUT_AGAIN_MS = 400;
+let relayoutTimer = null;
+function relayoutTablesOnce(){
+	const root = typeof document === 'undefined' ? null : document.documentElement;
+	if(!root){ return; }
+	// 重排期间短暂不显示的板块会丢滚动位置:先记下,排完放回
+	const scrolled = Array.from(document.querySelectorAll('.horosa-kinastro-board, .horosa-kinastro-board *'))
+		.filter((el)=>el.scrollTop || el.scrollLeft).map((el)=>[el, el.scrollTop, el.scrollLeft]);
+	root.setAttribute(RELAYOUT_ATTR, '1');
+	void root.offsetHeight;
+	root.removeAttribute(RELAYOUT_ATTR);
+	void root.offsetHeight;
+	scrolled.forEach(([el, top, left])=>{ el.scrollTop = top; el.scrollLeft = left; });
+}
+function relayoutTables(){
+	relayoutTablesOnce();
+	if(relayoutTimer){ clearTimeout(relayoutTimer); }
+	relayoutTimer = setTimeout(()=>{ relayoutTimer = null; relayoutTablesOnce(); }, RELAYOUT_AGAIN_MS);
+}
+
+// 中英互换后把页签条放回原来的位置:英文页签长、会自己滚一段让当前页签露出来,换回中文后停在半路。
+// 每一条记「哪一档、停在哪个页签、偏移多少」;回到同一档、页签没换过,就放回那一次的偏移。
+// 偏移在页签条组件自己的状态里,经它认的滚轮事件改(会按可滚范围收住);等它按新字宽量完再放,所以放两次。
+const TAB_LIST = '.ant-tabs-nav > .ant-tabs-nav-wrap > .ant-tabs-nav-list';
+const TAB_RESTORE_MS = [120, 450];
+const tabStrips = new WeakMap();
+let tabTimers = [];
+function tabStripState(list){
+	const m = /translate\(\s*(-?[\d.]+)px\s*,\s*(-?[\d.]+)px\s*\)/.exec(list.style.transform || '');
+	const tabs = Array.from(list.children).filter((el)=>el.classList.contains('ant-tabs-tab'));
+	return { x: m ? Number(m[1]) : 0, y: m ? Number(m[2]) : 0, tab: tabs.findIndex((el)=>el.classList.contains('ant-tabs-tab-active')), count: tabs.length };
+}
+function rememberTabStrips(){
+	const mode = active ? displayMode : SCRIPT_HANS;
+	// 上一次切换还没放完就又切:现在的偏移是半路的,不记
+	const settled = !tabTimers.length;
+	tabTimers.forEach(clearTimeout);
+	tabTimers = [];
+	if(!settled){ return; }
+	Array.from(document.querySelectorAll(TAB_LIST)).forEach((list)=>{
+		const seen = tabStrips.get(list) || {};
+		seen[mode] = tabStripState(list);
+		tabStrips.set(list, seen);
+	});
+}
+function restoreTabStrips(mode){
+	Array.from(document.querySelectorAll(TAB_LIST)).forEach((list)=>{
+		const was = (tabStrips.get(list) || {})[mode];
+		if(!was){ return; }
+		const now = tabStripState(list);
+		if(now.tab !== was.tab || now.count !== was.count || (now.x === was.x && now.y === was.y)){ return; }
+		// 只看自己这一层:页签条可能套在外层竖排页签里
+		const own = list.closest('.ant-tabs');
+		const vertical = !!own && (own.classList.contains('ant-tabs-left') || own.classList.contains('ant-tabs-right'));
+		const delta = vertical ? now.y - was.y : now.x - was.x;
+		if(!delta || typeof WheelEvent !== 'function'){ return; }
+		list.parentElement.dispatchEvent(new WheelEvent('wheel', { deltaX: vertical ? 0 : delta, deltaY: vertical ? delta : 0, bubbles: false, cancelable: true }));
+	});
+}
+function queueTabStrips(mode){
+	tabTimers = TAB_RESTORE_MS.map((ms, i)=>setTimeout(()=>{
+		if(i === TAB_RESTORE_MS.length - 1){ tabTimers = []; }
+		restoreTabStrips(mode);
+	}, ms));
+}
+
 // 结束全部进行中的 withOriginalScript(切换简繁时):暂停计数归零、去掉 keep 类;接着由切换本身整页转换 / 还原
 function releaseAllHolds(){
 	Array.from(holds).forEach((h)=>{ try{ h.release(false); }catch(_){ /* noop */ } });
@@ -921,6 +1021,8 @@ function enableNow(mode){
 	const want = mode === UI_EN ? UI_EN : SCRIPT_HANT;
 	releaseAllHolds();
 	if(active && displayMode === want){ return; }
+	const fromEnglish = active && displayMode === UI_EN;
+	rememberTabStrips();
 	if(active){
 		// 繁体 ↔ 英文:先把原文全部放回,再按新的一档整页转换(两档都从简体原文转,不在转换结果上再转)
 		stopObserver();
@@ -935,11 +1037,15 @@ function enableNow(mode){
 	startObserver();
 	setRootAttrs(want);
 	broadcast(want);
+	queueTabStrips(want);
+	if(fromEnglish){ relayoutTables(); }
 }
 
 function disableNow(){
 	releaseAllHolds();
 	if(!active){ setRootAttrs(SCRIPT_HANS); return; }
+	const fromEnglish = displayMode === UI_EN;
+	rememberTabStrips();
 	stopObserver();
 	active = false;
 	displayMode = SCRIPT_HANS;
@@ -947,6 +1053,8 @@ function disableNow(){
 	unpatchCanvas();
 	setRootAttrs(SCRIPT_HANS);
 	broadcast(SCRIPT_HANS);
+	queueTabStrips(SCRIPT_HANS);
+	if(fromEnglish){ relayoutTables(); }
 }
 
 // 应用模式(不写存储);回 Promise<实际模式>。转换器加载失败 → 留在简体,不遮页面,并广播实际模式(菜单文字跟着对)。

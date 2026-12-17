@@ -6,12 +6,15 @@
 /* eslint-disable quote-props */
 // 星盘释义浮窗的长文(AstroMeaningData 两段参考文)逐行对照:浮窗渲染前整行换(见 AstroMeaningPopover),键是原文一行
 import ASTRO_MEANING_LINES from './en/astroMeaning.json';
-import { BRANCH_PY, ELEM5_EN, TY_GOD12, HEX_PY } from './catalog/common';
+import { BRANCH_PY, ELEM5_EN, TY_GOD12, HEX_PY, MANSION_LINES } from './catalog/common';
 export { PATTERN_MISS } from './catalog/common';
 export { TPL_MAPS, TEMPLATES } from './catalog/templates';
 export { PATTERNS } from './catalog/patterns';
 
 export const PHRASES = {
+	...MANSION_LINES,
+	// AI 工具名(能力说明与动作账本里出现)
+	列出界面命令: 'List interface commands', 执行界面命令: 'Run an interface command', 列出当前页控件: 'List controls on this page', 操作当前页控件: 'Operate a control on this page',
 	// 古典页「围攻详断」的短标签(框里一行放得下)
 	'日木制约·凶减半': '☉/♃ restraint · harm halved',
 	// 择日红线标题(整句按「：」切出的前半)与状态词
@@ -43,7 +46,7 @@ export const PHRASES = {
 	'其他': 'Other',
 	'三式': 'San Shi',
 	'六壬': 'Liu Ren',
-	'遁甲': 'Qi Men',
+	'遁甲': 'Dun Jia',
 	'六爻': 'Liu Yao',
 	'太乙': 'Tai Yi',
 	'分至': 'Ingresses',
@@ -356,7 +359,7 @@ export const PHRASES = {
 	'三围': 'Besiegement',
 	'无围攻 / 围荣 / 围耀': 'No besiegement / enclosure',
 	'无围攻/围荣/围耀': 'No besiegement / enclosure',
-	'先验权力': 'A-priori power',
+	'先验权力': 'A priori power',
 	'互容': 'Mutual reception',
 	'接纳': 'Reception',
 	'位于': 'In',
@@ -396,7 +399,7 @@ export const PHRASES = {
 	'单度': 'Monomoiria',
 	'九分': 'Navamsa',
 	'偕日相': 'Heliacal phase',
-	'三分压制': 'Trine overcoming',
+	'三分压制': 'Superior trine',
 	'其它': 'Other',
 	'入相': 'Applying',
 	'离相': 'Separating',
@@ -406,8 +409,8 @@ export const PHRASES = {
 	'行星点': 'Planetary points',
 	'七点': 'Seven lots',
 	'互换': 'Exchange',
-	'无情': 'Without favor',
-	'有情': 'With favor',
+	'无情': 'Discordant',
+	'有情': 'Concordant',
 	'世俗纯粹': 'Worldly pure',
 	'围绕': 'Surrounding',
 	'降·趋近地点': 'Descending · toward perigee',
@@ -419,8 +422,8 @@ export const PHRASES = {
 	'光明·增吉': 'Bright · increases good',
 	'上方': 'Above',
 	'下方': 'Below',
-	'四分压制': 'Square overcoming',
-	'六分压制': 'Sextile overcoming',
+	'四分压制': 'Superior square',
+	'六分压制': 'Superior sextile',
 	'元素': 'Elements',
 	'半球': 'Hemispheres',
 	'气质': 'Temperament',
@@ -449,7 +452,7 @@ export const PHRASES = {
 	'共管三分+十度': 'Participating triplicity + decan',
 	'宫主落座': 'Ruler’s sign',
 	'得时得地': 'In sect & in place',
-	'陷度': 'Debility degree',
+	'陷度': 'Pitted degree',
 	'落此度力弱受损': 'Weak and afflicted in this degree',
 	'落在风象星座中': 'In an air sign',
 	'东升': 'Rising',
@@ -480,7 +483,7 @@ export const PHRASES = {
 	'最终主宰：': 'Final dispositor:',
 	'无（全部成环）': 'None (all in loops)',
 	'互容环：': 'Reception loops:',
-	'整宫星座': 'Whole-sign sign',
+	'整宫星座': 'Sign (whole-sign)',
 	'宫主落宫(整宫)': 'Ruler’s house (whole sign)',
 	'当前分宫制': 'Current house system',
 	'宫头座': 'Cusp sign',
@@ -544,6 +547,9 @@ export const WEST_PLANET_PAGES = ['astrochart', 'auxchart', 'babylon', 'relative
 // 中式各页:「木·火·土」「金、水」是五行(喜用 / 忌 / 生克),不是星名。全站对照里同样写法按行星收(占星页在用),这些页先按五行判
 export const ELEMENT_PAGES = ['bazi', 'ziwei', 'cnyibu', 'liureng', 'guazhan', 'dunjia', 'taiyi', 'sanshiunited', 'cntradition', 'fengshui', 'calendar', 'shusuan'];
 export const ELEMENT_CHARS = ELEM5_EN;
+const EPOCHS = { 上元: 'Upper Epoch', 中元: 'Middle Epoch', 下元: 'Lower Epoch', 三元: 'Three Epochs' };
+const ELEM_PAIRS = {};
+Object.keys(ELEM5_EN).forEach((a)=>Object.keys(ELEM5_EN).forEach((b)=>{ ELEM_PAIRS[`${a}${b}`] = `${ELEM5_EN[a]}-${ELEM5_EN[b]}`; }));
 export const SCOPED = {
 	// 星盘释义浮窗整行对照(只在浮窗渲染时按这个分区查)
 	astromeaning: ASTRO_MEANING_LINES,
@@ -632,11 +638,13 @@ export const SCOPED = {
 		上段: 'upper third', 中段: 'middle third', 下段: 'lower third', 待核: 'unverified',
 	},
 	// 七政四余星盘轮:土子 = 土星 + 子位(同轮其余「土丑 / 木寅 …」已在批次里;「土子」单独是印占的 Gulika,只在印度盘分区)
-	guolao: { 土子: 'Saturn Zi' },
+	// 月限是行限(与大限 / 小限一族);占星页行星卡里的同字说月相
+	guolao: { 土子: 'Saturn Zi', 月限: 'Monthly Limit' },
 	// 东亚页九星气学:本命星是九星的「本命星」,不是占星的本命行星
 	shusuan: { 集: 'Collection' },
 	// 巴比伦盘:星表示意图只画括号前的名字;「老人」在这里是英仙座
 	babylon: {
+		独星: 'Single Star',
 		'王 LUGAL': 'King LUGAL', 膝: 'Knee', 踵: 'Heel', 蟹: 'Crab', 驾: 'Harness',
 		'Erua 之叶': 'Frond of Erua', '大车 MAR.GÍD.DA': 'Wagon MAR.GÍD.DA', '母羊 U₈': 'Ewe U₈', '轭/绳之星': 'Star of the Yoke / Rope', '天车 MAR.GÍD.DA.AN.NA': 'Wagon of Heaven MAR.GÍD.DA.AN.NA', '田/大方': 'Field / Great Square', '疯狗/狼': 'Mad Dog / Wolf',
 		'老人 Perseus': 'Old Man (Perseus)', 老人: 'Old Man', '天牛 Taurus': 'Bull of Heaven (Taurus)', '真牧人 Orion': 'True Shepherd (Orion)', '星团 Pleiades': 'Stars (Pleiades)', 'Anu 道(中/赤道)': 'Path of Anu (middle / equator)', 'Enlil 道(北)': 'Path of Enlil (north)', 'Ea 道(南)': 'Path of Ea (south)',
@@ -698,14 +706,29 @@ export const SCOPED = {
 	liuyaocurrent: { 持世: 'this cast' },
 	qmgod: { 符: 'Zhi Fu', 蛇: 'Teng She', 阴: 'Tai Yin', 合: 'Liu He', 勾: 'Gou Chen', 虎: 'Bai Hu', 雀: 'Zhu Que', 玄: 'Xuan Wu', 地: 'Jiu Di', 天: 'Jiu Tian', 常: 'Tai Chang' },
 	qmstar: { 蓬: 'Tian Peng', 内: 'Tian Rui', 芮: 'Tian Rui', 冲: 'Tian Chong', 辅: 'Tian Fu', 禽: 'Tian Qin', 心: 'Tian Xin', 柱: 'Tian Zhu', 任: 'Tian Ren', 英: 'Tian Ying' },
-	dunjia: { 转宫: 'Turned Palace', 日奇: 'Sun Wonder', 月奇: 'Moon Wonder', 星奇: 'Star Wonder', 吉门: 'Favorable Door', 凶门: 'Unfavorable Door', 五不遇: 'Wu Bu Yu' },
-	qimendoor: { 休: 'Rest Door', 生: 'Life Door', 伤: 'Harm Door', 杜: 'Block Door', 景: 'Scenery Door', 死: 'Death Door', 惊: 'Fear Door', 开: 'Open Door' },
+	dunjia: { ...EPOCHS, 转宫: 'Turned Palace', 日奇: 'Sun Wonder', 月奇: 'Moon Wonder', 星奇: 'Star Wonder', 吉门: 'Favorable Gate', 凶门: 'Unfavorable Gate', 五不遇: 'Wu Bu Yu' },
+	qimendoor: { 休: 'Rest Gate', 生: 'Life Gate', 伤: 'Harm Gate', 杜: 'Block Gate', 景: 'Scenery Gate', 死: 'Death Gate', 惊: 'Fear Gate', 开: 'Open Gate' },
 	// 印度盘月宿档案:五大与人生四目标(同页的水 / 火是星名简称,另开一张表)
 	nakshatra: { 地: 'Earth', 水: 'Water', 火: 'Fire', 风: 'Air', 空: 'Ether', 乙太: 'Ether', 法: 'Dharma', 利: 'Artha', 欲: 'Kama', 解脱: 'Moksha', 阳: 'Male', 阴: 'Female', 中: 'Neutral' },
-	aianalysis: { 开: 'On', 关: 'Off' },
+	aianalysis: { 开: 'On', 关: 'Off', 状态: 'Status' },   // 输入框工具栏的「状态」展开钮(模型 / 用量 / 上下文一览)
 	mingother: { 本命星: 'Natal Star', 月命星: 'Monthly Star' },
+	kincorner: { 身: 'Body', 胎: 'Tai' },   // 盘格角上的小标记,位置只够一个短词
+	// 两字五行(神易数四柱「乙丑 · 木土」):逐字写成 Wood-Earth;不标这个分区时「木土」是七政的木星 · 土星
+	elempair: ELEM_PAIRS,
+	xuanshi: { 太白: 'Venus' },   // 史书天象里说的是金星(奇门、占断里的太白是凶格 / 神煞名)
 	// 择日方案:方案名
-	zeri: { 方案名: 'Scheme Name' },
+	// 风水的有情 / 无情说山水朝抱与否;占星页的同字说联结两端同界与否(Concordant / Discordant)
+	fengshui: { 有情: 'With favor', 无情: 'Without favor' },
+	// 圆盘宫名环一格只有 30°:命宫在环上写短名,别处仍作 Life Palace
+	ringpalace: { 命宫: 'Life' },
+	// 印占页的月宿 = Nakshatra;年长单位「日/年」是天数,不是太阳
+	// 六壬的大格 / 小局是两层格局;奇门的「大格」是一个格名(庚加癸),仍作 Da Ge
+	liureng: { 大格: 'Major Patterns' },
+	// 奇门 / 太乙的上中下元是 Epoch;风水三元九运作 Era(总表)
+	taiyi: { ...EPOCHS },
+	sanshiunited: { ...EPOCHS },
+	indiachart: { 月宿: 'Moon’s Nakshatra', 起点宿: 'Starting Nakshatra', '日/年': 'days/yr', '日/年(全大运族统一取用)': 'days/yr (used by all Dasha systems)' },
+	zeri: { 方案名: 'Scheme Name', 冥: 'Pluto' },
 	// 典籍阅读状态栏
 	dianji: { 本书断语: 'Judgments in This Book' },
 	// 主限法「向运」顺推 / 逆推勾选

@@ -3,6 +3,8 @@
 // 只有每一段都认得才整串换,认不出一段就整串留原文(古文句子、诗诀不会被拆成半中半英)。
 // 只由 enConverter 在别的对照全都落空、且该节点带 GLYPH_SCOPE 时调用;单字表见下,两字以上先查全站对照。
 export const GLYPH_SCOPE = 'glyphtext';
+// 择日页里嵌的六壬 / 太乙等盘:盘面(svg 里)的单字带这个标记,与单独开那一页一样留原字,不按择日条件拆译
+export const BOARD_SCOPE = 'boardface';
 
 const STEMS = { 甲: 'Jia', 乙: 'Yi', 丙: 'Bing', 丁: 'Ding', 戊: 'Wu', 己: 'Ji', 庚: 'Geng', 辛: 'Xin', 壬: 'Ren', 癸: 'Gui' };
 const BRANCHES = { 子: 'Zi', 丑: 'Chou', 寅: 'Yin', 卯: 'Mao', 辰: 'Chen', 巳: 'Si', 午: 'Wu', 未: 'Wei', 申: 'Shen', 酉: 'You', 戌: 'Xu', 亥: 'Hai' };
@@ -47,7 +49,7 @@ const BY_PAGE = {
 };
 // 只在这一页这样叫的多字名(金函玉镜的门、星逐宫连写:「乾休」「巽軒轅」)
 const WORDS_BY_PAGE = {
-	taiyi: { 門: 'Doors', 星: 'Stars', 太乙: 'Tai Yi', 攝提: 'She Ti', 軒轅: 'Xuan Yuan', 招搖: 'Zhao Yao', 天符: 'Tian Fu', 青龍: 'Qing Long', 咸池: 'Xian Chi', 太陰: 'Tai Yin', 天乙: 'Tian Yi' },
+	taiyi: { 門: 'Gates', 星: 'Stars', 太乙: 'Tai Yi', 攝提: 'She Ti', 軒轅: 'Xuan Yuan', 招搖: 'Zhao Yao', 天符: 'Tian Fu', 青龍: 'Qing Long', 咸池: 'Xian Chi', 太陰: 'Tai Yin', 天乙: 'Tian Yi' },
 	cnyibu: { 無妄: 'Wu Wang', 大過: 'Da Guo', 二十八宿: '28 Mansions', 曜: 'stars' },
 	mingother: { 曜: 'stars', 官星: 'Officer Star' },
 };

@@ -58,7 +58,7 @@ describe('择日条件的英文描述', ()=>{
 	])('描述 %s', (zh, want)=>{ expect(en(zh)).toBe(want); });
 
 	it.each([
-		['2课上子(水)下甲寄寅(木)', '2nd lesson: upper Zi (Water), lower Jia lodged at Yin (Wood)'],
+		['2课上子(水)下甲寄寅(木)', '2nd Prognostication: upper Zi (Water), lower Jia lodged at Yin (Wood)'],
 		['旬首甲子(遁戊)·符头甲子', 'Cycle Head Jia Zi (Dun Wu) · Fu Tou Jia Zi'],
 		['坎1宫=丙、坤2宫=—', 'Kan 1 = Bing, Kun 2 = —'],
 		['冲鼠((甲子)鼠) 煞北', 'Clashes Rat (Jia Zi), Sha North'],

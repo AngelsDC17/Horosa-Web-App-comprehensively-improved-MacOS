@@ -21,7 +21,7 @@
 [![MCP](https://img.shields.io/badge/AI-MCP%20%C2%B7%20CLI%20%C2%B7%20REST-8a8270?style=flat-square)](#mcp)
 [![Stars](https://img.shields.io/github/stars/Horace-Maxwell/Horosa-MacOS?style=flat-square)](https://github.com/Horace-Maxwell/Horosa-MacOS/stargazers)
 
-**[⬇️ Download](https://github.com/Horace-Maxwell/Horosa-MacOS/releases/download/v3.16.1/Horosa-Installer-macos-arm64-offline.pkg)** · **[🖼 Screenshots](#screenshots)** · **[📚 Features](#features)** · [🤖 Use with AI](#mcp) · [📜 All releases](https://github.com/Horace-Maxwell/Horosa-MacOS/releases)
+**[⬇️ Download](https://github.com/Horace-Maxwell/Horosa-MacOS/releases/download/v3.17.0/Horosa-Installer-macos-arm64-offline.pkg)** · **[🖼 Screenshots](#screenshots)** · **[📚 Features](#features)** · [🤖 Use with AI](#mcp) · [📜 All releases](https://github.com/Horace-Maxwell/Horosa-MacOS/releases)
 
 </div>
 
@@ -50,9 +50,19 @@ The goal: **stop hopping between a dozen single-purpose web chart calculators, a
 
 This repository is the macOS delivery of that app: the application source, the shared runtime, the Tauri desktop shell, and the release pipeline that turns all of it into a single `.pkg`.
 
-- **Current version**: 3.16.1 (runtime `3.16.1-runtime1`)
+- **Current version**: 3.17.0 (runtime `3.17.0-runtime1`)
 - **Platform**: macOS 12+ on Apple Silicon (`arm64`) only
+- **Interface**: Simplified Chinese / Traditional Chinese / English
 - **License**: AGPL-3.0-only
+
+### Interface languages
+
+Horosa runs in Simplified Chinese, Traditional Chinese or English. Pick one under **Settings** in the page header; it applies at once and is remembered.
+
+- **The whole app switches**: buttons, explanations, chart labels, the right-hand tabs and the help manual, as well as the system menu bar, system dialogs, and the launch, Preferences and Diagnostics windows.
+- **Terms follow the English literature**: each art uses the names found in its English-language books and scholarship (for example, the eight Gates of Qimen and Taiyi, and the Four Prognostications of Liuren), with one term per concept within an art. The help manual includes a Chinese–English glossary.
+- **Sources stay in the original**: quotations from the classics, historical entries and personal names are shown as written; the seals of named masters keep their characters.
+- **Laid out for English**: label columns, tabs and chart text are sized for English, so nothing wraps mid-word or overflows. The Chinese interfaces are unchanged, and switching back and forth leaves no trace.
 
 ### Screenshots
 
@@ -160,12 +170,14 @@ The strength of this layer is continuity: read a natal chart, walk it forward th
 - **School selector for interpretation**: classic synthesis (default) / support-restrain / pattern / seasonal adjustment / disease-remedy / blind school / Nayin classical.
 - **Reading layers**: life-palace numerology, five-element prosperity, patterns (regular / variant / miscellaneous), three schools of useful god (support-restrain / pattern / seasonal adjustment + disease-remedy / mediation), monthly commander, complete Shensha, nominal / actual age, blind-school structure, Nayin classical plate.
 - **Timing**: major luck / annual / monthly / daily / hourly / minor luck (Cartesian combinations of several period levels); the Shensha panel follows the selected period.
+- **Calibre options**: life-palace method (including the Xingming method, which places the body palace at You), solar terms (as computed, or shifted by latitude), how the birth time is compared with a solar-term boundary (the corrected birth time, or the absolute moment of birth), how the Jianlu and Yangren patterns are set, and how the trigrams are paired with the stems.
 
 #### Ziwei (Purple Star astrology)
 - Twelve-palace natal chart (default output is byte-for-byte stable; any variant switch runs the frontend's local engine as a second path).
 - **Sihua (four transformations) schools**: common Feixing (default base table) / Quanshu lineage / Zhongzhou school / Northern school · general Feixing / Feixing school / Tou school.
 - **Divergence switches**: major-limit span, Tianma basis, star set, three plates, Tianshang / Tianshi (fixed / yin-yang swap), leap month, late Zi hour, year boundary, Huo / Ling (triple-harmony / Southern school), Kong / Jie naming.
 - Heaven / Earth / Human plates, localized patterns (with verdicts / sources / breaking conditions), a long-life label layer.
+- On the Earth and Human plates, the life lord either stays with the Heaven plate (default) or is re-derived from that plate's life palace.
 - **Timing (luck periods)**: major limit / annual (incl. minor limit) / monthly / daily / hourly; stacked Sihua cards up to 3 layers (self-transformation only when no period is selected).
 
 #### Qizheng (Qizheng Siyu / Guolao)
@@ -257,6 +269,16 @@ The Yi and the Three Formulae are more than independent tabs: Sanshi United is a
 - Built on public-domain classics (the Twenty-Four Histories, the Taiping Guangji and others): a compilation of figures, stories, the lineages of the arts and celestial-event records (thousands of events and tens of thousands of observations).
 - An offline historical map of China + a force-directed relationship graph + a chronological timeline, searchable by dynasty / discipline / person; any historical moment can be sent straight into a chart, with the original classical text available for cross-checking.
 
+#### Classics
+- An offline library of 186 classical works on the arts (about 1,700 fascicles, 6.6 million characters). Each work lists its author and period, how complete it is, its base edition and the source of the digital text. Browse it as a bookshelf or a catalogue; books you have opened appear under "Continue reading".
+- The reader shows a fascicle → section outline, keeps interlinear notes and verses laid out as in the original, and links each page number to the scanned base text. Persons, books and terms are marked; you can highlight, annotate and keep notes, and search the whole library or one book.
+- Send any passage to AI analysis as a reference, cited by paragraph number and source (short form, GB/T 7714 or academic footnote), or send a verdict you read straight to Verify.
+
+#### Verify
+- Turn a verdict, from the classics or your own, into a claim — a chart condition and a life outcome — and test it against the built-in celebrity database. Try it on 60 people first to check the criteria, then run the full set.
+- The result is stated in plain words, with the risk ratio and its 95% interval, an exact test's p-value against a fixed threshold, a forest plot by data rating, sex and birth decade, and an evidence chain from casting to verdict that you can recompute step by step.
+- A claim is locked before its first full run, so the criteria are fixed before you see the result; later edits are saved as new versions and kept on record. Changes can be undone, and deleted claims go to a recycle bin.
+
 #### Reference
 - Trigram imagery / the twelve chained palaces / quick Bazi rule lookups; a true-solar-time calculator.
 
@@ -264,6 +286,9 @@ The Yi and the Three Formulae are more than independent tabs: Sanshi United is a
 
 - **Local storage**: chart records and case records are saved locally (tags, snapshots, raw structured backend data), with JSON import / export and full state restore on reopen.
 - **Chart notes** (memo), the charting configuration drawer (aspect selection / orbs / displayed bodies / chart components / chart distribution), and a small-tools drawer.
+- **Command palette and shortcuts**: ⌘K opens a command palette that reaches every page, sub-page and main action; ⌘/ lists the keyboard shortcuts. The system menu uses the same command list.
+- **AI that works the current page** (with Agent Actions on in AI analysis): the assistant can switch pages, change options and cast a chart when you ask; anything that would replace what you are looking at asks first, according to the approval level you set. Deleting, restoring, keys, permissions, import / export and installing updates are left to you.
+- **Readable and reachable**: icon-only buttons are labelled, charts and canvases have text descriptions, the planetarium has a Body List, and pages can be used from the keyboard alone.
 
 ---
 
@@ -271,7 +296,7 @@ The Yi and the Three Formulae are more than independent tabs: Sanshi United is a
 
 Regular users should go straight to the offline installer and open Horosa like any other macOS app.
 
-**[⬇︎ Horosa-Installer-macos-arm64-offline.pkg](https://github.com/Horace-Maxwell/Horosa-MacOS/releases/download/v3.16.1/Horosa-Installer-macos-arm64-offline.pkg)**
+**[⬇︎ Horosa-Installer-macos-arm64-offline.pkg](https://github.com/Horace-Maxwell/Horosa-MacOS/releases/download/v3.17.0/Horosa-Installer-macos-arm64-offline.pkg)**
 
 Best for:
 
@@ -326,6 +351,9 @@ No. Application and runtime updates replace the program and the shared runtime; 
 
 **Is an Intel Mac supported?**
 Not at the moment — the release targets macOS 12+ on Apple Silicon (`arm64`) only.
+
+**Is there an English interface?**
+Yes. Choose English under Settings in the page header: pages, chart labels, the help manual, the system menu and the app's own windows switch to English. Quotations from the classics and historical records stay in the original Chinese.
 
 ---
 

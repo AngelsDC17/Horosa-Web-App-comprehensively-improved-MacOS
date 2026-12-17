@@ -124,7 +124,7 @@ test('择日阿拉伯点的受照段、卜卦恒星行、择日页内嵌的太�
 });
 
 test('金口诀盘行的将神「小吉」是神名,不是吉凶断语;古典页卡片标题用通行名', () => {
-	expect(toEn('天未 · 将小吉 · 神未 · 贵贵人', 'jkplate cnyibu')).toBe('Heaven Wei · General Xiao Ji · Spirit Wei · Gui Shen Noble');
+	expect(toEn('天未 · 将小吉 · 神未 · 贵贵人', 'jkplate cnyibu')).toBe('Heaven Wei · General Xiao Ji · Spirit Wei · Gui Shen Nobleman');
 	expect(toEn('纬照', 'classtitle astrochart')).toBe('Declination Parallels');
 	expect(toEn('医疗', 'classtitle astrochart')).toBe('Medical');
 });

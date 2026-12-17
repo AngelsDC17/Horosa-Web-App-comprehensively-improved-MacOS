@@ -647,7 +647,7 @@ class DunJiaBoard extends Component{
 								</div>
 							) : (
 								<div style={{ marginTop: 6, fontSize: 16, lineHeight: '20px', fontWeight: 700, color: 'var(--horosa-text, #202020)' }}>
-									{pan.juText} 值符:{this.renderQimenHoverInline('star', pan.zhiFu, <span>{pan.zhiFu}</span>, 'qimen_hd_zhifu')} 值使:{this.renderQimenHoverInline('door', pan.zhiShi, <span>{pan.zhiShi}</span>, 'qimen_hd_zhishi')}
+									{pan.juText} <span className='horosa-dunjia-hd-key'>值符:</span>{this.renderQimenHoverInline('star', pan.zhiFu, <span>{pan.zhiFu}</span>, 'qimen_hd_zhifu')} <span className='horosa-dunjia-hd-key'>值使:</span>{this.renderQimenHoverInline('door', pan.zhiShi, <span>{pan.zhiShi}</span>, 'qimen_hd_zhishi')}
 								</div>
 							)}
 							{pan.isJinhan && pan.jinhan ? (

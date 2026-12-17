@@ -3,7 +3,7 @@ import { Button, Card, Checkbox, DatePicker, TimePicker, Drawer, Empty, Input, I
 import moment from 'moment';
 import XQIcon from '../xq-icons';
 import { scriptFilterBy } from '../../utils/scriptMode';
-import { useUiEnglish } from '../../utils/uiEnglish';
+import { subscribeUiScript, useUiEnglish } from '../../utils/uiEnglish';
 import { safeJsonParseFromStorage, safeJsonStringifyToStorage } from '../../utils/safeStorage';
 import { parseQuickDigitsForFormat, pickerDigitsLength, QUICK_DIGITS_ERROR_PREFIX } from '../../utils/quickDateTimeDigits';
 import { pointerLocalRatio } from '../../utils/zoomDomain';
@@ -259,7 +259,13 @@ export function segmentedTrialLevel(el){
 	const had = cl.contains('is-wrapped');
 	const hadSingle = cl.contains('is-wrapped-single');
 	const hadCompact = cl.contains('is-compact');
+	// 英文档放不下时整组换成下拉(见 XQSegmented):试排要回到分段的样子、把下拉撇开,否则「换回分段」的条件比「换成下拉」严,
+	// 结论就取决于先前是什么样(一打开就是英文 = 下拉,从中文切过来 = 分段)
+	const hadSelect = cl.contains('xq-segmented-select-mode');
+	const select = hadSelect ? Array.prototype.find.call(el.children, (c)=>c.classList.contains('xq-segmented-select')) : null;
+	const selectDisplay = select ? select.style.display : '';
 	try{
+		if(hadSelect){ cl.remove('xq-segmented-select-mode'); if(select){ select.style.display = 'none'; } }
 		cl.remove('is-wrapped', 'is-wrapped-single', 'is-compact');
 		if(!segmentedOverflows(el)){ return 0; }
 		cl.add('is-compact');
@@ -271,6 +277,7 @@ export function segmentedTrialLevel(el){
 		cl.toggle('is-wrapped', had);
 		cl.toggle('is-wrapped-single', hadSingle);
 		cl.toggle('is-compact', hadCompact);
+		if(hadSelect){ cl.add('xq-segmented-select-mode'); if(select){ select.style.display = selectDisplay; } }
 	}
 }
 // 档位 → 类名(组件与测试共用):收内衬档只挂 is-compact;折行两档挂 is-wrapped(一项一行再加 is-wrapped-single)
@@ -290,17 +297,6 @@ export function useSegmentedWrap(containerRef, deps = []){
 		const measure = ()=>{
 			const btns = el.querySelectorAll('.ant-radio-button-wrapper');
 			if(!btns.length){ return; }
-			// 已换成下拉(英文档放不下时,见 XQSegmented):各项按单行自然宽隐藏排着,合计放得下一行就换回分段
-			if(el.classList.contains('xq-segmented-select-mode')){
-				const avail = el.getBoundingClientRect().width;
-				if(avail > 0){
-					let sum = 0;
-					btns.forEach((b)=>{ sum += b.getBoundingClientRect().width; });
-					const next = sum <= avail - 1 ? 0 : 2;
-					setWrapped((w)=>(w === next ? w : next));
-				}
-				return;
-			}
 			// 有排版引擎(控件真有布局宽):试排定档
 			if(el.clientWidth > 0){
 				const next = segmentedTrialLevel(el);
@@ -342,9 +338,13 @@ export function useSegmentedWrap(containerRef, deps = []){
 		// 随内容定宽的容器里,外面变宽时控件自己(已折行、按内容定宽)尺寸不变,只看自己就永远等不到「放得下了」:
 		// 连同往上三层祖先一起看;换缩放档时壳会派发 resize。
 		for(let a = el.parentElement, k = 0; a && k < 3 && a !== document.body; a = a.parentElement, k += 1){ ro.observe(a); }
+		// 新挂上的分段先按中文量、随后才换成英文:各项的宽会变,一并看着
+		el.querySelectorAll('.ant-radio-button-wrapper').forEach((b)=>ro.observe(b));
 		const onResize = ()=>measure();
 		window.addEventListener('resize', onResize);
-		return ()=>{ ro.disconnect(); window.removeEventListener('resize', onResize); };
+		// 换显示语言后各项的字长变了,而撑满一行的控件自身宽不变、尺寸观察不触发:得自己再量一次
+		const offScript = subscribeUiScript(onResize);
+		return ()=>{ ro.disconnect(); window.removeEventListener('resize', onResize); offScript(); };
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [containerRef, ...deps]);
 	return wrapped;
@@ -366,7 +366,7 @@ export function XQSegmented({value, options, onChange, className = '', size = 's
 	const folded = wrapped === 1 || wrapped === 2;
 	const sliding = thumb.ready && !folded;
 	// 英文档:一行放不下(要折成两列 / 一项一行)就整组换成单选下拉 —— 英文译名常比中文长两三倍,折行的分段既难读又占高。
-	// 各项照旧排在组里(隐藏、按单行自然宽),供上面的量法判断什么时候又放得下;值与 onChange(e.target.value)口径不变
+	// 各项照旧排在组里(隐藏),供上面的试排判断什么时候又放得下;值与 onChange(e.target.value)口径不变
 	const en = useUiEnglish();
 	const selectMode = en && folded;
 	return (
@@ -927,6 +927,9 @@ function XQTabRailBar({ tabs, activeKey, onSelect, tabsId, extra, style }){
 		let seen = false;
 		const ro = new ResizeObserver(()=>{ if(seen){ reveal(); }else{ seen = true; sync(); } });
 		ro.observe(el);
+		// 页签名换了显示语言会变长变短、折行数跟着变:外框高度不变,内容高度变了,「还有 N 项」得重数
+		const list = el.querySelector('.ant-tabs-nav-list');
+		if(list){ ro.observe(list); }
 		return ()=>ro.disconnect();
 	}, [reveal, sync]);
 	const pick = (tab)=>(e)=>{
