@@ -177,7 +177,7 @@ def check_offline_components(data: dict[str, Any], errors: list[str]) -> None:
         fail(errors, f"offline components notice must not look like the app is ready: {data}")
     if any("is-complete" in step(data, no)["cls"] for no in (2, 3, 4)):
         fail(errors, "offline components notice must not tick the remaining steps")
-    if "本机组件 3.16.1 来自离线包" not in data["sub"]:
+    if "本机组件 3.17.0 来自离线包" not in data["sub"]:
         fail(errors, "offline components notice must keep the offline package component version")
 
 
@@ -304,7 +304,7 @@ def run(url: str, screenshot_dir: pathlib.Path | None) -> list[dict[str, Any]]:
         ("waiting", "window.__horosaProgress(70, '启动本地服务', true)", check_waiting),
         (
             "offline-components",
-            "window.__horosaState({ kind: 'offline_ready', installSource: 'pkg_offline', detail: '当前安装来源：离线安装包。本机组件版本 3.16.1 已可直接使用。' })",
+            "window.__horosaState({ kind: 'offline_ready', installSource: 'pkg_offline', detail: '当前安装来源：离线安装包。本机组件版本 3.17.0 已可直接使用。' })",
             check_offline_components,
         ),
         ("ready", READY_JS, check_ready),

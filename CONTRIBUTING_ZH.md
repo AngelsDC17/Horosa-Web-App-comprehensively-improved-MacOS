@@ -103,6 +103,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 - 能带截图就带截图
 - 检查滚动、空状态、modal overflow
 - 确认 web 和 app 关键流程没有跑偏
+- 任何界面调整都要同时落到简体、繁体、英文三种界面，三种都要看过；新文案要补英文译文，只给英文用的版面调整写在英文作用域的样式里，中文版面保持不变
 
 ### 对 AIAnalysis 改动
 
@@ -124,6 +125,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 - [ ] 已清理 secrets、本地路径和临时文件
 - [ ] 如果流程、契约或开发入口有变化，已同步更新文档
 - [ ] 重要 UI 变化已附截图
+- [ ] 界面改动在简体、繁体、英文三种界面下都检查过。
 - [ ] 涉及 AIAnalysis 契约变化时，已明确写出
 
 ## 敏感区域

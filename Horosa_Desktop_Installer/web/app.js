@@ -108,7 +108,7 @@
   let primaryActionKind = null;
   let retryPending = false;
   let noticeTimer = null;
-  const APP_VERSION = '3.16.1';
+  const APP_VERSION = '3.17.0';
 
   const invoke = window.HorosaShellBridge.invoke;
 

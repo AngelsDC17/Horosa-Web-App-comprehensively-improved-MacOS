@@ -13,6 +13,12 @@ export const TPL_MAPS = {
 };
 
 export const TEMPLATES = [
+	// 外部程序连接的确认说明(工具清单由目录现拼,四段各自成句)
+	['开启后,本机上的外部程序(如 Codex / Claude Code)可通过星阙{0};所有写入只增不删,每个动作记入助手动作账本,{1}。外部客户端另有独立审批档(下方「外部客户端策略」,缺省全自动直接执行),应用内的审批档与类别档不约束它(「按工具名禁用」仍生效)。仅监听本机回环地址,凭令牌访问。', 'Once on, external programs on this computer (such as Codex / Claude Code) can use Horosa to: {0}. Every write only adds, never deletes, and every action goes into the assistant’s action ledger; {1}. External clients have their own approval level (“External client policy” below; fully automatic by default), so the in-app approval levels don’t apply to them (“Block by tool name” still does). The service listens only on this computer’s loopback address and requires a token.'],
+	['读取快照与无头起盘,并可{0}', 'read snapshots and cast charts in the background; {0}'],
+	['{0}(切换界面)', '{0} (changes the screen)'],
+	['{0}(出网,须先开对应开关)', '{0} (uses the internet; turn on the matching switch first)'],
+	['除「{0}」外每个写入都可撤销', 'every write except {0} can be undone'],
 	// 巴比伦本命盘的星位提示:「日 · 天蝎 29.06°」
 	['{0}(记录与实算有系统差)', '{0} (recorded value differs systematically from the computed one)', ['babylon']],
 	['日 · {0} {1}°', 'Sun · {0} {1}°', ['babylon']], ['月 · {0} {1}°', 'Moon · {0} {1}°', ['babylon']], ['水 · {0} {1}°', 'Mercury · {0} {1}°', ['babylon']], ['金 · {0} {1}°', 'Venus · {0} {1}°', ['babylon']], ['火 · {0} {1}°', 'Mars · {0} {1}°', ['babylon']], ['木 · {0} {1}°', 'Jupiter · {0} {1}°', ['babylon']], ['土 · {0} {1}°', 'Saturn · {0} {1}°', ['babylon']],

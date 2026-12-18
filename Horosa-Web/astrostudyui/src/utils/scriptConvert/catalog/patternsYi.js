@@ -35,7 +35,7 @@ export const YI_PATTERNS = [
 	[new RegExp(`^(.+)·(${BOARD_DIR})$`), (m, tr)=>`${need(tr, m[1])} · ${guaDir(m[2])}`, QM_PAGES],
 	[new RegExp(`^(${GUA})([一二三四六七八九])$`), (m)=>`${GUA8_PY[m[1]]} ${cnNum(m[2])}`, QM_PAGES],
 	[/^(阴|阳)遁([一二三四五六七八九])局([上中下])$/, (m)=>`${m[1] === '阴' ? 'Yin' : 'Yang'} Dun Ju ${cnNum(m[2])}, ${ERA[m[3]]}`, QM_PAGES],
-	[/^([一-鿿]{2})([上中下])元$/, (m, tr)=>`${need(tr, m[1])}, ${ERA[m[2]]} Era`, QM_PAGES],
+	[/^([一-鿿]{2})([上中下])元$/, (m, tr)=>`${need(tr, m[1])}, ${ERA[m[2]]} Epoch`, QM_PAGES],
 	[new RegExp(`^年(${ZHI}{2}) 月(${ZHI}{2}) 日(${ZHI}{2}) 时(${ZHI}{2})$`), (m)=>`Year ${gz(m[1])} · Month ${gz(m[2])} · Day ${gz(m[3])} · Hour ${gz(m[4])}`, QM_PAGES],
 	[new RegExp(`^(${GAN}${ZHI})（(阴|阳)盘·冬至后为阳/夏至后为阴）$`), (m)=>`${gz(m[1])} (${m[2] === '阴' ? 'Yin' : 'Yang'} Pan: Yang after the winter solstice, Yin after the summer solstice)`, QM_PAGES],
 	[/^（顺转(\d)宫）$/, (m)=>`(turned forward ${m[1]} palace${m[1] === '1' ? '' : 's'})`, QM_PAGES],
@@ -47,7 +47,7 @@ export const YI_PATTERNS = [
 	[new RegExp(`^以日干 (${GAN})（([木火土金水])）为我$`), (m)=>`Day Stem ${STEM_PY[m[1]]} (${ELEM5_EN[m[2]]}) is the self`],
 	[/^(?:月令[旺相休囚死]|坐[一-鿿]{1,2}|课内生克) [+-]?\d+(?:　(?:坐[一-鿿]{1,2}|课内生克) [+-]?\d+)*$/, (m)=>m[0].split('　').map((x)=>{
 		const q = x.match(/^(月令|坐|课内生克)(.*?) ([+-]?\d+)$/);
-		return `${q[1] === '月令' ? `Month: ${WXQ_EN[q[2]]}` : (q[1] === '坐' ? `Stage: ${need((t)=>STAGE12_EN[t], q[2])}` : 'Within the lesson')} ${q[3]}`;
+		return `${q[1] === '月令' ? `Month: ${WXQ_EN[q[2]]}` : (q[1] === '坐' ? `Stage: ${need((t)=>STAGE12_EN[t], q[2])}` : 'Within the prognostication')} ${q[3]}`;
 	}).join(' · '), YI],
 	[/^如 青\/红\/白$/, ()=>'e.g. green / red / white', YI],
 	[/^如 兔$/, ()=>'e.g. Rabbit', YI],
@@ -67,6 +67,14 @@ export const YI_PATTERNS = [
 	// ── 小成图 ──
 	[new RegExp(`^(用宫伏位不动 → 旁推:)?旁宫(${GUA})\\((\\d)\\)得天盘(${GUA})卦$`), (m)=>`${m[1] ? 'The use palace is in its own seat and does not move → side derivation: ' : ''}side palace ${GUA8_PY[m[2]]} (${m[3]}) holds Heaven-plate ${GUA8_PY[m[4]]}`, YI],
 	[new RegExp(`^(${GUA})宫(${GUA})卦,天地盘相同,伏位不动$`), (m)=>`${GUA8_PY[m[1]]} Palace: ${GUA8_PY[m[2]]}; Heaven and Earth plates are the same, so it stays in its own seat`, YI],
+	// 神易数主客结论「兵强勇捍 - 阴数主凶」(原文两段以「 - 」相连):英文两段之间用破折号,前后两段句式一致
+	[/^(主[将將]威明|兵[强強]勇捍|和) - ([阳陽阴陰])[数數](吉利|主凶)$/, (m)=>{
+		const head = { 主将威明: 'The Commander is mighty and wise', 主將威明: 'The Commander is mighty and wise', 兵强勇捍: 'Strong and valiant troops', 兵強勇捍: 'Strong and valiant troops', 和: 'Evenly matched' }[m[1]];
+		const tail = /[阳陽]/.test(m[2]) ? 'a yang number means good fortune' : 'a yin number means misfortune';
+		return `${head} — ${tail}`;
+	}, YI],
+	// 小成图宫格底行「地震 · 3宫」(地盘卦 · 宫数):整串先认,不让「地震」被当成一个词译成 Earthquake
+	[/^地([乾坎艮震巽离離坤兑兌]) · (\d)宫$/, (m)=>`Earth ${GUA8_PY[m[1]] || GUA8_PY[{ 離: '离', 兌: '兑' }[m[1]]]} · ${m[2]} Palace`, YI],
 	[/^([往來来闢辟闔阖])$/, (m)=>XCT_FORM[m[1]].match(/\((.+)\)/)[1].replace(/^./, (c)=>c.toUpperCase()), ['xct64']],   // 六十四式总表的小格:式名写拼音,全称见上面两行
 	[/^([利亨悔貞贞吝吉凶害])$/, (m)=>XCT_LUCK[m[1]], ['xct64']],
 
@@ -86,8 +94,6 @@ export const YI_PATTERNS = [
 	[/^年立$/, ()=>'Nian Li (Year Position)', YI],
 	[/^断$/, ()=>'Verdict', ['wuzhao']],
 
-	// ── 沈易数主客结果:和 - 阴数主凶 ──
-	[/^和 - (阳数吉利|阴数主凶)$/, (m, tr)=>`evenly matched - ${need(tr, m[1])}`, YI],
 
 	// ── 小六壬(九宫) ──
 	[/^(中宫|[乾坎艮震巽离坤兑]) · ([木火土金水]) · ([内外])$/, (m)=>`${m[1] === '中宫' ? 'Center Palace' : GUA8_PY[m[1]]} · ${ELEM5_EN[m[2]]} · ${m[3] === '内' ? 'inner' : 'outer'}`, YI],
@@ -110,7 +116,7 @@ export const YI_PATTERNS = [
 	[/^【([^【】]+)】([^【】]+)$/, (m, tr)=>`${need(tr, m[1])}: ${need(tr, m[2])}`, ['fengshui']],
 	[/^([^（）]{1,6})（([气水观])）$/, (m, tr)=>`${need(tr, m[1])} (${{ 气: 'qi', 水: 'water', 观: 'view' }[m[2]]})`, ['fengshui']],
 	[/^(\S)宿（(.{2,6})）$/, (m, tr)=>`${need((c)=>XIU_PY[c], m[1])} Mansion (${need(tr, m[2])})`, ['fengshui']],
-	[/^(\S)山 · (格龙立向定坐向|消砂（较正针退半山 7\.5°）|纳水（较正针进半山 7\.5°）)$/, (m)=>`${BRANCH_PY[m[1]] || STEM_PY[m[1]] || GUA8_PY[m[1]]} Mountain · ${{ 格: 'set sitting and facing', 消: 'sand assessment (7.5° behind the Proper Needle)', 纳: 'water intake (7.5° ahead of the Proper Needle)' }[m[2][0]]}`, ['fengshui']],
+	[/^(\S)山 · (格龙立向定坐向|消砂（较正针退半山 7\.5°）|纳水（较正针进半山 7\.5°）)$/, (m)=>`${BRANCH_PY[m[1]] || STEM_PY[m[1]] || GUA8_PY[m[1]]} Mountain · ${{ 格: 'set sitting and facing', 消: 'sand assessment (7.5° behind the Correct Needle)', 纳: 'water intake (7.5° ahead of the Correct Needle)' }[m[2][0]]}`, ['fengshui']],
 
 	// ── 皇极轨策:卦名 + 全角空 + 断语 ──
 	[/^([乾坤震巽坎离艮兑])　(.*[\u4e00-\u9fff].*)$/, (m, tr)=>`${GUA8_PY[m[1]]}: ${need(tr, m[2])}`, ['cnyibu', 'shusuan']],

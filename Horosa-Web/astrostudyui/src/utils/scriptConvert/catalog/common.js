@@ -150,11 +150,11 @@ export const lrFact = (x, tr)=>{
 export const LR_LABEL = {
 	...LR_KEY, 当前课式: 'Current cast', 三传: 'Three Transmissions', 日干支: 'Day pillar', 神将序列: 'Generals in order', 三传地支: 'Transmission branches', 三传神将: 'Transmission generals', '日干/日支上神（四仲）': 'Gods above day stem / day branch (middle branches)',
 	日干上神: 'God above the day stem', 日支上神: 'God above the day branch', 驿马入课传: 'Travel Horse in the cast', 丁马入课传: 'Ding Horse in the cast', 旬首: 'Decade head', 旬尾: 'Decade tail', 日干克日支上神: 'Day stem controls the god above the day branch', 日支克日干上神: 'Day branch controls the god above the day stem',
-	上神相冲: 'Upper gods clash', '孤辰/寡宿': 'Gu Chen / Gua Su', 旬空: 'Void branches', 行年: 'Year of life', 贵人临门: 'Noble at the gate', 贵神: 'General', 迍数: 'Adverse count', 福数: 'Favorable count', 宿盘日月临仲: 'Sun and Moon on middle branches', 斗罡加丑未: 'Dou Gang over Chou / Wei', 节气: 'Solar term',
+	上神相冲: 'Upper gods clash', '孤辰/寡宿': 'Gu Chen / Gua Su', 旬空: 'Void branches', 行年: 'Moving Year', 贵人临门: 'Gui Ren at the door', 贵神: 'General', 迍数: 'Adverse count', 福数: 'Favorable count', 宿盘日月临仲: 'Sun and Moon on middle branches', 斗罡加丑未: 'Dou Gang over Chou / Wei', 节气: 'Solar term',
 	昨日日辰: 'Previous day', 课传临值: 'Hit in the cast', 太阴临昨支: 'Moon on the previous day’s branch', 时支: 'Hour branch', 月建: 'Month branch', 游魂: 'Wandering Soul', 命中位: 'Positions hit', 丧门: 'Sang Men', 天鬼: 'Heavenly Ghost', 日干寄支: 'Day stem lodges at', 天罗: 'Tian Luo', 地网: 'Di Wang',
 	命中地位: 'Earth positions hit', 命中上神: 'Upper gods hit', 日干长生: 'Day stem’s birth branch', 罡加长生: 'Dou Gang on the birth branch', 日月入主位: 'Sun and Moon in ruling places', 斗罡入局: 'Dou Gang enters the cast', 死神: 'Death Spirit', 白虎同位: 'Bai Hu on the same place', 白虎临: 'Bai Hu at', 三传贵神: 'Transmission generals',
-	旺相: 'Strong', 吉神判定: 'Lucky generals', 贵人顺治: 'Noble moves forward', 贵人逆治: 'Noble moves backward', 贵人位: 'Noble at', '日干/日支在贵人之前': 'Day stem / branch ahead of the Noble', '元武/白虎在日前': 'Xuan Wu / Bai Hu ahead of the day', 初末休囚: 'First and last transmissions weak', 时支克行年: 'Hour branch controls the year of life',
-	贵人临: 'Noble at', 贵人所乘: 'Noble rides', 三传生旺: 'Transmissions thriving', 旬奇: 'Decade Wonder', 干奇: 'Stem Wonder', 旬仪: 'Decade Yi', 支仪: 'Branch Yi', 驿马: 'Travel Horse', 年支: 'Year branch', 月将: 'Month General', 课传天干池: 'Stems in the cast', 命中天合: 'Heavenly combination', 同课上下相合: 'Combined above and below in one lesson',
+	旺相: 'Strong', 吉神判定: 'Lucky generals', 贵人顺治: 'Gui Ren moves forward', 贵人逆治: 'Gui Ren moves backward', 贵人位: 'Gui Ren at', '日干/日支在贵人之前': 'Day stem / branch ahead of Gui Ren', '元武/白虎在日前': 'Xuan Wu / Bai Hu ahead of the day', 初末休囚: 'First and last transmissions weak', 时支克行年: 'Hour branch controls the year of life',
+	贵人临: 'Gui Ren at', 贵人所乘: 'Gui Ren rides', 三传生旺: 'Transmissions thriving', 旬奇: 'Decade Wonder', 干奇: 'Stem Wonder', 旬仪: 'Decade Yi', 支仪: 'Branch Yi', 驿马: 'Travel Horse', 年支: 'Year branch', 月将: 'Month General', 课传天干池: 'Stems in the cast', 命中天合: 'Heavenly combination', 同课上下相合: 'Combined above and below in one prognostication',
 };
 const LR_NOTE = { 四仲: 'middle branches', 发用: 'Initial transmission', 全为吉神: 'all lucky', 命中日辰行年: 'on the day or the year of life', 日支上神: 'god above the day branch', 日干上神: 'god above the day stem' };
 const LR_WHO = { 日干: 'day stem', 日支: 'day branch', 初传: 'first transmission', 中传: 'middle transmission', 末传: 'last transmission', 太阳: 'Sun', 太阴: 'Moon', 月支: 'month branch', 昨日日支: 'previous day branch', 日支上神: 'god above the day branch', 日干上神: 'god above the day stem', 日干寄支: 'day stem’s lodging branch', '行年/日干/日支上神': 'year of life / day stem / god above the day branch', '行年/日干寄支/日支': 'year of life / day stem’s branch / day branch' };
@@ -170,7 +170,7 @@ const lrVal = (v, tr)=>{
 	if(WXQ_EN[t] || t === '王'){ return WXQ_EN[t] || WXQ_EN.旺; }
 	if(ELEM5_EN[t]){ return ELEM5_EN[t]; }
 	let m;
-	if((m = t.match(/^第([一二三四\d])课 (.)\((.)\) ↔ (.)\((.)\)$/))){ return `Lesson ${cnNum(m[1]) || m[1]}, ${lrGz(m[2])} (${lrGz(m[3])}) ↔ ${lrGz(m[4])} (${lrGz(m[5])})`; }
+	if((m = t.match(/^第([一二三四\d])课 (.)\((.)\) ↔ (.)\((.)\)$/))){ return `${['First', 'Second', 'Third', 'Fourth'][(cnNum(m[1]) || m[1]) - 1]} Prognostication, ${lrGz(m[2])} (${lrGz(m[3])}) ↔ ${lrGz(m[4])} (${lrGz(m[5])})`; }
 	if((m = t.match(/^课位\((.+)\)$/))){ return `position ${lrVal(m[1], tr)}`; }
 	const depth0 = t.replace(/[（(][^（()）]*[）)]/g, '');
 	for(const sep of ['、', '→', '↔', ' / ']){ if(depth0.indexOf(sep) > 0 || (depth0 === t && t.indexOf(sep) > 0)){ if(sep === '、'){ return topSplit(t).map((x)=>lrVal(x, tr)).join(', '); } return t.split(sep).map((x)=>lrVal(x, tr)).join(sep === '、' ? ', ' : (sep === ' / ' ? sep : ` ${sep} `)); } }
@@ -184,7 +184,7 @@ export const lrGen = (x, tr)=>{
 	let m;
 	if((m = x.match(/^(法[一二][:：])?(日支临日干|日干临日支|日支克日干|日干克日支)（(.+)）$/))){ return `${m[1] ? `Method ${m[1][1] === '一' ? 1 : 2}: ` : ''}${({ 日支临日干: 'day branch on the day stem', 日干临日支: 'day stem on the day branch', 日支克日干: 'day branch controls day stem', 日干克日支: 'day stem controls day branch' })[m[2]]} (${lrVal(m[3], tr)})`; }
 	if((m = x.match(/^(.+?)[:：](.+)$/)) && HAS_OWN.call(LR_LABEL, m[1])){ return `${LR_LABEL[m[1]]}: ${lrVal(m[2], tr)}`; }
-	if((m = x.match(/^三传(.+)尽入四课上神，事在目前$/))){ return `All three transmissions (${lrVal(m[1], tr)}) are among the upper gods of the Four Lessons: the matter is close at hand`; }
+	if((m = x.match(/^三传(.+)尽入四课上神，事在目前$/))){ return `All three transmissions (${lrVal(m[1], tr)}) are among the upper gods of the Four Prognostications: the matter is close at hand`; }
 	if((m = x.match(/^地盘申 -> 天盘(.)$/))){ return `Earth Plate Shen -> Heaven Plate ${lrGz(m[1])}`; }
 	return /[:：]/.test(x) ? (lrFact(x, tr) || need(tr, x)) : lrVal(x, tr);
 };
@@ -206,7 +206,7 @@ export const LQ6_EN = { 父母: 'Parents', 兄弟: 'Siblings', 子孙: 'Offsprin
 export const gzList = (t)=>[...t].map(GZ_PY).join('-');
 export const PIP_EN = [, 'Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 // 太乙「处境」断语(引擎出繁体,页面部分转简):囚掩对格、宫辰迫击、关、提挾
-const TY_PIECE = { 文昌: 'Wen Chang', 始击: 'Shi Ji', 主大将: 'Host Great General', 主参将: 'Host Aide General', 客大将: 'Guest Great General', 客参将: 'Guest Aide General', 太乙: 'Tai Yi' };
+const TY_PIECE = { 文昌: 'Wen Chang', 始击: 'Shi Ji', 主大将: 'Host Great General', 主参将: 'Host Lieutenant', 客大将: 'Guest Great General', 客参将: 'Guest Lieutenant', 太乙: 'Tai Yi' };
 const TY_T2S = { 擊: '击', 參: '参', 將: '将', 對: '对', 內: '内', 宮: '宫', 關: '关', 與: '与', 挾: '挟', 發: '发', 門: '门', 陽: '阳', 陰: '阴', 單: '单', 並: '并', 為: '为', 筭: '算', 無: '无', 貴: '贵', 龍: '龙', 陳: '陈', 蛇: '蛇' };
 export const ty2s = (t)=>[...t].map((c)=>TY_T2S[c] || c).join('');
 const TY_P = '(文昌|始击|主大将|主参将|客大将|客参将)';
@@ -240,7 +240,7 @@ export const tyDeploy = (t)=>{
 	}
 	return why.length ? `${who} cannot deploy (${why.join('; ')})` : undefined;
 };
-export const TY_GOD12 = { 贵人: 'Noble', 螣蛇: 'Teng She', 朱雀: 'Zhu Que', 六合: 'Liu He', 勾陈: 'Gou Chen', 青龙: 'Qing Long', 天空: 'Tian Kong', 白虎: 'Bai Hu', 太常: 'Tai Chang', 玄武: 'Xuan Wu', 太阴: 'Tai Yin', 天后: 'Tian Hou' };
+export const TY_GOD12 = { 贵人: 'Nobleman', 螣蛇: 'Teng She', 朱雀: 'Zhu Que', 六合: 'Liu He', 勾陈: 'Gou Chen', 青龙: 'Qing Long', 天空: 'Tian Kong', 白虎: 'Bai Hu', 太常: 'Tai Chang', 玄武: 'Xuan Wu', 太阴: 'Tai Yin', 天后: 'Tian Hou' };
 // 金口诀 / 六爻以外的单位取象字
 export const JK_KIN = { 祖: 'Grandparents', 父: 'Father', 外: 'Outer', 内: 'Inner', 头: 'Head', 胸: 'Chest', 腹: 'Belly', 财: 'Wealth', 天: 'Heaven', 人: 'Human', 地: 'Earth', 位: 'Position', 合: 'Combination', 破: 'Break', 冲: 'Clash', 刑: 'Punishment', 害: 'Harm', 衰: 'Decline', 病: 'Illness', 死: 'Death', 墓: 'Tomb', 绝: 'Severance', 胎: 'Embryo', 养: 'Nurture' };
 // 六爻断诀:逐爻命中的状态词(可连写「化墓化空」)
@@ -289,3 +289,27 @@ export const FN_NATURE = { 吉: 'benefic', 凶: 'malefic', 中性: 'neutral', �
 export const GEO_TONE = { 大吉: 'very favorable', 吉: 'favorable', '小吉/偏吉': 'mildly favorable', 中性: 'neutral', 偏凶: 'somewhat unfavorable', 凶: 'unfavorable', 大凶: 'very unfavorable' };
 export const SY_EN = { 世: 'Shi', 应: 'Ying' };
 export const YAO_NO = { 初: 1, 二: 2, 三: 3, 四: 4, 五: 5, 上: 6 };
+// 二十八宿:单字宿名 → 拼音;「危宿」「尾宿吉」这类整条由它拼出(印占的「危宿」是九宿之一,在印占页分区里另有译名)
+export const MANSION_PY = { 角: 'Jiao', 亢: 'Kang', 氐: 'Di', 房: 'Fang', 心: 'Xin', 尾: 'Wei', 箕: 'Ji', 斗: 'Dou', 牛: 'Niu', 女: 'Nü', 虚: 'Xu', 危: 'Wei', 室: 'Shi', 壁: 'Bi', 奎: 'Kui', 娄: 'Lou', 胃: 'Wei', 昴: 'Mao', 毕: 'Bi', 觜: 'Zi', 参: 'Shen', 井: 'Jing', 鬼: 'Gui', 柳: 'Liu', 星: 'Xing', 张: 'Zhang', 翼: 'Yi', 轸: 'Zhen' };
+export const MANSION_LINES = Object.keys(MANSION_PY).reduce((o, m)=>{
+	const en = `${MANSION_PY[m]} Mansion`;
+	if(m !== '星'){ o[`${m}宿`] = en; }   // 「星宿」是泛称
+	o[`${m}宿吉`] = `${en} (Favorable)`;
+	o[`${m}宿凶`] = `${en} (Unfavorable)`;
+	return o;
+}, {});
+// 北极神数配偶姓氏表里的姓(公开转写);表外的姓返回 undefined,由 need 判成未译
+const SURNAME_PY = { 丁: 'Ding', 仲: 'Zhong', 任: 'Ren', 何: 'He', 余: 'Yu', 侯: 'Hou', 倪: 'Ni', 傅: 'Fu', 公: 'Gong', 刘: 'Liu', 卞: 'Bian', 史: 'Shi', 司: 'Si', 吴: 'Wu', 吕: 'Lü', 周: 'Zhou', 和: 'He', 唐: 'Tang', 商: 'Shang', 乔: 'Qiao', 姚: 'Yao', 姜: 'Jiang', 孔: 'Kong', 孟: 'Meng', 孙: 'Sun', 安: 'An', 宋: 'Song', 宗: 'Zong', 容: 'Rong', 尹: 'Yin', 屈: 'Qu', 崔: 'Cui', 左: 'Zuo', 巫: 'Wu', 常: 'Chang', 康: 'Kang', 廖: 'Liao', 张: 'Zhang', 彭: 'Peng', 徐: 'Xu', 敬: 'Jing', 文: 'Wen', 方: 'Fang', 曹: 'Cao', 朱: 'Zhu', 李: 'Li', 杜: 'Du', 林: 'Lin', 栗: 'Li', 梁: 'Liang', 杨: 'Yang', 楚: 'Chu', 樊: 'Fan', 栾: 'Luan', 步: 'Bu', 武: 'Wu', 殷: 'Yin', 毛: 'Mao', 江: 'Jiang', 沈: 'Shen', 洪: 'Hong', 汤: 'Tang', 温: 'Wen', 潘: 'Pan', 燕: 'Yan', 牛: 'Niu', 王: 'Wang', 甘: 'Gan', 田: 'Tian', 申: 'Shen', 白: 'Bai', 瞿: 'Qu', 石: 'Shi', 秦: 'Qin', 程: 'Cheng', 穆: 'Mu', 窦: 'Dou', 童: 'Tong', 纪: 'Ji', 罗: 'Luo', 胡: 'Hu', 艾: 'Ai', 苑: 'Yuan', 苗: 'Miao', 苟: 'Gou', 范: 'Fan', 葛: 'Ge', 董: 'Dong', 蒋: 'Jiang', 萧: 'Xiao', 薛: 'Xue', 蔺: 'Lin', 芦: 'Lu', 苏: 'Su', 袁: 'Yuan', 许: 'Xu', 谢: 'Xie', 费: 'Fei', 贺: 'He', 贾: 'Jia', 赵: 'Zhao', 郝: 'Hao', 郭: 'Guo', 邓: 'Deng', 郑: 'Zheng', 金: 'Jin', 钱: 'Qian', 钟: 'Zhong', 阎: 'Yan', 关: 'Guan', 陈: 'Chen', 陶: 'Tao', 陆: 'Lu', 雷: 'Lei', 靳: 'Jin', 顾: 'Gu', 马: 'Ma', 冯: 'Feng', 高: 'Gao', 魏: 'Wei', 鲁: 'Lu', 鲍: 'Bao', 麻: 'Ma', 黄: 'Huang' };
+export const surnamePy = (t)=>SURNAME_PY[t];
+export const JIANCHU_EN = { 建: 'Establish', 除: 'Remove', 满: 'Full', 平: 'Balance', 定: 'Stable', 执: 'Initiate', 破: 'Destruction', 危: 'Danger', 成: 'Success', 收: 'Receive', 开: 'Open', 闭: 'Close' };
+export const YAO11_EN = { 日: 'Sun', 阳: 'Sun', 月: 'Moon', 阴: 'Moon', 木: 'Jupiter', 火: 'Mars', 土: 'Saturn', 金: 'Venus', 水: 'Mercury', 紫: 'Zi Qi', 孛: 'Yue Bo', 罗: 'Luo Hou', 计: 'Ji Du' };
+export const MEWA_EN = { 白: 'White', 黑: 'Black', 蓝: 'Blue', 绿: 'Green', 黄: 'Yellow', 红: 'Red' };
+
+// 年段短标(前202—8、前571—前471、?—前127):两端各自认公元前后,跨元年的不能整段当公元前
+export function yearSpanEn(s){
+	const m = /^(前)?(\d+|\?)\s*[–—-]\s*(前)?(\d+|\?)$/.exec(s);
+	if(!m || (!m[1] && !m[3])){ return undefined; }
+	if(m[1] && m[3]){ return `${m[2]}–${m[4]} BCE`; }
+	if(m[1]){ return m[4] === '?' ? `${m[2]} BCE – ?` : `${m[2]} BCE – ${m[4]} CE`; }
+	return m[2] === '?' ? `? – ${m[4]} BCE` : undefined;
+}

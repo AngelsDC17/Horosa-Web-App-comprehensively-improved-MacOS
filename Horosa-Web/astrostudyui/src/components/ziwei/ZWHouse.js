@@ -187,9 +187,11 @@ class ZWHouse extends ZWCommHouse {
 		if(!this.kinastroBorrowed || !this.houseObj || !this.houseObj.kinastroCornerMark){
 			return;
 		}
-		const sz = Math.max(14, Math.min(w * 0.42, h * 0.58));
+		// 英文角标(身 → Body)按译文长度收字号,不顶出格子
+		const sz = enFitFontSize(this.houseObj.kinastroCornerMark, w, Math.max(14, Math.min(w * 0.42, h * 0.58)), 'kincorner');
 		group.append('text')
 			.attr('class', 'horosa-ziwei-kinastro-corner-mark')
+			.attr('data-horosa-i18n', 'kincorner')
 			.attr('x', x + w / 2)
 			.attr('y', y + h / 2)
 			.attr('dominant-baseline', 'middle')
@@ -225,7 +227,7 @@ class ZWHouse extends ZWCommHouse {
 		// 上面按紫微页的译名估字号;宫名在别的页里(命 · 其他的策天盘「相貌」→ Appearance)按那一页的分区译,估不到 ——
 		// 译文落地后按实测宽再收一次(放得下就不动,中文两字永远放得下)
 		fitSvgTextWidth(nameText.node(), ord.w * 0.96, 8);
-		group.append('text')
+		const ganziText = group.append('text')
 			.attr('class', 'horosa-ziwei-house-ganzi-hit')
 			.attr('x', cx)
 			.attr('y', ganziY)
@@ -237,6 +239,8 @@ class ZWHouse extends ZWCommHouse {
 			.attr('font-weight', 620)
 			.attr('font-family', AstroConst.NormalFont)
 			.text(ganzi);
+		// 英文干支(Bing Shen)比两个汉字宽:按格宽收字号,不压格线;中文两字放得下,不动
+		fitSvgTextWidth(ganziText.node(), ord.w * 0.94, 8);
 		return group;
 	}
 

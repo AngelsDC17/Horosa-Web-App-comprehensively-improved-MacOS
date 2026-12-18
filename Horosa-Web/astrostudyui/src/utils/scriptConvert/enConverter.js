@@ -10,7 +10,11 @@
 // → 帮助手册(en/help.json,量大,单独一块:打开英文档后由 scriptMode 后台加载、setHelpTable 交进来,到之前查不到就保持原文)。
 // en/*.json 是生成物,不手改。
 import { PHRASES, PATTERNS, PATTERN_MISS, SCOPED, TEMPLATES, TPL_MAPS, WEST_PLANET_CHARS, WEST_PLANET_PAGES, ELEMENT_PAGES, ELEMENT_CHARS } from './enCatalog';
-import { GLYPH_PAGES, GLYPH_SCOPE, glyphTextEn } from './enGlyphText';
+import { BOARD_SCOPE, GLYPH_PAGES, GLYPH_SCOPE, glyphTextEn } from './enGlyphText';
+import { yearSpanEn } from './catalog/common';
+import { enT2s } from './enT2s';
+import { heluoEn } from './enHeluo';
+import { shaoziKeyEn } from './enShaoziKeys';
 import { vedicCondEn } from './enVedicCond';
 import { zeriCondEn } from './enZeriCond';
 import { BAZI_LINE, baziLineEn } from './enBaziLines';
@@ -285,6 +289,8 @@ const inFlight = new Set();
 function translatePiece(core){
 	const e = exact(core);
 	if(e !== undefined){ return e; }
+	const span = yearSpanEn(core);   // 先于整句模板:「前{0}」会把跨元年的年段整段当成公元前
+	if(span !== undefined){ return span; }
 	if(inFlight.has(core)){ return undefined; }
 	inFlight.add(core);
 	try{
@@ -318,7 +324,20 @@ function bySegments(core){
 		const p = parts[i];
 		// 分隔符:整段换英文时换全角标点;中文里不留空的半角「, ; :」后面接着中文词,英文补一格
 		if(i % 2 === 1){ out.push(/^[,;:]$/.test(p) && CJK.test(parts[i + 1] || '') ? `${p} ` : punct(p)); continue; }
-		if(!p || !CJK.test(p)){ out.push(p); continue; }
+		if(!p){ out.push(p); continue; }
+		if(!CJK.test(p)){
+			// 词条本身以拉丁字开头(「Rider–Waite–Smith (RWS) 韦特-史密斯」):从这一段起整条对得上就用整条,
+			// 否则后面的中文段会被单独再译一遍(「… (RWS) Waite-Smith」)
+			let hit; let end = i;
+			for(let j = Math.min(parts.length - 1, i + JOIN_MAX); j > i; j -= 2){
+				const span = parts.slice(i, j + 1).join('');
+				if(!CJK.test(span)){ continue; }
+				const e = exact(span);
+				if(typeof e === 'string'){ hit = e; end = j; break; }
+			}
+			if(hit === undefined){ out.push(p); continue; }
+			out.push(hit); i = end; continue;
+		}
 		// 括号里 / 分号后那半句本身带着逗号、冒号(「X（昼夜，各半）」):从这一段起先找能整条对上的最长连续几段,再退回单段
 		let t; let to = i;
 		for(let j = Math.min(parts.length - 1, i + JOIN_MAX); j > i; j -= 2){
@@ -461,6 +480,8 @@ function tidySeams(out, core){
 	if(/[「“]/.test(core)){ o = tidyQuotes(o); }
 	if(/[)）][—–]/.test(core)){ o = o.replace(/\)(?=[—–])/g, ') '); }
 	if(/[)）]\/ \S/.test(core)){ o = o.replace(/\)\/ (?=\S)/g, ') / '); }
+	// 中文的双破折号「——」:英文只用一道 em dash,夹在两段字之间时前后各空一格,在串首时后空一格(「… 24000 chars — if content …」)
+	if(core.indexOf('——') >= 0){ o = o.replace(/(^|\S)[ \u00a0]*——[ \u00a0]*(?=\S)/g, (m, a)=>(a ? `${a} — ` : '— ')); }
 	return o;
 }
 // 「Sagittarius(射手)」:括注里的中文译出来与原文那串英文同词,括注省去
@@ -472,12 +493,13 @@ function dedupeGloss(out, core){
 }
 
 // 数目是 1 时量词用单数(「{0} 枚」→「1 piece」)。只认独立的数:串首、或标点 / 分隔点之后 —— 「House 1 planets」里的 1 是序号,不动
-const PLURAL_ONE = /(^|[(,;:·—|]\s*|\d [a-z]+ in )1 (pieces|items|cards|lines|layers|times|charts|records|matches|hits|points|days|years|months|weeks|hours|minutes|signs|stars|planets|results|rows|cases|entries|groups|steps|coins|names|characters|paragraphs|books|messages|candidates|sections|places|rules|events|counterexamples|chars|tokens|rounds|yrs|chats|ranges|techniques|chapters|bars|periods|duplicates|intervals|moments|volumes|vols|images|models|combinations|figures|terms|settings|schemes|categories|highlights|notes|pages|passages|materials|conditions|files|works|sources|tags|excerpts|classics|titles|citations|aspects|conflicts|contacts|segments|samples|suggestions|notices|warnings|drafts|copies)(?![A-Za-z-])/g;
+const PLURAL_ONE = /(^|[(,;:·—|]\s*|\d [a-z]+ in )1 (pieces|items|backs|cards|lines|layers|times|charts|records|matches|hits|points|days|years|months|weeks|hours|minutes|signs|stars|planets|results|rows|cases|entries|groups|steps|coins|names|characters|paragraphs|books|messages|candidates|sections|places|rules|events|counterexamples|chars|tokens|rounds|yrs|chats|ranges|techniques|chapters|bars|periods|duplicates|intervals|moments|volumes|vols|images|models|combinations|figures|terms|settings|schemes|categories|highlights|notes|pages|passages|materials|conditions|files|works|sources|tags|excerpts|classics|titles|citations|aspects|conflicts|contacts|segments|samples|suggestions|notices|warnings|drafts|copies)(?![A-Za-z-])/g;
 const ONE_IRREG = { matches: 'match', entries: 'entry', categories: 'category', copies: 'copy' };
 function singularOne(t){
 	if(t.indexOf('1 ') < 0){ return t; }
 	const one = (s)=>s.replace(PLURAL_ONE, (x, pre, w)=>`${pre}1 ${ONE_IRREG[w] || w.slice(0, -1)}`);
-	return one(one(t));   // 「1 place in 1 paragraphs」后一个接在前一个后面,一遍只认得到前一个
+	// 页数缩写:1 页是「1 p.」,不是「1 pp.」
+	return one(one(t)).replace(/(^|[(,;:·—|]\s*)1 pp\./g, '$11 p.');   // 「1 place in 1 paragraphs」后一个接在前一个后面,一遍只认得到前一个
 }
 
 function toEnOnce(text, scope, inHelp){
@@ -486,8 +508,11 @@ function toEnOnce(text, scope, inHelp){
 	// (译文首尾的空格交给 scriptMode 的接缝处理:挨着标点 / 没有邻居时去掉)
 	if(s && ONLY_CJK_PUNCT.test(s)){ return [...s.trim()].map((c)=>(HAS.call(PUNCT, c) ? PUNCT[c] : c)).join('').replace(/ {2,}/g, ' '); }
 	if(!s){ return s; }
+	// 中文界面沿用的宫制拼写少一个 i;英文界面按通行拼写 Alcabitius
+	if(s.indexOf('Alcabitus') >= 0 && !CJK.test(s)){ return s.replace(/\bAlcabitus\b/g, 'Alcabitius'); }
 	// 没有中文、只夹着全角标点的字(度数后的「；」「：」、括号):标点换成半角
-	if(!CJK.test(s)){ return FW_PUNCT.test(s) ? s.replace(FW_PUNCT_G, (c)=>PUNCT[c]).replace(/ {2,}/g, ' ') : s; }
+	// 「）— 」这类夹在两段字之间的标点节点:右括号贴着破折号时同整句一样空一格(「(Upright) — 」)
+	if(!CJK.test(s)){ return FW_PUNCT.test(s) ? s.replace(FW_PUNCT_G, (c)=>PUNCT[c]).replace(/\)(?=[—–])/g, ') ').replace(/ {2,}/g, ' ') : s; }
 	const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
 	const lead = m[1]; const core = m[2]; const trail = m[3];
 	const scopes = scope ? `${scope}`.split(/\s+/).filter(Boolean) : [];
@@ -497,13 +522,16 @@ function toEnOnce(text, scope, inHelp){
 	curScopes = scopes;
 	curHelp = !!inHelp;
 	const inQimen = scopes.indexOf('dunjia') >= 0 || scopes.indexOf('sanshiunited') >= 0;
+	const zeriCond = scopes.indexOf('zeri') >= 0 && !(scopes.indexOf(BOARD_SCOPE) >= 0 && [...core].length === 1);
 	try{
 		let out = westPlanetNode(core, scopes);
 		if(out === undefined){ out = elementNode(core, scopes); }
 		if(out === undefined && VEDIC_COND.test(core) && scopes.indexOf('indiachart') >= 0){ out = vedicCondEn(core); }
+		// 河洛理数的短句与邵子神数的 64 钥匙:词条按「卦变 + 象数 + 事项」拼成,按词拆开译
+		if(out === undefined && scopes.indexOf('shusuan') >= 0){ out = heluoEn(core, translatePiece) || shaoziKeyEn(core); }
 		// 择日条件卡的描述与实际值:由条件表按「柱 / 宫 / 星 + 关系 + 取值」拼出,照拼法拆开译(上万种组合,不逐条对照)
 		// 整条已有现成译文的先用现成的(「水平」「木旺」是普通说法,不当成「水星 · 平」);要照条件写法译的列在 ZERI_COND_FIRST。七政择日里「木旺」说的是木星
-		if(out === undefined && scopes.indexOf('zeri') >= 0 && !ZERI_PLAIN.has(core)){
+		if(out === undefined && zeriCond && !ZERI_PLAIN.has(core)){
 			const ready = exact(core);
 			if(typeof ready !== 'string' || CJK.test(ready) || ZERI_COND_FIRST.has(core) || (STAR_STATE.test(core) && scopes.indexOf('guolao') >= 0)){
 				out = /^[金木水火土]弱$/.test(core) && scopes.indexOf('guolao') < 0 ? undefined : zeriCondEn(core, translatePiece, false, inQimen);
@@ -517,7 +545,7 @@ function toEnOnce(text, scope, inHelp){
 		if(out === undefined && core.indexOf('\n') >= 0){ out = byLines(core); }
 		if(out === undefined){ out = byLabel(core); }
 		if(out === undefined){ out = bySegments(core); }
-		if((out === undefined || out === null || CJK.test(out)) && scopes.indexOf('zeri') >= 0){
+		if((out === undefined || out === null || CJK.test(out)) && zeriCond){
 			const z = zeriCondEn(core, translatePiece, true, inQimen);
 			if(z !== undefined){ out = z; }
 		}
@@ -544,7 +572,7 @@ function toEnOnce(text, scope, inHelp){
 
 // 合参页里摆的是各单术页的同一批卡片:本页对照译不全时,依次借所含单术页的分区再译一遍,整串译全才采用
 const SCOPE_PARENTS = { sanshiunited: ['dunjia', 'taiyi', 'liureng'] };
-export function toEn(text, scope, inHelp){
+function toEnScoped(text, scope, inHelp){
 	const out = toEnOnce(text, scope, inHelp);
 	if(!scope || typeof out !== 'string' || !CJK.test(out)){ return out; }
 	const scopes = `${scope}`.split(/\s+/).filter(Boolean);
@@ -557,6 +585,21 @@ export function toEn(text, scope, inHelp){
 		if(!CJK.test(r)){ misses.delete(core); partials.delete(core); return r; }
 	}
 	return out;
+}
+
+// 后端有些字段直接出繁体(河洛理数的「澤地萃」「含艮為天元」),对照与句式按简体写:原样译不全时按简体再查一次,
+// 整段译全了才用,否则仍给原文。典籍页的书名、作者本来就留原字,不走这一步。
+export function toEn(text, scope, inHelp){
+	const out = toEnScoped(text, scope, inHelp);
+	if(typeof out !== 'string' || !CJK.test(out) || /(^|\s)dianji(\s|$)/.test(`${scope || ''}`)){ return out; }
+	const src = `${text}`;
+	const plain = enT2s(src);
+	if(plain === src){ return out; }
+	const again = toEnScoped(plain, scope, inHelp);
+	misses.delete(plain.trim()); partials.delete(plain.trim());
+	if(CJK.test(again)){ return out; }
+	misses.delete(src.trim()); partials.delete(src.trim());
+	return again;
 }
 
 // 未翻译清单(按出现次数排;scope = 首次出现所在的页面分区,补译时据此归页);reset 清零。只读本次运行的统计,不碰任何存储。

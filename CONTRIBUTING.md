@@ -104,6 +104,7 @@ Read the relevant surface first:
 - include screenshots when practical
 - confirm scroll behavior, empty states, and modal overflow
 - confirm the same user flow still works in both web and app modes
+- every UI change must be applied to all three interface languages — Simplified Chinese, Traditional Chinese, and English — and checked in each; new interface text needs an English translation, and English-only layout fixes go in the English-scoped stylesheet so the Chinese layout stays unchanged
 
 ### For AIAnalysis Changes
 
@@ -125,6 +126,7 @@ Call out whether your change affects:
 - [ ] Secrets, local paths, and temporary files were scrubbed.
 - [ ] Docs were updated if the workflow, contract, or developer entry changed.
 - [ ] Screenshots were attached for meaningful UI changes.
+- [ ] UI changes were checked in Simplified Chinese, Traditional Chinese, and English.
 - [ ] Any AIAnalysis contract change is explicitly described.
 
 ## Sensitive Areas

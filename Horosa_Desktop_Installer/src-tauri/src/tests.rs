@@ -4285,9 +4285,16 @@ fn stop_script_kills_within_time_budget() {
             .collect::<Vec<_>>()
     });
     let started = Instant::now();
+    // 断言按默认端口与默认 pid 目录写的 pid 文件:调用方环境里的端口 / pid 目录 / 全停开关一律清掉,
+    // 否则在非默认端口上跑测试时脚本去找别的 pid 文件,假红;全停开关还会碰到真服务。
     let status = Command::new("/bin/bash")
         .arg(work.join("stop_horosa_local.sh"))
         .current_dir(&work)
+        .env_remove("HOROSA_CHART_PORT")
+        .env_remove("HOROSA_SERVER_PORT")
+        .env_remove("HOROSA_WEB_PORT")
+        .env_remove("HOROSA_PID_DIR")
+        .env_remove("HOROSA_STOP_ALL")
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status()

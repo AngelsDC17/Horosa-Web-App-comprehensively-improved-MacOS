@@ -7,7 +7,7 @@ const ELEMENT = mapOf('金木水火土', 'Metal|Wood|Water|Fire|Earth');
 // 二十八宿附词义:光写拼音,尾 / 胃 / 危三宿都是 Wei,分不出来
 const MANSION = mapOf('角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸', 'Jiao (Horn)|Kang (Neck)|Di (Root)|Fang (Room)|Xin (Heart)|Wei (Tail)|Ji (Basket)|Dou (Dipper)|Niu (Ox)|Nü (Girl)|Xu (Emptiness)|Wei (Rooftop)|Shi (Encampment)|Bi (Wall)|Kui (Legs)|Lou (Bond)|Wei (Stomach)|Mao (Hairy Head)|Bi (Net)|Zi (Beak)|Shen (Three Stars)|Jing (Well)|Gui (Ghost)|Liu (Willow)|Xing (Star)|Zhang (Extended Net)|Yi (Wings)|Zhen (Chariot)');
 const ZODIAC = mapOf('鼠牛虎兔龙蛇马羊猴鸡狗猪', 'Rat|Ox|Tiger|Rabbit|Dragon|Snake|Horse|Goat|Monkey|Rooster|Dog|Pig');
-const BIRDS_BEASTS = { ...ZODIAC, ...mapOf('蛟貉狐豹獬蝠燕獝狼雉乌猿犴獐鹿彘蚓', 'Flood Dragon|Raccoon Dog|Fox|Leopard|Unicorn|Bat|Swallow|Porcupine|Wolf|Pheasant|Crow|Ape|Wild Dog|Deer|Stag|Boar|Earthworm') };
+const BIRDS_BEASTS = { ...ZODIAC, ...mapOf('蛟貉狐豹獬蝠燕獝狼雉乌猿犴獐鹿彘蚓', 'Flood Dragon|Raccoon Dog|Fox|Leopard|Xiezhi|Bat|Swallow|Yayu|Wolf|Pheasant|Crow|Ape|Wild Dog|Water Deer|Deer|Pheasant|Earthworm') };
 const WEEK = mapOf('一二三四五六日', 'Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday');
 const SEASON = mapOf('旺相休囚死', 'Prosperous|Supported|Resting|Confined|Dead');
 const DIGNITY = mapOf('庙旺地平闲落陷垣乐喜怒', 'Temple|Prosperous|Rooted|Neutral|Idle|Low|Fallen|Domicile|Delight|Joy|Anger');
@@ -45,7 +45,7 @@ export function zeriOptionEn(label, siblings, fieldLabel){
 	if(has(LABEL, s)){ return LABEL[s]; }
 	const twin = TWINS.find((t)=>has(t, s) && Object.keys(t).every((k)=>set.indexOf(k) >= 0));
 	if(twin){ return twin[s]; }
-	if(s === '四课' && set.indexOf('三课') >= 0){ return 'Lesson Four'; }
+	if(s === '四课' && set.indexOf('三课') >= 0){ return 'Fourth Prognostication'; }
 	if(s === '对照' && set.indexOf('三合') >= 0){ return 'Opposition'; }
 	if(s === '逆行' && set.indexOf('顺行(贵人升殿区)') >= 0){ return 'Reverse'; }
 	if(s === '宫' && set.indexOf('九星') >= 0){ return 'Palace'; }
