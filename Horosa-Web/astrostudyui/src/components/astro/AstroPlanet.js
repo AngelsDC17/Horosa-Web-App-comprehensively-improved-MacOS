@@ -273,6 +273,19 @@ class AstroPlanet extends Component{
 										</Row>
 									)
 								}
+								{
+									AstroHelper.sabianDegree(obj.signlon) !== null && (
+										<Row gutter={12}>
+											<Col span={titleSpan}>萨比恩度数</Col>
+											<Col span={ctSpan} style={{fontFamily: AstroConst.NormalFont}}>
+												{this.withSignMeaning((
+													<span style={{fontFamily: AstroConst.AstroFont}}>{AstroText.AstroMsg[obj.sign]}</span>
+												), obj.sign)}
+												<span>{' ' + AstroHelper.sabianDegree(obj.signlon)}</span>
+											</Col>
+										</Row>
+									)
+								}
 							<Row gutter={12}>
 								<Col span={titleSpan}>映点</Col>
 								<Col span={ctSpan} style={{fontFamily: AstroConst.NormalFont}}>
