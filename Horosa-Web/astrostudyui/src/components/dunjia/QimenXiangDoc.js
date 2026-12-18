@@ -318,6 +318,13 @@ function resolveEntry(type, rawText){
 	return QIMEN_DOC[type] && QIMEN_DOC[type][key] ? QIMEN_DOC[type][key] : null;
 }
 
+// 英文界面:象意说明框自带一个对照分区(这份说明里的大量单字取象只在说明框里这样译,盘面与页面其余处的同一个字不受影响)。
+// 说明框的根节点标 data-horosa-i18n = 本分区 + 所在页的分区(奇门 / 三式合一各自的对照照常生效)
+export const QIMEN_DOC_I18N_SCOPE = 'qmxiang';
+export function qimenDocI18nScope(page){
+	return page ? `${QIMEN_DOC_I18N_SCOPE} ${page}` : QIMEN_DOC_I18N_SCOPE;
+}
+
 export function formatQimenDocLineToHtml(line){
 	let html = toSafeSimplified(line);
 	html = html.replace(/<font\s+color=([^>\s]+)>/gi, (_, color)=>`<span style=\"color:${color};\">`);

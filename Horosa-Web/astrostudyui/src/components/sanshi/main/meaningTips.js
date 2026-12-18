@@ -1,6 +1,7 @@
 // 三式合一页:盘面悬停释义(奇门宫 / 外圈宫位 / 地支 / 星)。
 // 从 SanShiUnitedMain.js 按职责拆出(门面保留原导入路径与对外导出;读源码的检查读「子模块 + 门面」全集,见 scripts/source-sets.json)。
 import { safe } from '../../dunjia/qimenPageShared';
+import { qimenDocI18nScope } from '../../dunjia/QimenXiangDoc';
 import * as AstroConst from '../../../constants/AstroConst';
 import { buildMeaningTipByCategory } from '../../astro/AstroMeaningData';
 import { BRANCH_ZODIAC_MAP, BRANCH_SIGN_ID_MAP } from './options';
@@ -34,6 +35,7 @@ export function toQimenMeaningTip(tipObj){
 	return {
 		title: safe(tipObj.title, ''),
 		tips,
+		i18n: qimenDocI18nScope('sanshiunited'),
 	};
 }
 

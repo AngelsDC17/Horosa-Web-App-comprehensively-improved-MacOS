@@ -4,7 +4,7 @@
 import { visualFloorRatio } from '../../../utils/zoomDomain';
 import { Popover } from 'antd';
 import { XQStageEmpty } from '../../xq-ui';
-import { buildQimenXiangTipObj, formatQimenDocLineToHtml } from '../QimenXiangDoc';
+import { buildQimenXiangTipObj, formatQimenDocLineToHtml, qimenDocI18nScope } from '../QimenXiangDoc';
 import DunJiaBoard from '../DunJiaBoard';
 import { clamp } from '../qimenPageShared';
 import { createDeferredResizeObserver } from '../../../utils/deferredResizeObserver';
@@ -74,7 +74,7 @@ export const boardMethods = {
 		}
 		const blocks = Array.isArray(tipObj.blocks) ? tipObj.blocks : [];
 		return (
-			<div style={{ maxWidth: 560, maxHeight: 460, overflowY: 'auto', paddingRight: 4 }}>
+			<div data-horosa-i18n={qimenDocI18nScope('dunjia')} style={{ maxWidth: 560, maxHeight: 460, overflowY: 'auto', paddingRight: 4 }}>
 				<div style={{ fontSize: 17, lineHeight: '24px', fontWeight: 700, color: 'var(--horosa-text, #1f1f1f)' }}>
 					{tipObj.title}
 				</div>
