@@ -197,8 +197,12 @@ export const PATTERNS = [
 	[/^([阴陰阳陽])遁第?([一二三四五六七八九十]{1,4}|\d{1,3})局$/, (m)=>{ const n = /^\d/.test(m[2]) ? Number(m[2]) : cnNum(m[2]); return n === undefined ? undefined : `${/[阴陰]/.test(m[1]) ? 'Yin' : 'Yang'} Dun Ju ${n}`; }],
 	// 太乙诸将落格「客参将掩」
 	[/^(主大将|主参将|客大将|客参将|定大将|定参将|文昌|始击)([掩迫击囚关格])$/, (m, tr)=>{ const n = tr(m[1]); return n ? `${n}: ${({ 掩: 'Yan', 迫: 'Po', 击: 'Ji', 囚: 'Qiu', 关: 'Guan', 格: 'Ge' })[m[2]]}` : undefined; }],
-	// 六壬空亡「本命上神丑空」「行年上神丑空」
-	[/^(本命上神|行年上神)([子丑寅卯辰巳午未申酉戌亥])空$/, (m, tr)=>{ const n = tr(m[1]); return n ? `${n}: ${BRANCH_PY[m[2]]}, Void` : undefined; }],
+	// 六壬空亡「本命上神丑空」「行年上神丑空」;参考卡落空处另有「干上神亥空」「初传戌空」(位名 + 支 + 空,同一口径)
+	[/^(本命上神|行年上神|干上神|支上神|初传|中传|末传)([子丑寅卯辰巳午未申酉戌亥])空$/, (m, tr)=>{ const n = tr(m[1]); return n ? `${n}: ${BRANCH_PY[m[2]]}, Void` : undefined; }],
+	// 六壬参考卡:空亡真假卡头「旬空戌亥」(同「旬空：戌、亥」的译法)、逐支「戌土·真空」、年命行「行年寅」「本命午」
+	[/^旬空([子丑寅卯辰巳午未申酉戌亥])([子丑寅卯辰巳午未申酉戌亥])$/, (m)=>`Void branches: ${BRANCH_PY[m[1]]}, ${BRANCH_PY[m[2]]}`, LR_PAGES],
+	[/^([子丑寅卯辰巳午未申酉戌亥])([木火土金水])·(真空|假空)$/, (m)=>`${BRANCH_PY[m[1]]} ${ELEM5_EN[m[2]]} · ${m[3] === '真空' ? 'True Void' : 'False Void'}`, LR_PAGES],
+	[/^(行年|本命)([子丑寅卯辰巳午未申酉戌亥])$/, (m)=>`${m[1] === '行年' ? 'Moving Year' : 'Natal'} ${BRANCH_PY[m[2]]}`, LR_PAGES],
 	// 三式合一某柱值虚「虚日时」
 	[/^虚([年月日时]{2,4})$/, (m)=>`Empty: ${[...m[1]].map((c)=>({ 年: 'Year', 月: 'Month', 日: 'Day', 时: 'Hour' })[c]).join(', ')}`],
 	// 奇门克应「人休」= 人盘八门
@@ -371,6 +375,8 @@ export const PATTERNS = [
 	[/^本宫（或对宫 ([乾兑离震巽坎艮坤])·(.+)）$/, (m, tr)=>{ const d = tr(m[2]); return ok(d) ? `Same Palace (or Opposite: ${GUA8_PY[m[1]]} · ${d})` : undefined; }, ['dunjia']],
 	[/^(※ ?)?龙\/蛇\/虎之象普通人把握不住，可用替代物：(.+)。$/, (m)=>{ const l = m[2].split('、').map((x)=>QM_SUBST[x]); return l.every(Boolean) ? `${m[1] ? '※ ' : ''}Dragon / Snake / Tiger images are hard for most people to handle; use substitutes: ${l.join(', ')}.` : undefined; }, ['dunjia']],
 	[/^于 ([乾兑离震巽坎艮坤])·(.+) 用「(.)（(.)）」六合住$/, (m, tr)=>{ const d = tr(m[2]); return ok(d) ? `At ${GUA8_PY[m[1]]} · ${d}, bind it with its Six Harmony partner "${BRANCH_PY[m[3]]} (${ZODIAC_EN[m[4]]})"` : undefined; }, ['dunjia']],
+	// 孤辰 / 寡宿整行「孤辰（寅）：于 艮·东北 用「亥（猪）」六合住」(名、支、解法三段拼在一个块里;整行对不上会逐段译成「Lonely Star（寅）：…」)
+	[/^(孤辰|寡宿)（([子丑寅卯辰巳午未申酉戌亥])）：(.*)$/, (m, tr)=>`${need(tr, m[1])} (${BRANCH_PY[m[2]]}):${m[3] ? ` ${need(tr, m[3])}` : ''}`, QM_PAGES],
 	[/^用神＝日干「(.)」（([阴阳])·(.+)），落 (.+?)；时干为平台（(.+)）。$/, (m, tr)=>{ const r = tr(m[3]); const q = tr(m[5]); const h = m[4].match(/^([乾兑离震巽坎艮坤])(\d)宫$/); return ok(r) && ok(q) ? `Useful God = Day Stem "${STEM_PY[m[1]]}" (${m[2] === '阴' ? 'Yin' : 'Yang'} · ${r}), ${h ? `in ${GUA8_PY[h[1]]} ${h[2]} Palace` : 'not in chart'}; the Hour Stem is the platform (${lcFirst(q)}).` : undefined; }, ['dunjia']],
 	[/^(父母长辈|兄弟同辈|自己|子女晚辈)\((.)(?:([乾兑离震巽坎艮坤])(\d)宫|未现)\)$/, (m)=>`${QM_KIN[m[1]]} (${STEM_PY[m[2]] || m[2]}${m[3] ? `, ${GUA8_PY[m[3]]} ${m[4]} Palace` : ', not in chart'})`, ['dunjia']],
 	[/^(六亲[:：] ?)((?:父母长辈|兄弟同辈|自己|子女晚辈)\(.+\))$/, (m, tr)=>{ const l = m[2].split(/[\s　]+/).map((x)=>tr(x)); return l.every(ok) ? `Six Relations: ${l.join(' · ')}` : undefined; }, ['dunjia']],
