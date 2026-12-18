@@ -45,6 +45,8 @@ const ALLOWED = {
 	'utils/chartTextFloor.js': [3, '只判「这段字是不是空的」(盘面最小字号量的是字号,不读字面),简繁等价'],
 	'utils/accessibleToasts.js': [1, '只判通知卡关闭钮有没有读屏名(空就补「关闭」),不比字面'],
 	'utils/mountAuditDebug.js': [2, '调试钩(缺省不装载):量导出 PDF 版式节点的段名与正文供核对,节点是不挂进文档的临时节点(观察者看不到,永远是原文)'],
+	'utils/scriptModeSeams.js': [3, '显示层单源件(scriptMode.js)拆出的接缝补空格:读相邻节点此刻的字,只看首尾是字母 / 汉字 / 标点,不比字面'],
+	'utils/chartHtmlExport.js': [10, '交互盘面网页存「此刻看到的」(与页面截图同口径):逐节点照抄屏幕上的字、悬停提示与 svg <title>、读不挂进页面的克隆 / 净化副本与导出页自带脚本里的说明表,都不拿字面去比简体常量'],
 };
 
 

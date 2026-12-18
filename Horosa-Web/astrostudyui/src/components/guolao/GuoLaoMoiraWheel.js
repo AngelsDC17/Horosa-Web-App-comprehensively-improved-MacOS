@@ -21,6 +21,7 @@ import { lifeDegree, lifeLonDegree, houseIndexForSector, limitAnchor, birthYearF
 import { stemBranchForYear, getZiGods, collectGods, godsFromRuleHits, longLifeCharFor, orderedGods, buildFixedStars } from './moiraWheel/gods';
 import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 import { toDisplayScript } from '../../utils/scriptMode';
+import { markChartTip, plainTipHtml } from '../../utils/chartTipRegistry';
 export { R as MOIRA_WHEEL_R, VIEW as MOIRA_WHEEL_VIEW, MOIRA_BG as MOIRA_BACKGROUND, BLACK as MOIRA_BLACK, GREEN as MOIRA_GREEN, BLUE as MOIRA_BLUE, RED as MOIRA_RED, MAGENTA as MOIRA_MAGENTA, PALE as MOIRA_PALE, HALF_STELLAR as MOIRA_HALF_STELLAR, FULL_STELLAR as MOIRA_FULL_STELLAR, BIRTH_GOD_ORDER as MOIRA_BIRTH_GOD_ORDER, TRANSIT_GOD_ORDER as MOIRA_TRANSIT_GOD_ORDER, PLANET_DEFS as MOIRA_PLANET_DEFS, MOIRA_ASPECTS as MOIRA_ASPECT_DEFS } from './moiraWheel/constants';
 export { computeMoiraAspectPairs, norm as moiraNormDegree, point as moiraPoint, annularSectorPath as moiraAnnularSectorPath, moiraObliquityDeg, eclEquConvertDeg as moiraEclEquConvertDeg, radialLine as moiraRadialLine, connectorLine as moiraConnectorLine, objectRa as moiraObjectRa, isEclipticDisplayChart as moiraIsEclipticDisplayChart } from './moiraWheel/geometry';
 export { formatGodName as moiraFormatGodName, verticalText as moiraVerticalText, horizontalRingText as moiraHorizontalRingText, pairedRadialText as moiraPairedRadialText, radialStackText as moiraRadialStackText, radialColumns as moiraRadialColumns, godTextSize as moiraGodTextSize, godColumnStep as moiraGodColumnStep, dmsText as moiraDmsText, suOffsetText as moiraSuOffsetText } from './moiraWheel/text';
@@ -154,6 +155,7 @@ class GuoLaoMoiraWheel extends Component{
 
 	tooltipHandlers(text){
 		return {
+			ref: (el)=>markChartTip(el, ()=>plainTipHtml(text)),   // 导出交互盘面网页取同一份说明(utils/chartTipRegistry)
 			onMouseEnter: (evt)=>this.showTooltip(text, evt),
 			onMouseOver: (evt)=>this.showTooltip(text, evt),
 			onMouseMove: this.moveTooltip,

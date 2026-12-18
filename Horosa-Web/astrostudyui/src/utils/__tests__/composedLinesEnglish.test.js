@@ -26,6 +26,10 @@ describe('拼句的英文', ()=>{
 		['liureng', '发用所乘子(水)克天将朱雀(火)（神克将，将逢内战，所谋危）', 'Fa Yong Zi (Water) controls its general Zhu Que (Fire) (inner conflict: plans in danger)'],
 		['indiachart', '段序主管：1土 · 7月', 'Segment lords: 1 Saturn · 7 Moon'],
 		['babylon', '日 · 天蝎 29.06°', 'Sun · Scorpio 29.06°'],
+		['astrochart', "土星：白羊7º59'", "Saturn: Aries 7º59'"],
+		['astrochart', "南交：狮子23º32'", "South Node: Leo 23º32'"],
+		['hellenastro', "福点：双鱼0º5'", "Lot of Fortune: Pisces 0º5'"],
+		['astrochart', "白羊7º59'", "Aries 7º59'"],
 		['babylon', '月 · 水瓶 16.82° · 已没(与日同)', 'Moon · Aquarius 16.82° · set (with the Sun)'],
 		['babylon', 'XX 蟹(Crab)· ε Cancri · 距前星 20 UŠ', 'XX Crab · ε Cancri · 20 UŠ from the previous star'],
 		['babylon', '王 LUGAL · α Leo (Regulus) · 狮 5(记录与实算有系统差)', 'King LUGAL · α Leo (Regulus) · Leo 5 (recorded value differs systematically from the computed one)'],
@@ -37,6 +41,9 @@ describe('拼句的英文', ()=>{
 		['cnyibu', '地分/月将/占时', 'Di Fen / General / Hour'],
 	])('%s:%s', (scope, zh, en)=>{ expect(toEn(zh, scope)).toBe(en); });
 
+	it('星盘悬停标题里的星名译不出时整句不换(不出半中半英)', ()=>{
+		expect(toEn("某某：白羊7º59'", 'astrochart')).toBe("某某：白羊7º59'");
+	});
 	it('「天后」是六壬天将,不当成「几天之后」', ()=>{
 		expect(toEn('三传贵神：天后→青龙→天后', 'liureng')).toBe('Transmission generals: Tian Hou → Qing Long → Tian Hou');
 	});

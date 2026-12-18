@@ -30,6 +30,7 @@ const EXEMPT = {
 	'components/acg/AcgD3Map.js': '热力图像素层(不含文字)',
 	'components/astro3d/PDSphereEngine.js': 'WebGL 帧给页面截图用(同页面截图口径)',
 	'utils/scriptMode.js': '单源件本身(注释里提到这些名字)',
+	'utils/chartHtmlExport.js': '交互盘面网页:与页面截图同口径,存「此刻看到的」(界面繁体 / 英文就是繁体 / 英文;盘上的画布与图片转内嵌图)',
 };
 // 已知导出点(防正则静默失效)
 const KNOWN_EXPORTERS = ['utils/aiExport.js', 'components/fengshui/fengshuiEngine.js'];   // 拆成子模块的按门面名记(导出出口在 aiExport/output.js、风水引擎导出在 engine/exportCards.js)

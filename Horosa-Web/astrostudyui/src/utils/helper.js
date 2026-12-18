@@ -3,6 +3,7 @@ import {GPS} from './gps';
 import {innerHandleError} from './request';
 import { clientToFixed } from './zoomDomain';
 import { randomInt } from './trueRandom';
+import { markChartTipSelection } from './chartTipRegistry';
 
 export function twoTextOneLine(ary, howmanyLines){
 	let res = [];
@@ -648,6 +649,8 @@ export function creatTooltip(divTooltip, titleSvg, tipobj, onTipClick, needpaddi
 	};
 	const enterEvent = useMouseEnterLeave ? 'mouseenter' : 'mouseover';
 	const leaveEvent = useMouseEnterLeave ? 'mouseleave' : 'mouseout';
+	// 登记同一份说明(导出交互盘面网页时按节点取回;只登记不改 DOM)
+	markChartTipSelection(titleSvg, ()=>genHtml(tipobj, needpadding, forceRich));
 	titleSvg
 		.on(enterEvent, showTooltip)
 		.on(leaveEvent, hideTooltip)
