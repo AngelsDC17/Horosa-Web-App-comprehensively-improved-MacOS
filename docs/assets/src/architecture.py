@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""README 架构图(两张:运行时架构 / 从源码到更新)× 中英 × 明暗 —— 单一来源。
+"""README 架构图(两张:运行时架构 / 从源码到更新)× 简繁英 × 明暗 —— 单一来源。
 
 按一套公开的技术图示规范画:单文件 HTML 内嵌 SVG,4px 网格,
 正交连线(转角 r=8),每张图不超过 9 个节点 / 12 条连线 / 2 处强调,先画连线再画节点,图例横排在底部。
@@ -155,7 +155,7 @@ class Svg:
 
     def callout(self, x, y, lines):
         t = self.t
-        zh = self.lang == 'zh'
+        zh = self.lang in ('zh', 'hant')
         fam, style = (SERIF_ZH, '') if zh else (SERIF_EN, ' font-style="italic"')
         for i, line in enumerate(lines):
             self.extra.append('<text x="%d" y="%d" fill="%s" font-size="14" font-family="%s"%s>%s</text>'
@@ -188,7 +188,7 @@ class Svg:
                 out.append('<rect x="%d" y="%d" width="16" height="12" rx="2" fill="%s" stroke="%s" stroke-width="1"%s/>'
                            % (x, y, fill, stroke, dash))
                 x += 22
-            fs = 12 if self.lang == 'zh' else 11
+            fs = 12 if self.lang in ('zh', 'hant') else 11
             out.append('<text x="%d" y="%d" fill="%s" font-size="%d" font-weight="500" font-family="%s">%s</text>'
                        % (x, y + 10, t['muted'], fs, SANS, esc(text)))
             x += text_w(text, fs, 0.56) + 24
@@ -339,6 +339,14 @@ RUNTIME = {
         legend=[('focal', '核心'), ('backend', '本机组件'), ('store', '数据'), ('external', '外部服务'), ('input', '外部调用方'),
                 ('line-accent', '主计算路径'), ('line-call', '调用'), ('line-async', '下载更新')],
     ),
+    'hant': dict(
+        title='星闕 Horosa 執行架構', desc='桌面外殼承載介面,介面經本機 Java 業務後端與 Python 計算引擎排盤;外部 AI 代理經 MCP / REST 接入,更新從 GitHub Releases 按元件下載。',
+        zoneA='星闕 App', zoneB='本機服務(隨安裝檔附帶)',
+        agent='外部 AI 代理', gh='GitHub Releases', shell='原生外殼', ui='介面', java='業務後端', py='計算引擎', data='隨附資料', ai='AI 模型介面',
+        callout=['排盤與推運全在本機計算,', '離線也能用。'],
+        legend=[('focal', '核心'), ('backend', '本機元件'), ('store', '資料'), ('external', '外部服務'), ('input', '外部呼叫方'),
+                ('line-accent', '主計算路徑'), ('line-call', '呼叫'), ('line-async', '下載更新')],
+    ),
     'en': dict(
         title='Horosa runtime architecture', desc='A native shell hosts the interface, which computes charts through a local Java backend and Python engine; external agents connect over MCP / REST, and updates arrive per component from GitHub Releases.',
         zoneA='Horosa app', zoneB='Local services (bundled)',
@@ -389,6 +397,14 @@ PIPELINE = {
         legend=[('focal', '用户端'), ('input', '源码'), ('gate', '闸门'), ('backend', '发布产物'), ('external', '发布平台'),
                 ('line-accent', '增量更新'), ('line-call', '构建 / 上传')],
     ),
+    'hant': dict(
+        title='星闕 Horosa 從原始碼到更新', desc='三塊原始碼通過發佈自檢後打成簽章、公證的安裝檔與按元件的增量包,發到 GitHub Releases;App 內更新只下載有變動的元件,校驗、暫存後原子替換。',
+        zoneS='原始碼', zoneR='發佈', zoneM='你的 Mac',
+        fe='前端', be='業務後端', py='計算引擎', gate='發佈自檢', pkg='安裝檔', comp='增量元件', gh='GitHub Releases', upd='App 內更新',
+        callout=['任何一步失敗,已裝的版本原封不動,', '自動改走完整更新。'],
+        legend=[('focal', '使用者端'), ('input', '原始碼'), ('gate', '閘門'), ('backend', '發佈產物'), ('external', '發佈平臺'),
+                ('line-accent', '增量更新'), ('line-call', '建置 / 上傳')],
+    ),
     'en': dict(
         title='Horosa from source to update', desc='Three source trees pass the release gate, then ship as a signed, notarized installer plus per-component update parts on GitHub Releases; the in-app updater downloads only changed parts, verifies and stages them, then swaps atomically.',
         zoneS='Source', zoneR='Release', zoneM='Your Mac',
@@ -432,10 +448,12 @@ def draw_pipeline(theme, lang):
     return s, s.render('horosa-pipeline-%s' % lang, L['title'], L['desc'])
 
 
-def page(svg, title):
-    return ('<!DOCTYPE html><html lang="zh"><head><meta charset="UTF-8"><title>%s</title>'
+def page(svg, title, lang='zh'):
+    if lang == 'hant':   # 繁体版换繁体字形的字体(简体字体里的繁体字是简体字形)
+        svg = svg.replace("'PingFang SC', 'Hiragino Sans GB'", "'PingFang TC', 'Hiragino Sans CNS'").replace("'Songti SC'", "'Songti TC'")
+    return ('<!DOCTYPE html><html lang="%s"><head><meta charset="UTF-8"><title>%s</title>'
             '<style>*{margin:0;padding:0}html,body{background:transparent}svg{display:block}</style></head>'
-            '<body>%s</body></html>' % (esc(title), svg))
+            '<body>%s</body></html>' % ({'hant': 'zh-Hant', 'en': 'en'}.get(lang, 'zh-Hans'), esc(title), svg))
 
 
 DIAGRAMS = [('runtime', draw_runtime, RUNTIME, RUNTIME_H), ('pipeline', draw_pipeline, PIPELINE, PIPELINE_H)]
@@ -446,12 +464,12 @@ def write_html(out):
     out.mkdir(parents=True, exist_ok=True)
     files, errs = [], []
     for key, fn, spec, height in DIAGRAMS:
-        for lang in ('zh', 'en'):
+        for lang in ('zh', 'hant', 'en'):
             for theme in ('light', 'dark'):
                 obj, svg = fn(theme, lang)
                 errs += check_geometry(obj, '%s-%s-%s' % (key, lang, theme))
                 f = out / ('architecture-%s-%s-%s.html' % (key, lang, theme))
-                f.write_text(page(svg, spec[lang]['title']), encoding='utf-8')
+                f.write_text(page(svg, spec[lang]['title'], lang), encoding='utf-8')
                 files.append((f, height))
     if errs:
         sys.exit('版面检查不过:\n  ' + '\n  '.join(errs))

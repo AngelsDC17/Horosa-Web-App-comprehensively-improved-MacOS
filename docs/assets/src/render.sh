@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 OUT="${OUT:-..}"; P=mac
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
-for lang in zh en; do
+for lang in zh hant en ja; do
   for theme in light dark; do
     "$CHROME" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 --default-background-color=00000000 \
       --window-size=1280,330 --allow-file-access-from-files --virtual-time-budget=2000 \
