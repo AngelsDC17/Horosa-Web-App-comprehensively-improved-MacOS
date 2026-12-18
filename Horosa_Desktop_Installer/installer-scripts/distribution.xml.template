@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 安装器分发守卫:productbuild 默认自动生成的 Distribution 是 hostArchitectures="x86_64,arm64"
      且无 OS 最小版本门 —— Intel 用户与 macOS 11.x 的 M1 用户(2020 出厂 Big Sur)能装包但
-     首启即崩。本模板钉死 arm64-only + macOS 12+,并用 installation-check 给出中文友好拒绝。
+     首启即崩。本模板钉死 arm64-only + macOS 12+,并用 installation-check 给出友好拒绝。
+     多语言:标题 / 欢迎页 / 许可页 / 结束页 / 拒绝提示都从 productbuild 的 resources 参数交进来的
+     en / zh-Hans / zh-Hant 三套 .lproj 里取(scripts/render_installer_resources.py 生成),安装器按系统语言挑,
+     其他语言用英文。<title> 里是 Localizable.strings 的键。
      由 build_desktop_release.sh 渲染(__占位符__),经 productbuild 的 distribution 参数使用。 -->
 <installer-gui-script minSpecVersion="1.000001">
-    <title>__APP_NAME__</title>
+    <title>INSTALLER_TITLE</title>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <license file="license.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
     <options customize="never" require-scripts="false" hostArchitectures="arm64"/>
     <volume-check>
         <allowed-os-versions>
@@ -13,18 +19,25 @@
     </volume-check>
     <installation-check script="horosa_install_check()"/>
     <script><![CDATA[
+function horosa_text(key, fallback) {
+    // 按安装器当前语言(系统语言挑中的那套 .lproj)取文案;取不到(键缺失 / 老系统不支持)时用中英双语兜底
+    try {
+        var s = system.localizedString(key);
+        if (s && s != key) { return s; }
+    } catch (e) {}
+    return fallback;
+}
 function horosa_install_check() {
-    // 拒绝文案中英双语:安装器 JS 拿不到可靠的系统语言,而被拦下的人群(Intel/旧系统)
-    // 遍布全球——单语文案会让非中文用户不知道为什么装不了。
+    // 兜底文案中英双语:万一取不到本地化文案,被拦下的人群(Intel/旧系统)遍布全球,单语会让人不知道为什么装不了。
     if (system.sysctl('hw.optional.arm64') != '1') {
-        my.result.title = '需要 Apple Silicon 芯片 / Apple Silicon Required';
-        my.result.message = '__APP_NAME__ 仅支持 Apple Silicon (M1 及更新) 的 Mac,无法安装在 Intel 处理器的电脑上。\nThis app runs only on Apple Silicon (M1 or later) Macs and cannot be installed on Intel-based Macs.';
+        my.result.title = horosa_text('CHECK_ARCH_TITLE', '需要 Apple Silicon 芯片 / Apple Silicon Required');
+        my.result.message = horosa_text('CHECK_ARCH_MESSAGE', '__APP_NAME__ 仅支持 Apple Silicon (M1 及更新) 的 Mac,无法安装在 Intel 处理器的电脑上。\nThis app runs only on Apple Silicon (M1 or later) Macs and cannot be installed on Intel-based Macs.');
         my.result.type = 'Fatal';
         return false;
     }
     if (system.compareVersions(system.version.ProductVersion, '12.0') < 0) {
-        my.result.title = '需要 macOS 12 或更高版本 / macOS 12+ Required';
-        my.result.message = '__APP_NAME__ 需要 macOS 12 (Monterey) 或更高版本,请先升级系统后再安装。\nPlease upgrade to macOS 12 (Monterey) or later, then run this installer again.';
+        my.result.title = horosa_text('CHECK_OS_TITLE', '需要 macOS 12 或更高版本 / macOS 12+ Required');
+        my.result.message = horosa_text('CHECK_OS_MESSAGE', '__APP_NAME__ 需要 macOS 12 (Monterey) 或更高版本,请先升级系统后再安装。\nPlease upgrade to macOS 12 (Monterey) or later, then run this installer again.');
         my.result.type = 'Fatal';
         return false;
     }

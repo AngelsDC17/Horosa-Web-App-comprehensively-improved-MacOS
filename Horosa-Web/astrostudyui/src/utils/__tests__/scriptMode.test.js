@@ -2,7 +2,7 @@
 import {
 	SCRIPT_HANS, SCRIPT_HANT, SCRIPT_LS_KEY, SCRIPT_APPLIED_EVENT,
 	applyScriptMode, setScriptMode, currentScriptMode, getStoredScriptMode, readOriginalText,
-	bootScriptMode, prebootScriptMode, withOriginalScript, scriptMatchKey, matchesUserQuery, scriptFilterBy,
+	bootScriptMode, bootStoredScriptMode, prebootScriptMode, targetScriptMode, withOriginalScript, scriptMatchKey, matchesUserQuery, scriptFilterBy,
 	subscribeScriptMode, scriptWordAttrs, attachScriptDocument,
 	__resetScriptModeForTest, __setConverterForTest, __setConverterLoaderForTest,
 } from '../scriptMode';
@@ -494,6 +494,47 @@ describe('开机 / 失败路径 / 跨窗口', () => {
 		await flush();
 		expect(currentScriptMode()).toBe(SCRIPT_HANS);
 		expect(document.getElementById('a').textContent).toBe('简体');
+	});
+	it('本机第一次开(没存过):用桌面壳按系统语言定的档并记下;存过的、网页版(没有壳给的档)照旧', () => {
+		try{
+			expect(bootStoredScriptMode()).toBe(SCRIPT_HANS);                       // 网页版 / 测试:没有壳给的档
+			expect(window.localStorage.getItem(SCRIPT_LS_KEY)).toBe(null);           // 不写存储
+			window.__HOROSA_SHELL_SCRIPT = 'en';
+			expect(bootStoredScriptMode()).toBe('en');                              // 全新安装、英文系统
+			expect(window.localStorage.getItem(SCRIPT_LS_KEY)).toBe('en');           // 记下,之后以页面存的为准
+			window.__HOROSA_SHELL_SCRIPT = SCRIPT_HANT;
+			expect(bootStoredScriptMode()).toBe('en');                              // 存过就不再看壳
+			window.localStorage.clear();
+			expect(bootStoredScriptMode()).toBe(SCRIPT_HANT);
+			window.localStorage.clear();
+			window.__HOROSA_SHELL_SCRIPT = SCRIPT_HANS;                             // 老用户:壳给简体
+			expect(bootStoredScriptMode()).toBe(SCRIPT_HANS);
+			expect(window.localStorage.getItem(SCRIPT_LS_KEY)).toBe(null);
+			window.__HOROSA_SHELL_SCRIPT = 'fr';                                    // 不认得的值不采用
+			expect(bootStoredScriptMode()).toBe(SCRIPT_HANS);
+		}finally{
+			delete window.__HOROSA_SHELL_SCRIPT;
+		}
+	});
+	it('报给桌面壳的档:转换器还在加载时报要去的档(不先报简体),加载完 / 失败报实际档', async () => {
+		let finish;
+		__setConverterForTest(null);
+		__setConverterLoaderForTest(() => new Promise((ok) => { finish = ok; }));
+		expect(targetScriptMode()).toBe(SCRIPT_HANS);
+		const p = applyScriptMode(SCRIPT_HANT, { boot: true });
+		expect(currentScriptMode()).toBe(SCRIPT_HANS);          // 还没切过去
+		expect(targetScriptMode()).toBe(SCRIPT_HANT);           // 报给壳的是要去的档
+		finish({ toHant: fake, default: { toHant: fake } });
+		await p;
+		await flush();
+		expect(targetScriptMode()).toBe(currentScriptMode());
+		__setConverterForTest(null);
+		__setConverterLoaderForTest(() => Promise.reject(new Error('offline')));
+		await applyScriptMode(SCRIPT_HANS);
+		const q = applyScriptMode(SCRIPT_HANT);
+		expect(targetScriptMode()).toBe(SCRIPT_HANT);
+		await q;
+		expect(targetScriptMode()).toBe(SCRIPT_HANS);           // 加载失败:回到实际档
 	});
 	it('首帧前:存的是繁体先遮住页面;存的是简体不碰', () => {
 		__setConverterForTest(null);

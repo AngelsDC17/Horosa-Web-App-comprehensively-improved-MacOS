@@ -186,13 +186,116 @@ fn shell_script_path(app: &AppHandle) -> Option<PathBuf> {
         .map(|d| d.join(SHELL_SCRIPT_FILE))
 }
 
-/// 开机时读上次记下的档(菜单在首帧前就按这一档建);读不到 = 简体
+/// 开机时读上次记下的档(菜单在首帧前就按这一档建)。没有记录时:
+/// - 这台 Mac 上用过本应用(有旧数据)→ 简体:老用户照旧,不因更新换了语言;
+/// - 全新安装 → 跟系统首选语言(见 `script_for_languages`),并记下这一档。
+///   页面开机时本地没存过显示语言,就用壳经初始化脚本交过去的这一档(`window.__HOROSA_SHELL_SCRIPT`)。
 pub(crate) fn load_persisted_shell_script(app: &AppHandle) {
-    let script = shell_script_path(app)
+    let path = shell_script_path(app);
+    if let Some(script) = path
+        .as_ref()
         .and_then(|p| fs::read_to_string(p).ok())
         .and_then(|s| ShellScript::parse(s.trim()))
-        .unwrap_or(ShellScript::Hans);
+    {
+        set_shell_script(script);
+        return;
+    }
+    let script = if has_prior_app_state(app) {
+        ShellScript::Hans
+    } else {
+        script_for_languages(&system_preferred_languages())
+    };
     set_shell_script(script);
+    if let Some(path) = path {
+        if let Some(dir) = path.parent() {
+            let _ = fs::create_dir_all(dir);
+        }
+        let _ = fs::write(path, script.as_str());
+    }
+}
+
+/// 这台 Mac 上是否用过本应用:应用数据目录里有东西,或系统网页视图已为本应用存过数据
+/// (页面的本地设置在那里)。判不准时宁可当「用过」—— 结果只是维持简体(改动前的行为)。
+fn has_prior_app_state(app: &AppHandle) -> bool {
+    let non_empty = |d: PathBuf| {
+        fs::read_dir(d)
+            .map(|mut it| it.next().is_some())
+            .unwrap_or(false)
+    };
+    let paths = app.path();
+    if paths.app_config_dir().map(non_empty).unwrap_or(true) {
+        return true;
+    }
+    if paths.app_data_dir().map(non_empty).unwrap_or(true) {
+        return true;
+    }
+    match paths.home_dir() {
+        Ok(home) => home
+            .join("Library/WebKit")
+            .join(&app.config().identifier)
+            .exists(),
+        Err(_) => true,
+    }
+}
+
+/// 按系统首选语言(从前往后)取第一种本应用有的:中文看书写体子标签(Hant → 繁体、Hans → 简体);
+/// 没写书写体时看地区(港澳台 → 繁体,其余 → 简体;粤语不写书写体按繁体);英文 → 英文。
+/// 一种都没有 → 英文(国际通用的退路)。与安装器同口径:「简体中文 + 地区香港」(zh-Hans-HK)仍是简体。
+pub(crate) fn script_for_languages(langs: &[String]) -> ShellScript {
+    for raw in langs {
+        let tag = raw.trim().replace('_', "-").to_ascii_lowercase();
+        let parts: Vec<&str> = tag.split('-').collect();
+        let primary = parts.first().copied().unwrap_or("");
+        let script = parts[1..]
+            .iter()
+            .find(|p| matches!(**p, "hans" | "hant"))
+            .copied();
+        let traditional_region = parts[1..].iter().any(|p| matches!(*p, "tw" | "hk" | "mo"));
+        match (primary, script) {
+            ("zh" | "yue", Some("hant")) => return ShellScript::Hant,
+            ("zh" | "yue", Some(_)) => return ShellScript::Hans,
+            ("zh", None) if traditional_region => return ShellScript::Hant,
+            ("zh", None) => return ShellScript::Hans,
+            ("yue", None) => return ShellScript::Hant,
+            ("en", _) => return ShellScript::En,
+            _ => {}
+        }
+    }
+    ShellScript::En
+}
+
+/// 系统首选语言列表(系统设置 › 通用 › 语言与地区 的顺序,如 `zh-Hans-CN`、`en-US`)
+#[cfg(target_os = "macos")]
+pub(crate) fn system_preferred_languages() -> Vec<String> {
+    use objc2::msg_send;
+    use objc2::runtime::{AnyClass, AnyObject};
+    let mut out = Vec::new();
+    let Some(cls) = AnyClass::get(c"NSLocale") else {
+        return out;
+    };
+    unsafe {
+        let arr: *mut AnyObject = msg_send![cls, preferredLanguages];
+        if arr.is_null() {
+            return out;
+        }
+        let n: usize = msg_send![arr, count];
+        for i in 0..n.min(16) {
+            let s: *mut AnyObject = msg_send![arr, objectAtIndex: i];
+            if s.is_null() {
+                continue;
+            }
+            let p: *const std::os::raw::c_char = msg_send![s, UTF8String];
+            if !p.is_null() {
+                out.push(std::ffi::CStr::from_ptr(p).to_string_lossy().into_owned());
+            }
+        }
+    }
+    out
+}
+
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn system_preferred_languages() -> Vec<String> {
+    Vec::new()
 }
 
 fn shell_script_mode_str() -> &'static str {

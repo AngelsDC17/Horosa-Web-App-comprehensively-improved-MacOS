@@ -426,7 +426,12 @@ for key, env in (('__APP_NAME__', 'DIST_APP_NAME_ENV'),
     template = template.replace(key, os.environ[env])
 open(os.environ['DIST_OUT_ENV'], 'w', encoding='utf-8').write(template)
 PYDIST
-  PRODUCTBUILD_ARGS=(--distribution "${dist_xml}" --package-path "$(dirname "${component_pkg}")")
+  # 多语言安装界面(成熟安装包做法):标题 / 欢迎页 / 许可页 / 结束页 / 拒绝提示按系统语言出 en / zh_CN / zh_TW,
+  # 其他语言用英文。文案单源 installer-resources/installer_strings.json,许可协议单源 docs/legal;生成器自带自检。
+  local res_dir="${BUILD_ROOT}/installer-resources-$(basename "${output_pkg}" .pkg)"
+  mkdir -p "${res_dir}"
+  python3 "${INSTALLER_ROOT}/scripts/render_installer_resources.py" --out "${res_dir}" --config "${RELEASE_CONFIG}" --version "${APP_VERSION}"
+  PRODUCTBUILD_ARGS=(--distribution "${dist_xml}" --resources "${res_dir}" --package-path "$(dirname "${component_pkg}")")
   if [ -n "${APPLE_INSTALLER_IDENTITY}" ]; then
     PRODUCTBUILD_ARGS+=(--sign "${APPLE_INSTALLER_IDENTITY}" --keychain "${APPLE_SIGNING_KEYCHAIN}")
   fi

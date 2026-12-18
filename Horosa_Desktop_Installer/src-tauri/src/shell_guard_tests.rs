@@ -1017,6 +1017,56 @@ fn shell_text_follows_script_mode_and_fills_placeholders_once() {
 }
 
 #[test]
+fn first_launch_script_follows_system_language_for_fresh_installs_only() {
+    let l = |v: &[&str]| script_for_languages(&v.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+    // 按首选顺序取第一种本应用有的;一种都没有 = 英文(与安装器一致)
+    assert_eq!(l(&["zh-Hans-CN"]), ShellScript::Hans);
+    assert_eq!(l(&["zh-CN"]), ShellScript::Hans);
+    assert_eq!(l(&["zh"]), ShellScript::Hans);
+    assert_eq!(l(&["zh-Hant-TW"]), ShellScript::Hant);
+    assert_eq!(l(&["zh-Hant"]), ShellScript::Hant);
+    assert_eq!(l(&["zh-HK"]), ShellScript::Hant);
+    assert_eq!(l(&["zh_TW"]), ShellScript::Hant);
+    assert_eq!(l(&["zh-Hant-MO"]), ShellScript::Hant);
+    assert_eq!(l(&["yue-Hant-HK"]), ShellScript::Hant);
+    // 书写体子标签先于地区:简体中文 + 地区港台仍是简体(安装器同口径);粤语写了简体就简体
+    assert_eq!(l(&["zh-Hans-HK"]), ShellScript::Hans);
+    assert_eq!(l(&["zh-Hans-TW"]), ShellScript::Hans);
+    assert_eq!(l(&["yue-Hans-CN"]), ShellScript::Hans);
+    assert_eq!(l(&["yue"]), ShellScript::Hant);
+    assert_eq!(l(&["en-US"]), ShellScript::En);
+    assert_eq!(l(&["en-GB", "zh-Hans"]), ShellScript::En);
+    assert_eq!(l(&["ja-JP", "zh-Hans-CN"]), ShellScript::Hans);
+    assert_eq!(l(&["fr-FR", "de-DE"]), ShellScript::En);
+    assert_eq!(l(&[]), ShellScript::En);
+    // 真调一次系统接口:拿得到首选语言列表(本机至少一种),形如 zh-Hans-CN / en-US
+    #[cfg(target_os = "macos")]
+    {
+        let sys = system_preferred_languages();
+        assert!(!sys.is_empty());
+        assert!(sys.iter().all(|t| !t.is_empty() && t.is_ascii()));
+        eprintln!(
+            "system preferred languages: {sys:?} -> {:?}",
+            script_for_languages(&sys)
+        );
+    }
+    // 老用户照旧:没有记录时先看本机有没有用过(有就简体),只有全新安装才问系统语言;定下后记下来
+    let text = include_str!("shell_text.rs");
+    let load = &text[text
+        .find("pub(crate) fn load_persisted_shell_script(")
+        .unwrap()..];
+    let load = &load[..load.find("\n}\n").unwrap()];
+    let prior = load.find("has_prior_app_state(app)").unwrap();
+    assert!(prior < load.find("system_preferred_languages()").unwrap());
+    assert!(load[prior..].contains("ShellScript::Hans"));
+    assert!(load.contains("fs::write(path, script.as_str())"));
+    let has = &text[text.find("fn has_prior_app_state(").unwrap()..];
+    let has = &has[..has.find("\n}\n").unwrap()];
+    assert!(has.contains("Library/WebKit"));
+    assert!(has.contains("app_config_dir()") && has.contains("app_data_dir()"));
+}
+
+#[test]
 fn shell_pages_get_script_mode_at_window_build_and_on_switch() {
     let _one_at_a_time = script_switch_lock();
     let was = shell_script();
