@@ -84,7 +84,7 @@ export const HELP_BOOK = {
 								{kv('不影响', '交节时刻——二十四节气是按回归(视)黄经定义的,换黄道不会挪动交节那一瞬间')}</div>
 
 							<div style={card}><div style={ct}>宫制</div>
-								{kv('取值', '和占星页用的是同一份宫制表,一共 25 档(整宫制、Alcabitus、Regiomontanus、Placidus、Koch 等)')}
+								{kv('取值', '和占星页用的是同一份宫制表,一共 25 档(整宫制、Alcabitius、Regiomontanus、Placidus、Koch 等)')}
 								{kv('默认', '跟随主命盘的宫制')}
 								{kv('作用', '决定十二宫怎么划分;只改盘面,不改交节时刻')}</div>
 

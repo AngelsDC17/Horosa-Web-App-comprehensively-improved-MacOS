@@ -316,7 +316,7 @@ AstroMsg[AstroConst.SIDEREAL] = '恒星黄道';
 AstroMsg[AstroConst.TROPICAL] = '回归黄道';
 
 AstroMsg[AstroConst.HSYS_Whole_Sign] = '整宫制';
-AstroMsg[AstroConst.HSYS_Alcabitus] = 'Alcabitus';
+AstroMsg[AstroConst.HSYS_Alcabitus] = 'Alcabitius'; // 后端回显名沿用 flatlib 拼法,显示用通行拼法(Swiss Ephemeris 同)
 AstroMsg[AstroConst.HSYS_Regiomontanus] = 'Regiomontanus';
 AstroMsg[AstroConst.HSYS_Placidus] = 'Placidus';
 AstroMsg[AstroConst.HSYS_Koch] = 'Koch';

@@ -423,9 +423,9 @@ describe('主宰星链 表化等价(链行原样 + 整宫制宫主表) / 分宫�
 		expect(rows.map((r)=>r[3])).not.toEqual(hsRows.map((r)=>r[3]));
 	});
 
-	it('[分宫制宫神星表] 标题带当前分宫制名(基线 echo Alcabitius → 表 Alcabitus),表行反拼 v1 行逐字逐序相等(含 宫主缺落宫 的空位编码)', ()=>{
+	it('[分宫制宫神星表] 标题带当前分宫制名(基线 echo Alcabitius → 表 Alcabitius;显示用通行拼法),表行反拼 v1 行逐字逐序相等(含 宫主缺落宫 的空位编码)', ()=>{
 		expect(hsLines).toBeTruthy();
-		expect(hsLines[0]).toBe('◆ 当前分宫制(Alcabitus)宫神星表(houseRows)');
+		expect(hsLines[0]).toBe('◆ 当前分宫制(Alcabitius)宫神星表(houseRows)');
 		const { header, rows } = onlyTable(hsLines.slice(1));
 		expect(header).toEqual(['宫', '宫头座', '宫主', '宫主落宫', '宫主落座']);
 		const rebuilt = rows.map(([hn, hs, ruler, rh, rs])=>{

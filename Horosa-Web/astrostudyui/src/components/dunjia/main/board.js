@@ -124,7 +124,7 @@ export const boardMethods = {
 	renderBoard(){
 		const pan = this.state.pan;
 		if(!this.state.hasPlotted){
-			return <XQStageEmpty>点击左侧“起盘”后显示遁甲盘</XQStageEmpty>;
+			return <XQStageEmpty hint={this.props.showQuickDock === false ? null : '也可以点下方的「此刻起局」,按当下起盘'}>点击左侧“起盘”后显示遁甲盘</XQStageEmpty>;
 		}
 		if(!pan){
 			return <XQStageEmpty>暂无遁甲盘数据</XQStageEmpty>;

@@ -131,31 +131,34 @@ def compute_planetary_hours(params):
     }
 
 
-# 巴比伦「计数之星」(距星)定名表:30 颗唯一星(楔文文献沿黄道参照星;蟹后南星与蟹前南星同标一星故不重列)。
+# 巴比伦「计数之星」(距星)定名表:31 颗唯一星(楔文文献沿黄道参照星)。星名与认证星照 Hunger & Pingree《Astral Sciences in
+# Mesopotamia》距星表;文献的蟹前南星是 θ Cnc,星历库无此星,数据表那一行暂以 δ Cnc(蟹后南星)代算,这里不重列;
+# 蟹后北星 γ Cnc 数据表(按手册)没有单列,这里照文献收进。双子足后星 μ Gem 两表都未收。
 # (swisseph 星名, 中文距星义, 现代星名)
 _BABYLON_NORMAL_STARS = (
     ('Sheratan', '雇工头之前星', 'β Ari'), ('Hamal', '雇工头之后星', 'α Ari'),
     ('Alcyone', '星团', 'η Tau'), ('Aldebaran', '牛颚', 'α Tau'),
     ('Elnath', '战车北星', 'β Tau'), (',zeTau', '战车南星', 'ζ Tau'),
-    ('Propus', '前双子', 'η Gem'), ('Alhena', '后双子', 'γ Gem'),
-    ('Castor', '中双子', 'α Gem'), ('Pollux', '后双子星', 'β Gem'),
-    (',gaCnc', '蟹前北星', 'γ Cnc'), (',deCnc', '蟹前南星', 'δ Cnc'),
-    (',kaLeo', '狮头', 'κ Leo'), ('Regulus', '王星', 'α Leo'),
-    (',rhLeo', '王后小星', 'ρ Leo'), (',thLeo', '狮心', 'θ Leo'),
-    ('Denebola', '狮尾', 'β Leo'), ('Zavijava', '犁沟前星', 'β Vir'),
-    ('Porrima', '犁沟前亮星', 'γ Vir'), ('Spica', '犁沟', 'α Vir'),
+    ('Propus', '双子足前星', 'η Gem'), ('Alhena', '近牧人之双子星', 'γ Gem'),
+    ('Castor', '前双子星', 'α Gem'), ('Pollux', '后双子星', 'β Gem'),
+    (',etCnc', '蟹前北星', 'η Cnc'), (',gaCnc', '蟹后北星', 'γ Cnc'),
+    (',deCnc', '蟹后南星', 'δ Cnc'),
+    (',epLeo', '狮头', 'ε Leo'), ('Regulus', '王星', 'α Leo'),
+    (',rhLeo', '王后小星', 'ρ Leo'), (',thLeo', '狮臀', 'θ Leo'),
+    ('Denebola', '狮尾', 'β Leo'), ('Zavijava', '狮后足', 'β Vir'),
+    ('Porrima', '犁沟前独星', 'γ Vir'), ('Spica', '犁沟', 'α Vir'),
     ('Zuben Elgenubi', '南秤', 'α Lib'), ('Zuben Eschamali', '北秤', 'β Lib'),
-    ('Dschubba', '蝎头上星', 'δ Sco'), ('Acrab', '蝎头中星', 'β Sco'),
-    ('Antares', '蝎胸亮星', 'α Sco'), (',thOph', '山羊鱼角', 'θ Oph'),
-    ('Dabih', '山羊鱼前星', 'β Cap'), ('Nashira', '山羊鱼后星', 'γ Cap'),
-    ('Deneb Algedi', '山羊鱼尾', 'δ Cap'), (',etPsc', '鱼带亮星', 'η Psc'),
+    ('Dschubba', '蝎头中星', 'δ Sco'), ('Acrab', '蝎头上星', 'β Sco'),
+    ('Antares', '蝎胸亮星', 'α Sco'), (',thOph', 'Pabilsag 箭尖亮星', 'θ Oph'),
+    ('Dabih', '山羊鱼角', 'β Cap'), ('Nashira', '山羊鱼前星', 'γ Cap'),
+    ('Deneb Algedi', '山羊鱼后星', 'δ Cap'), (',etPsc', '鱼带亮星', 'η Psc'),
 )
 
 _BABYLON_CUBIT_DEG = 2.2   # 统计最佳值(古代规范 2°–2.5°);1 cubit = 24 finger
 
 
 def _babylon_star_positions(perchart):
-    """30 颗距星在本盘同框架(回归/恒星随盘)下的 (lon, lat);swisseph fixstar2_ut 直算。"""
+    """31 颗距星在本盘同框架(回归/恒星随盘)下的 (lon, lat);swisseph fixstar2_ut 直算。"""
     jd = perchart.dateTime.jd
     flag = swisseph.FLG_SWIEPH
     if getattr(perchart, 'zodiacal', None) == const.SIDEREAL:
@@ -171,7 +174,7 @@ def _babylon_star_positions(perchart):
 
 
 def compute_babylonian_stars(perchart):
-    """WI-27 参照星定位(巴比伦式,定名距星表):每七政最近的「计数之星」(30 颗楔文距星)+
+    """WI-27 参照星定位(巴比伦式,定名距星表):每七政最近的「计数之星」(31 颗楔文距星)+
     黄经距(<1°标合)+ 楔文式方位读法「在某星 上/下·前/后 X cubit Y finger」(1 cubit≈2.2°=24 finger)。"""
     stars = _babylon_star_positions(perchart)
     if not stars:

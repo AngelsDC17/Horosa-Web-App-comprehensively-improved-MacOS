@@ -12,6 +12,7 @@ import { lunarYearSafe } from '../../utils/lunarText';
 import { dayCourse, yearGods, liChunYearOf } from '../fengshui/zeri';
 import { dayCenter } from '../fengshui/zibai';
 import { flagEnabled } from '../../utils/perfFlags';
+import { fixXiuAnimal } from './tongshuData';
 
 // lunar 各 get*() 有的返回单值、有的返回数组、偶有空串 —— 统一成干净数组。
 function asArr(v) {
@@ -146,7 +147,7 @@ function computeHuangliDay(y, m, d, hour = 12) {
 			name: course.xiu.name,
 			xiang: course.xiu.xiang,                                // 四象（东青龙…）
 			zheng: safe(()=> lunar.getZheng(), ''),                 // 七政（日月火水木金土）
-			animal: safe(()=> lunar.getAnimal(), ''),               // 禽兽
+			animal: safe(()=> fixXiuAnimal(lunar.getAnimal()), ''), // 禽兽(历法库胃 / 壁两宿误字换通行字,见 tongshuData)
 			luck: xiuLuck,                                          // 吉 / 平 / 凶（正统古法三档）
 			jx: xiuJx,                                              // good/bad/neutral，同上一个值
 			luckTwoGrade: xiuLuckTwoGrade,                          // 两分法(吉 / 凶):快照附注 + 择日条件两分法档

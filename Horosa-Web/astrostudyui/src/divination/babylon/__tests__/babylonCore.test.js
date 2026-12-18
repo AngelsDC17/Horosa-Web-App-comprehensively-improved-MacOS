@@ -227,6 +227,26 @@ describe('数据表完整性', () => {
 		expect(BABYLON_NORMAL_STARS.filter((s) => s.anchor).length).toBe(8);
 		expect(BABYLON_ZIQPU.length).toBe(26);
 	});
+	it('距星名与认证星照 Hunger & Pingree 距星表(名字跟星走,不错位)', () => {
+		const nameOf = (star) => (BABYLON_NORMAL_STARS.find((s) => s.star.split(' (')[0] === star) || {}).cn;
+		expect(nameOf('η Gem')).toBe('双子足前星');
+		expect(nameOf('γ Gem')).toBe('近牧人之双子星');
+		expect(nameOf('α Gem')).toBe('前双子星');
+		expect(nameOf('η Cnc')).toBe('蟹前北星');
+		expect(nameOf('ε Leo')).toBe('狮头');
+		expect(nameOf('θ Leo')).toBe('狮臀');
+		expect(nameOf('β Vir')).toBe('狮后足');
+		expect(nameOf('γ Vir')).toBe('犁沟前独星');
+		expect(nameOf('δ Sco')).toBe('蝎头中星');
+		expect(nameOf('β Sco')).toBe('蝎头上星');
+		expect(nameOf('θ Oph')).toBe('Pabilsag 箭尖亮星');
+		expect(nameOf('β Cap')).toBe('山羊鱼角');
+		expect(nameOf('γ Cap')).toBe('山羊鱼前星');
+		expect(nameOf('δ Cap')).toBe('山羊鱼后星(定水瓶0°)');
+		// 蟹前南星在文献里是 θ Cnc,星历库无此星,以 δ Cnc 代算并在星名上写明;蟹后南星才是 δ Cnc 本星
+		expect(nameOf('δ Cnc')).toBe('蟹后南星');
+		expect(BABYLON_NORMAL_STARS.find((s) => s.cn === '蟹前南星').star).toContain('θ Cnc');
+	});
 	it('ziqpu 四段锚吻合(Eru→Harness 25/→Yoke 8/→Rear 9/→Circlet 12)', () => {
 		const byEn = {};
 		BABYLON_ZIQPU.forEach((z) => { byEn[z.en] = z; });

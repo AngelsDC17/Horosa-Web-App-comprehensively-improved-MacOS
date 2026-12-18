@@ -9,7 +9,7 @@ const LESS = readAppSection('22-tail-fixes.less');
 describe('六壬中栏空态', ()=>{
 	test('未起课显示居中提示,用全站统一的空态组件', ()=>{
 		expect(SRC).toMatch(/import \{[^}]*\bXQStageEmpty\b[^}]*\} from '\.\.\/xq-ui';/);
-		expect(SRC).toMatch(/\{!chart && !this\.state\.liureng \? \(\s*<div className="horosa-liureng-stage-empty">\s*<XQStageEmpty>点击左侧“起课”后显示六壬盘<\/XQStageEmpty>\s*<\/div>\s*\) : null\}/);
+		expect(SRC).toMatch(/\{!chart && !this\.state\.liureng \? \(\s*<div className="horosa-liureng-stage-empty">\s*<XQStageEmpty hint="也可以点下方的「此刻起课」,按当下起课">点击左侧“起课”后显示六壬盘<\/XQStageEmpty>\s*<\/div>\s*\) : null\}/);
 	});
 
 	test('盘组件不随空态卸载(起课后原地画)', ()=>{

@@ -32,7 +32,7 @@ class AstroPatternHelp extends Component{
 						{tag('围荣·金', GOLD)}
 						{tag('围耀·紫', ACCENT)}
 					</p>
-					<p style={{ ...p, color: MUTED }}>注:「拒绝」(供方星陷/落)只是文字标注,本身不决定有情无情,不会把有情联结染红。</p>
+					<p style={{ ...p, color: MUTED }}>注:「拒绝」(受方所在星座是供方的陷 / 弱之地)只是文字标注,本身不决定有情无情,不会把有情联结染红。</p>
 				</div>
 
 				<div style={sectionStyle}>

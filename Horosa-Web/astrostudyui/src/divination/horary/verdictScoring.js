@@ -126,7 +126,7 @@ export function collectTestimoniesV2(ctx){
 			else if(f.polarity === 'negative') push(negative, f.text_zh, f.weight, 'condition', `cond_${k}_${f.key || 'g'}`);
 		});
 	});
-	// ⑤ 互容/接纳分层(契约层;拒绝=供方落陷弱位)
+	// ⑤ 互容/接纳分层(契约层;拒绝=受方所在星座正是供方的陷 / 弱之地)
 	if(facts && querentKey && quesitedKey && querentKey !== quesitedKey){
 		const { mutualReceptionBetween, receives } = require('../engine/reception');
 		const mu = mutualReceptionBetween(facts, querentKey, quesitedKey);

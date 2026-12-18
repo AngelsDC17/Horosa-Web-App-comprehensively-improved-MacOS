@@ -296,12 +296,13 @@ export const SPREADS = {
 		],
 	},
 	moon8: {
+		// 八相循环次序同全站月相(lunationPhase.js):新月 → 娥眉月 → 上弦 → 盈凸 → 满月 → 亏凸 → 下弦 → 残月
 		key: 'moon8', label: '月相牌阵', meaning: '月相牌阵（8张，循环），对应一个项目/关系从「萌发→推进→高峰→收束」的8阶段。',
 		positions: [
 			{ i: 1, key: 'moon8_1', label: '新月', meaning: '新月', x: 0.5, y: 0.12 },
-			{ i: 2, key: 'moon8_2', label: '盈凸', meaning: '盈凸', x: 0.769, y: 0.231 },
+			{ i: 2, key: 'moon8_2', label: '娥眉月', meaning: '娥眉月', x: 0.769, y: 0.231 },
 			{ i: 3, key: 'moon8_3', label: '上弦', meaning: '上弦', x: 0.88, y: 0.5 },
-			{ i: 4, key: 'moon8_4', label: '盈', meaning: '盈', x: 0.769, y: 0.769 },
+			{ i: 4, key: 'moon8_4', label: '盈凸', meaning: '盈凸', x: 0.769, y: 0.769 },
 			{ i: 5, key: 'moon8_5', label: '满月', meaning: '满月', x: 0.5, y: 0.88 },
 			{ i: 6, key: 'moon8_6', label: '亏凸', meaning: '亏凸', x: 0.231, y: 0.769 },
 			{ i: 7, key: 'moon8_7', label: '下弦', meaning: '下弦', x: 0.12, y: 0.5 },

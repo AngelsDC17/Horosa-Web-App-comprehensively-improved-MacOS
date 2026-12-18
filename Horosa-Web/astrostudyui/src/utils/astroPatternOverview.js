@@ -205,10 +205,13 @@ export function buildPatternOverview(perchart, chart, opts){
 	const rawM = (chart && chart.mutuals) || {}; const rawR = (chart && chart.receptions) || {};
 	const m = { normal: (rawM.normal || []).filter((it)=> keepMut(it)), abnormal: (rawM.abnormal || []).filter((it)=> keepMut(it)) };
 	const r = { normal: (rawR.normal || []).filter((it)=> keepRec(it, false)), abnormal: (rawR.abnormal || []).filter((it)=> keepRec(it, true)) };
+	// 「拒绝」= 供方在受方所在处的尊贵里含陷 / 弱(supplierRulerShip 带 exile / fall),与星盘古典 tab、卜卦判词同一判据;
+	// 不是「邪接纳」(那是受方自身落陷 / 入弱)——此前把邪接纳一律标拒绝,会出「庙·拒绝」这种自相矛盾的注。
+	const supplierRefuses = (it)=> Array.isArray(it && it.supplierRulerShip) && it.supplierRulerShip.some((x)=> x === 'exile' || x === 'fall');
 	const connections = {
 		mutual: connList(m.normal, '互容').concat(connList(m.abnormal, '互容').map((x)=> ({ ...x, abnormal: true }))),
-		reception: (r.normal || []).map((it)=> ({ kind: '接纳', beneficiary: it.beneficiary, supplier: it.supplier, dign: dignToken(it.supplierRulerShip), purity: connectionPurity(byId[it.beneficiary], byId[it.supplier]), refuse: false }))
-			.concat((r.abnormal || []).map((it)=> ({ kind: '接纳', beneficiary: it.beneficiary, supplier: it.supplier, dign: dignToken(it.supplierRulerShip), purity: connectionPurity(byId[it.beneficiary], byId[it.supplier]), refuse: true }))),
+		reception: (r.normal || []).map((it)=> ({ kind: '接纳', beneficiary: it.beneficiary, supplier: it.supplier, dign: dignToken(it.supplierRulerShip), purity: connectionPurity(byId[it.beneficiary], byId[it.supplier]), refuse: supplierRefuses(it) }))
+			.concat((r.abnormal || []).map((it)=> ({ kind: '接纳', beneficiary: it.beneficiary, supplier: it.supplier, dign: dignToken(it.supplierRulerShip), purity: connectionPurity(byId[it.beneficiary], byId[it.supplier]), refuse: supplierRefuses(it) }))),
 	};
 
 	// ── 先验权力(文档784-802/问答287-311):8th 与 12th 或 8th 与 1th 之联结(接纳/互容/合相/主宰环);夜生 → 八杀朝天大贵 ──
