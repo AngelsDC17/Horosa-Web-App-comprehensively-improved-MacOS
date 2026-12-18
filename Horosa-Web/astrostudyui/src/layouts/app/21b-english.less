@@ -821,6 +821,12 @@
         white-space: nowrap;
     }
 
+    // 东亚 · 五运六气的运名 / 气名 / 表头:中文整段不折(「厥阴风木」);英文译名(Shaoyang Minister Fire)长出几倍,
+    //    整段不折会把表撑出右栏 —— 英文可折(交运 / 交气日期仍整段不断)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-dongya-wuyun .horosa-wuyun-name {
+        white-space: normal;
+    }
+
     // 灵棋爻位行:「Minister / Center」比「臣 / 中」宽,去掉中文的字距,行名不伸到棋子上
     :root[data-horosa-script='en'] .horosa-lingqi-layer-label b,
     :root[data-horosa-script='en'] .horosa-lingqi-layer-label em {
