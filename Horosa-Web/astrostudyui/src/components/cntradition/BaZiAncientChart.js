@@ -1,6 +1,14 @@
 import React, { Component } from 'react';
 import { XQDesignScaleBox } from '../xq-ui';
 import { filterShenShaByGroups } from '../../utils/baziShenShaLocal';
+// 盘上名词的白话一句(鼠标停在字上看);白话表按需加载,到了重画一次
+import { plainGlossReady, refreshWhenPlainGlossLoads } from '../../utils/plainGlossLazy';
+const gloss = (fn)=>(v)=>{ const m = plainGlossReady(); return m ? m[fn](v) : ''; };
+const baziTenGodPlain = gloss('baziTenGodPlain');
+const baziShenshaPlain = gloss('baziShenshaPlain');
+const nayinPlain = gloss('nayinPlain');
+const changshengPlain = gloss('changshengPlain');
+const tipAttr = (s)=>(s ? s : undefined);
 
 // 古法（禄命·纳音派，八字大全 §6.8）：以年柱为纲、重纳音五行生克 / 纳音长生 / 神煞，
 // 胎元列为第五柱，不以日干为我。行式表格（同简盘排版），五列=年月日时+胎元，纯展示派生。
@@ -33,6 +41,10 @@ function godsOf(p){
 export const BAZI_ANCIENT_TABLE_DESIGN_W = 360;
 
 class BaZiAncientChart extends Component{
+	// 白话表按需加载:到了重画一次(悬停提示补上)
+	componentDidMount(){ this._detachPlainGloss = refreshWhenPlainGlossLoads(this); }
+	componentWillUnmount(){ if(this._detachPlainGloss){ this._detachPlainGloss(); } }
+
 	render(){
 		const bazi = this.props.value || {};
 		const four = bazi.fourColumns || {};
@@ -87,7 +99,7 @@ class BaZiAncientChart extends Component{
 		}
 
 		return (
-			<div className="horosa-bazi-ancient">
+			<div className="horosa-bazi-ancient" data-horosa-export-root="bazi">
 				{schoolBar}
 				<div className="horosa-bazi-ancient-note">古法（禄命·纳音派）：以年柱为纲，重纳音五行生克 · 纳音长生 · 神煞，胎元列为第五柱；论断不以日干为我（表中「主星」与藏干十神仍按日干列出，仅供与子平对照）。</div>
 				{/* 柱表栏宽不足设计宽时按设计宽排版再整体等比缩(放得下时逐像素不变):表头与「日元」不再逐字竖排 */}
@@ -97,20 +109,20 @@ class BaZiAncientChart extends Component{
 						<div className="horosa-bazi-anc-th" />
 						{cols.map((c)=>td(<span className="horosa-bazi-anc-head">{c.label}{c.tag ? <em>{c.tag}</em> : null}</span>, c))}
 					</div>
-					{row('主星', (p, c)=> c.key === 'day' ? <strong className="horosa-bazi-anc-self">日元</strong> : <strong>{(p.stem && p.stem.relative) || ''}</strong>)}
+					{row('主星', (p, c)=> c.key === 'day' ? <strong className="horosa-bazi-anc-self" title={tipAttr(baziTenGodPlain('日元'))}>日元</strong> : <strong title={tipAttr(baziTenGodPlain(p.stem && p.stem.relative))}>{(p.stem && p.stem.relative) || ''}</strong>)}
 					{row('天干', (p)=>glyph(p.stem && p.stem.cell, STEM_ELEMENT[p.stem && p.stem.cell]))}
 					{row('地支', (p)=>glyph(p.branch && p.branch.cell, BRANCH_ELEMENT[p.branch && p.branch.cell]))}
 					{row('藏干', (p)=>(
 						<div className="horosa-bazi-anc-hide">
-							{(p.stemInBranch || []).map((s, i)=><span key={i}>{(s.cell || '')}{(s.relative || '')}</span>)}
+							{(p.stemInBranch || []).map((s, i)=><span key={i} title={tipAttr(baziTenGodPlain(s.relative))}>{(s.cell || '')}{(s.relative || '')}</span>)}
 						</div>
 					))}
-					{row('纳音', (p)=><span className="horosa-bazi-anc-nayin" style={{ color: colorVar(EL_TOKEN[nayinEl(p.naying)]) }}>{p.naying || '—'}</span>)}
-					{row('纳音长生', (p)=><span>{p.nayingPhase || '—'}</span>)}
+					{row('纳音', (p)=><span className="horosa-bazi-anc-nayin" title={tipAttr(nayinPlain(p.naying))} style={{ color: colorVar(EL_TOKEN[nayinEl(p.naying)]) }}>{p.naying || '—'}</span>)}
+					{row('纳音长生', (p)=><span title={tipAttr(changshengPlain(p.nayingPhase))}>{p.nayingPhase || '—'}</span>)}
 					{/* 神煞分组勾选与「显示·神煞」此前都绕过了古法盘:勾掉的组照样列、关了也照样显示。 */}
 					{this.props.showShenSha === false ? null : row('神煞', (p)=>{
 						const g = filterShenShaByGroups(godsOf(p), this.props.shenshaGroups);
-						return <span className="horosa-bazi-anc-gods">{g.length ? g.join('、') : '—'}</span>;
+						return <span className="horosa-bazi-anc-gods">{g.length ? g.map((n, i)=>(<React.Fragment key={n}>{i ? '、' : null}<span title={tipAttr(baziShenshaPlain(n))}>{n}</span></React.Fragment>)) : '—'}</span>;
 					})}
 				</div>
 				</XQDesignScaleBox>

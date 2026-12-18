@@ -8,6 +8,8 @@ import { isLaiyinPalace } from './ziweiSchools';
 import {randomStr,} from '../../utils/helper';
 import { enFitFontSize, enFitBadgeText } from './zwEnFit';
 import { fitSvgTextWidth } from '../../utils/svgDesignBox';
+// 星曜悬停:白话一句在前、判语在后(白话表按需加载;星名全集的覆盖率由 plainGloss 测试钉住)
+import { ziweiStarTipsLazy } from '../../utils/plainGlossLazy';
 // 注:getYearJiang/getTaisui 原用于「点宫后把本命将前/岁前十二神改写成流年神煞」,
 // 该逻辑已按 BUG-H 移除(本命神煞应恒定),故不再 import。
 
@@ -381,7 +383,7 @@ class ZWHouseSangHe extends ZWCommHouse {
 			GraphHelper.drawTextV(starGroup, lightTxt, lightX, y + nameH + lightGap, lightW, lightH, mgn, star.flyTo ? 'var(--horosa-gold)' : 'var(--horosa-muted, #8a8f95)');
 		}
 
-		let tip = this.ZWRules.RuleStars[star.name];
+		let tip = ziweiStarTipsLazy(this.ZWRules && this.ZWRules.RuleStars, star.name);
 		if(tip){
 			let tipobj = {
 				title: star.name,
@@ -505,7 +507,7 @@ class ZWHouseSangHe extends ZWCommHouse {
 			cursorY += flyH + tipH + 3;
 		}
 
-		let tip = this.ZWRules && this.ZWRules.RuleStars ? this.ZWRules.RuleStars[star.name] : null;
+		let tip = ziweiStarTipsLazy(this.ZWRules && this.ZWRules.RuleStars, star.name);
 		if(tip){
 			this.genTooltip(group, {
 				title: star.name,

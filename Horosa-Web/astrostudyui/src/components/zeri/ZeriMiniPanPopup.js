@@ -20,6 +20,7 @@ import { buildLocalBaziResult } from '../../utils/baziLunarLocal';
 import { completeNongliLocalFields } from '../../utils/preciseCalcBridge';
 import { calcZiwei } from '../ziwei/ZiweiCalc';
 import { ziweirulesCached } from '../../services/rules';
+import { loadPlainGlossWithin } from '../../utils/plainGlossLazy';
 import LiuRengChart from '../lrzhan/LiuRengChart';
 import request from '../../utils/request';
 import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../../utils/dayBoundary';
@@ -157,7 +158,8 @@ function ZiweiRealCard({ row, geo, techOptions }){
 	const [rules, setRules] = useState(null);
 	useEffect(()=>{
 		let dead = false;
-		ziweirulesCached({}).then((rsp)=>{
+		// 星曜悬停的白话一句与判语一起到齐再画(与紫微主页同一口径;慢了 / 失败都不挡)
+		Promise.all([ziweirulesCached({}), loadPlainGlossWithin(1500)]).then(([rsp])=>{
 			if(!dead){ setRules((rsp && rsp.Result) ? rsp.Result : null); }
 		}).catch(()=>{ if(!dead){ setRules(null); } });
 		return ()=>{ dead = true; };

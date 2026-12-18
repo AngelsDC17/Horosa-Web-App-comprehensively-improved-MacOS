@@ -8,6 +8,8 @@ import { isLaiyinPalace } from './ziweiSchools';
 import {randomStr,} from '../../utils/helper';
 import { enFitFontSize, enFitBadgeText } from './zwEnFit';
 import { fitSvgTextWidth } from '../../utils/svgDesignBox';
+// 星曜悬停:白话一句在前、判语在后(白话表按需加载;星名全集的覆盖率由 plainGloss 测试钉住)
+import { ziweiStarTipsLazy } from '../../utils/plainGlossLazy';
 // 流派叠层角标/借宫/活盘重排 + 亮度显示层:实现全在基类 ZWCommHouse(四化盘/三合盘共用),本类只调用不再直接依赖开关/名表。
 
 class ZWHouse extends ZWCommHouse {
@@ -323,7 +325,7 @@ class ZWHouse extends ZWCommHouse {
 			if(star.flow && star.natal && g){
 				this.genTooltip(g, { title: star.name, tips: [`流年神煞(随所选流年);本命此位为「${star.natal}」`] }, star.name);
 			}
-			let tip = this.ZWRules && this.ZWRules.RuleStars ? this.ZWRules.RuleStars[star.name] : null;
+			let tip = ziweiStarTipsLazy(this.ZWRules && this.ZWRules.RuleStars, star.name);
 			if(g && tip){
 				this.genTooltip(g, { title: star.name, tips: tip }, star.name);
 			}
@@ -387,7 +389,7 @@ class ZWHouse extends ZWCommHouse {
 			starsvg = GraphHelper.drawTextV(this.svg.append('g'), txt, textX, textY, textW, textH, 2, color, nameWeight);
 			starsvg.selectAll('text').attr('fill', color).attr('stroke', 'none');
 		}
-		let tip = this.ZWRules.RuleStars[star.name];
+		let tip = ziweiStarTipsLazy(this.ZWRules && this.ZWRules.RuleStars, star.name);
 		if(tip){
 			let tipobj = {
 				title: star.name,
@@ -524,7 +526,7 @@ class ZWHouse extends ZWCommHouse {
 			cursorY += flyH + tipH + 3;
 		}
 
-		let tip = this.ZWRules && this.ZWRules.RuleStars ? this.ZWRules.RuleStars[star.name] : null;
+		let tip = ziweiStarTipsLazy(this.ZWRules && this.ZWRules.RuleStars, star.name);
 		if(tip){
 			this.genTooltip(group, {
 				title: star.name,
