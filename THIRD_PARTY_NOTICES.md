@@ -179,6 +179,7 @@ No GPL-licensed source from Stellarium is incorporated; this notice is provided 
 - Reading layer structure: for texts transcribed with the original page layout, headings, paragraphs, interlinear notes and page numbers are restored from the source line layout; text characters are never changed (punctuation is only inserted).
 - Facsimile pages: some books (and collation copies of some transcribed books) are offered as page images of public-domain scans hosted on Wikimedia Commons (https://commons.wikimedia.org/), from the holding libraries named on each book. Horosa does not bundle these images; it records each file name and page count, fetches a page from Wikimedia Commons only when the reader opens it, and keeps a local cache on the user's computer.
 - Figure plates (optional): the original illustrations in some books — mostly the Qing-dynasty plates of the 《古今圖書集成》 (Gujin Tushu Jicheng) compilations, which are in the public domain — are not bundled with the app. They are offered as a separate, optional figure pack whose image files come from the Chinese Wikisource exports of the same pages (credited as above). When the user installs the pack, Horosa stores the images on the user's computer and shows each figure at its place in the reading layer; every image is identified by the SHA-256 prefix of its content and is installed only if it matches the library's record.
+- Temple lot texts (灵签): the data file `Horosa-Web/astrostudyui/src/components/lingqian/data/lingqianSets.js` is extracted from four of these library texts — 《關聖帝君靈籤》 (Chinese Wikisource) and 《護國嘉濟江東王靈籤》, 《洪恩靈濟真君靈籤》, 《靈濟真君注生堂靈籤》 (Kanseki Repository KR5g0114, KR5g0110, KR5g0111) — by `Horosa-Web/astropy/tools/export_lingqian_data.py`, which splits each text into lots and labelled sections (lot grades and section labels are normalised; the wording of verses and commentaries is kept as transcribed, and the transcribers' collation notes are kept apart from the text). It is an adaptation of those texts under the same CC BY-SA 4.0 license; each lot set carries its source address and license, shown on the 灵签 page.
 
 ## pdf-lib
 
@@ -193,6 +194,14 @@ No GPL-licensed source from Stellarium is incorporated; this notice is provided 
 - Projects: `opencc-js` (https://github.com/nk2028/opencc-js, MIT License, Copyright (c) 2020-2021 The nk2028 Project); its dictionary data comes from `opencc-data` / OpenCC (https://github.com/BYVoid/OpenCC, Apache License 2.0); `opencc-python-reimplemented` (Apache License 2.0)
 - License: MIT License (opencc-js code); Apache License 2.0 (OpenCC dictionary data and the Python reimplementation)
 - Use in Horosa: Simplified / Traditional Chinese conversion of the interface and of search terms. The single-character Traditional → Simplified lookup table in `Horosa-Web/astrostudyui/src/utils/scriptConvert/enT2s.js` was generated from OpenCC's dictionary data (a derived work under Apache License 2.0). The Python search helper for the history module uses `opencc-python-reimplemented` when it is installed.
+
+## lunar-javascript
+
+- Project: lunar-javascript
+- Repository: https://github.com/6tail/lunar-javascript
+- Copyright: Copyright (c) 2018 6tail
+- License: MIT License
+- Use in Horosa: the frontend's Chinese lunar calendar library (lunar dates, Four Pillars and almanac fields for the years it covers). The month table `Horosa-Web/astropy/astrostudy/jieqi/data/official_lunar_months.json` is exported from this library (`Horosa-Web/astrostudyui/scripts/export-official-lunar-months.js`) so that the backend dates lunar months exactly as the frontend does for 1–9999 CE (a derived work under the MIT License).
 
 ## TypeSafe SDK for JavaScript (type definitions only)
 

@@ -44,6 +44,8 @@ public class NongliEraBoundaryAdTest {
 		NongLi prev = null;
 		int changes = 0;
 		int newMoons = 0;
+		List<NongLi> all = new ArrayList<NongLi>();
+		List<String> wheres = new ArrayList<String>();
 		for(String[] day : boundaryDays()) {
 			int ad = Integer.parseInt(day[0]);
 			NongLi n = nongli(ad, day[1]);
@@ -69,8 +71,9 @@ public class NongliEraBoundaryAdTest {
 			}
 			if(n.dayInt == 1) {
 				newMoons++;
-				Assert.assertNotNull(where + " 初一该带合朔时刻", n.moonTime);
 			}
+			all.add(n);
+			wheres.add(where);
 			if(n.jieqi != null) {
 				Assert.assertEquals(where + " 当日交气的时刻应在同一侧", bcDay, n.jieqiTime.startsWith("-"));
 			}
@@ -79,6 +82,27 @@ public class NongliEraBoundaryAdTest {
 		// 11 月到次年 2 月底约有 8 个节气交替(小雪…雨水),少了说明某天取错了年
 		Assert.assertTrue("交界前后四个月只换了 " + changes + " 次节气", changes >= 7);
 		Assert.assertTrue("交界前后四个月只见到 " + newMoons + " 个初一", newMoons >= 3);
+		// 合朔时刻标在实朔当天:初一照官方历书,古历的初一与实朔可差一天(这段交界的三个月实朔都在初一前一天),
+		// 所以每个初一的前后一天之内必有一天带合朔时刻,带合朔时刻的日子也必在某个初一前后一天之内;
+		// 交界两侧(公元前 12 月、公元 1 年 1 月)都要查得到 —— 此前按字面比日期,两侧一律查不到。
+		int bcMoons = 0, adMoons = 0;
+		for(int i = 0; i < all.size(); i++) {
+			boolean near1 = all.get(i).dayInt == 1 || (i > 0 && all.get(i - 1).dayInt == 1) || (i + 1 < all.size() && all.get(i + 1).dayInt == 1);
+			boolean nearMoon = all.get(i).moonTime != null || (i > 0 && all.get(i - 1).moonTime != null) || (i + 1 < all.size() && all.get(i + 1).moonTime != null);
+			if(all.get(i).moonTime != null) {
+				Assert.assertTrue(wheres.get(i) + " 带合朔时刻的日子应在初一前后一天之内", near1);
+				if(wheres.get(i).startsWith("-")) {
+					bcMoons++;
+				}else {
+					adMoons++;
+				}
+			}
+			if(all.get(i).dayInt == 1 && i > 0 && i + 1 < all.size()) {
+				Assert.assertTrue(wheres.get(i) + " 初一前后一天之内该有合朔时刻", nearMoon);
+			}
+		}
+		Assert.assertTrue("公元前一侧没查到合朔时刻", bcMoons >= 1);
+		Assert.assertTrue("公元一侧没查到合朔时刻", adMoons >= 1);
 	}
 
 	@Test

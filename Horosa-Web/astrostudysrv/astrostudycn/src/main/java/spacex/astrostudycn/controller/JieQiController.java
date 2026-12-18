@@ -37,7 +37,8 @@ public class JieQiController {
 	// v12:年柱与本历年立春本身比(上半年都比,不只一、二月)、农历年号从正月起换 —— 公元前 3200 年以前立春漂到二月底以后,三~五月的节此前算成新的一年。
 	// v13:各节附带的农历「当日交气」「合朔时刻」按年月日数值认日(公元前与公元 1000 年以前此前为空)。
 	// v14:各节附带的农历——冬月里过了小寒月柱改丑月;节气按相邻三年节气表合查(12 月下旬的小寒、远古次年 1 月的冬至)。
-	private static final String JieQiYearCacheRev = "jieqi_year_bazi_v14";
+	// v15:各节附带的农历——公元 1–9999 年月首照官方历书(与前端农历库同一份月表)。
+	private static final String JieQiYearCacheRev = "jieqi_year_bazi_v15";
 
 	@ResponseBody
 	@RequestMapping("/year")
