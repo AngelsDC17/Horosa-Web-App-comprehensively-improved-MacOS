@@ -395,6 +395,7 @@ Special thanks to [kentang2017](https://github.com/kentang2017) for the long-run
 - **[Horosa for Windows](https://github.com/Horace-Maxwell/Horosa-Windows)**: the same workstation for Windows
 - **[Horosa for Linux (beta)](https://github.com/Horace-Maxwell/Horosa-Linux)**: the same workstation for Linux, currently in beta (x64 AppImage and .deb)
 - **[Horosa for Apple Watch](https://apps.apple.com/app/id6812405168)**: almanac, Bazi, Da Liuren, Qimen and Liuyao, all computed offline on the watch with no iPhone needed; free on the App Store (not yet available in mainland China)
+- **[Horosa 3D for Meta Quest](https://github.com/Horace-Maxwell/Horosa-3D)**: the planetarium, 3D chart and primary-direction sphere in a Meta Quest headset, opening with you standing at the centre of the sky; everything is computed on the headset and works offline; now on the Meta Horizon Store
 - **[Horosa mobile app for Mac](https://github.com/Horace-Maxwell/Horosa-PhoneAPP-Mac)**: a Mac port of the Horosa phone app released by Xun Shuang; credit to him and the original team
 - **[UI-Studio](https://github.com/Horace-Maxwell/UI-Studio)**: the whole UI and UX process for coding agents, with checks you can verify
 
