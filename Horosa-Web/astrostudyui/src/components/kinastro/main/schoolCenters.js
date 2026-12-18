@@ -8,6 +8,8 @@ import { parseYearFromDateStr } from '../../../utils/dateStrSafe';
 import { ownedBoxSizeRef, narrowBoardVars } from '../../../utils/boxSizeVars';
 import { TWELVE_PALACE_LAYOUT } from './config';
 import { fmtValue, guaNameScope, textValue } from './snapshot';
+// 条文正文(古籍原文):英文档照样显示原文
+import { EN_KEEP_CLASS } from '../../../utils/scriptMode';
 import { buildZiWeiRulesForChart, buildKinAstroZiWeiChart } from './ziweiChart';
 
 export const schoolCenterMethods = {
@@ -59,7 +61,7 @@ export const schoolCenterMethods = {
 					</div>
 					<div className="horosa-taixuan-text-card horosa-kinastro-text-card">
 						<span>条文</span>
-						<strong>{fmtValue(sz.tiaowenText)}</strong>
+						<strong className={EN_KEEP_CLASS}>{fmtValue(sz.tiaowenText)}</strong>
 					</div>
 					<div className="horosa-taixuan-text-card horosa-kinastro-text-card">
 						<span>64钥匙</span>
@@ -118,12 +120,12 @@ export const schoolCenterMethods = {
 					</div>
 					<div className="horosa-taixuan-text-card horosa-kinastro-text-card is-large">
 						<span>条文</span>
-						<strong>{primaryText}</strong>
+						<strong className={EN_KEEP_CLASS}>{primaryText}</strong>
 					</div>
 					<div className="horosa-taixuan-text-card horosa-kinastro-text-card">
 						<span>大运</span>
 						<strong>{dayun.slice(0, 3).map((item)=>fmtValue(item.age || item.dayun_number)).filter((item)=>item !== '—').join(' / ') || '—'}</strong>
-						<p>{dayun.length ? textValue(dayun[0].tiaowen) : '—'}</p>
+						<p className={EN_KEEP_CLASS}>{dayun.length ? textValue(dayun[0].tiaowen) : '—'}</p>
 					</div>
 				</div>
 				{palaceRows.length ? (

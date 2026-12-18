@@ -60,6 +60,14 @@ export const boardMethods = {
 		return clamp(rawScale, visualFloorRatio(DUNJIA_SCALE_MIN), DUNJIA_SCALE_MAX);
 	},
 
+	// 盘的缩放比例是不是由栏宽说了算(高够、宽不够):盘面字下限只会加宽工作区,高度说了算时加宽也长不大,不让它参与
+	boardScaleWidthBound(){
+		const viewH = this.state.viewportHeight || 900;
+		const availW = this.state.leftBoardWidth > 0 ? (this.state.leftBoardWidth - 22) : DUNJIA_BOARD_BASE_WIDTH;
+		const availH = this.state.leftBoardHeight > 0 ? (this.state.leftBoardHeight - 12) : (viewH - 96);
+		return (availW / DUNJIA_BOARD_BASE_WIDTH) <= (availH / DUNJIA_BOARD_BASE_HEIGHT);
+	},
+
 	renderQimenDocPopover(tipObj){
 		if(!tipObj){
 			return null;
@@ -132,6 +140,6 @@ export const boardMethods = {
 		// 盘面九宫×~45 Popover + 表头悬浮抽进 <DunJiaBoard>(sCU 按 pan/boardScale 守门),父无关 setState 不再重建整盘。
 		// 渲染内容与原内联实现逐字一致(byte-perfect),仅多一层纯透传组件;kill-switch=chartSCU 关。
 		// 盘下「十二建星」按钮与左栏同一键(showJianChu):改值走 onOptionChange(落盘 + 重排),盘随 pan.jianChu 出 / 收外环
-		return <DunJiaBoard pan={pan} boardScale={this.calcBoardScale()} onToggleJianChu={()=>this.onOptionChange('showJianChu', !(this.state.options && this.state.options.showJianChu))} />;
+		return <DunJiaBoard pan={pan} boardScale={this.calcBoardScale()} boardWidthBound={this.boardScaleWidthBound()} onToggleJianChu={()=>this.onOptionChange('showJianChu', !(this.state.options && this.state.options.showJianChu))} />;
 	},
 };

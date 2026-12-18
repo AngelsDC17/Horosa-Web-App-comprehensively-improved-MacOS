@@ -15,7 +15,13 @@ import { fmtValue, guaNameScope, buildSnapshotText, sectionByTitle } from './sna
 import { formatGeoRowValue } from './ziweiChart';
 import { cetianDisplayToggles } from './settings';
 import { ZhengChuanMain } from './lazyPanels';
+import { EN_KEEP_CLASS } from '../../../utils/scriptMode';
 const { TabPane } = Tabs;
+// 神数各派的条文正文、策天星解(古籍原文):英文档照样显示原文,不按句拆译
+const VERSE_ROW = (title, label)=>/^(基础条文|完整条文|条文|主条文|足本条文)$/.test(`${label}`)
+	|| (title === '完整条文' && /断语$/.test(`${label}`))
+	|| title === '星解与运限歌'   // 策天移语本:星解、运限歌原文
+	|| (title === '宫部条文' && / · /.test(`${label}`));
 
 export const rightPanelMethods = {
 	renderRows(sections){
@@ -29,7 +35,7 @@ export const rightPanelMethods = {
 				{(section.rows || []).map((item, idx)=>(
 					<div className="horosa-huangji-info-row" key={`${section.title}_${item.label}_${idx}`}>
 						<span>{item.label}</span>
-						<strong data-horosa-i18n={guaNameScope(item.label)}>{fmtValue(formatGeoRowValue(item.label, item.value))}</strong>
+						<strong className={VERSE_ROW(section.title, item.label) ? EN_KEEP_CLASS : undefined} data-horosa-i18n={guaNameScope(item.label)}>{fmtValue(formatGeoRowValue(item.label, item.value))}</strong>
 					</div>
 				))}
 			</div>

@@ -287,7 +287,10 @@ export const statePanelMethods = {
 								<div className="horosa-india-data-row" key={h.house}>
 									<strong>第{dispHouse(h.sign, h.house)}宫</strong>
 									<span>{typeof h.rupas === 'number' ? h.rupas.toFixed(2) : h.rupas} Rupa · 名次 {h.rank}</span>
-									<em>主{planetCN(h.lord)}{Array.isArray(h.occupants) && h.occupants.length ? ` · 居 ${h.occupants.map(planetCN).join('')}` : ''}</em>
+									{/* 宫主与宫内星:中文用单字简称连写(「主土 · 居 日月」);英文界面直接写行星英文名 */}
+									<em>{isUiEnglish()
+										? `Lord ${h.lord}${Array.isArray(h.occupants) && h.occupants.length ? ` · Occupants ${h.occupants.join(', ')}` : ''}`
+										: `主${planetCN(h.lord)}${Array.isArray(h.occupants) && h.occupants.length ? ` · 居 ${h.occupants.map(planetCN).join('')}` : ''}`}</em>
 								</div>
 							))}
 						</div>

@@ -480,7 +480,7 @@ class IndiaChartMain extends Component{
 														const d = AstroConst.getIndiaSchoolDefaults(item.value) || {};
 														return (
 															<Option value={item.value} key={item.value} title={d.positioning || ''}>
-																{item.label}{d.positioning ? <span style={{ color: 'var(--horosa-text-secondary)', fontSize: '0.85em' }}> · {d.positioning}</span> : null}
+																{item.label}{d.positioning ? <span className="horosa-india-school-gloss" style={{ color: 'var(--horosa-text-secondary)', fontSize: '0.85em' }}> · {d.positioning}</span> : null}
 															</Option>
 														);
 													})}

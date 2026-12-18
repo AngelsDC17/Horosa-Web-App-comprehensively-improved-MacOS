@@ -193,7 +193,9 @@ export const TEMPLATES = [
 	['破而得救（原判{0}）→ 可成但带波折', 'Denied but rescued (originally {0}) → can perfect, with setbacks'],
 	['两主互容（庙旺级）→ 彼此接纳', 'Both significators in mutual reception (domicile / exaltation level) → mutual acceptance'],
 	['两主互容（次尊贵级）→ 彼此接纳', 'Both significators in mutual reception (minor dignity level) → mutual acceptance'],
-	['{0} 于弱位接纳 {1}（拒绝）', '{0} receives {1} from debility (refusal)'],
+	['{0} 落 {1} 陷地（拒绝接纳）', '{0} is in the detriment of {1} (reception refused)'],
+	['{0} 落 {1} 弱地（拒绝接纳）', '{0} is in the fall of {1} (reception refused)'],
+	['{0} 于弱位接纳 {1}（拒绝）', '{0} receives {1} from debility (refusal)'],   // 旧版存下的判词
 	['{0} 庙旺接纳 {1}', '{0} receives {1} by domicile or exaltation'],
 	['{0} 次尊贵接纳 {1}', '{0} receives {1} by a minor dignity'],
 	['{0} 会合王者恒星 {1}', '{0} conjunct the royal star {1}'],

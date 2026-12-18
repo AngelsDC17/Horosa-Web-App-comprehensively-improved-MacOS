@@ -78,7 +78,7 @@ function TongxianSec({ yunxian }){
 					</span>
 				))}
 			</div>
-			<div className="horosa-cetian-note">一命二财三疾厄，四妻五福顺行流；六岁却从官禄位，循环十五满童周。</div>
+			<div className={`horosa-cetian-note ${EN_KEEP_CLASS}`}>一命二财三疾厄，四妻五福顺行流；六岁却从官禄位，循环十五满童周。</div>
 		</SecCard>
 	);
 }
@@ -185,7 +185,7 @@ function ShenshaSec({ title, shensha }){
 						<span className={`horosa-cetian-shensha-text ${EN_KEEP_CLASS}`}>{it.text}</span>
 					</div>
 				))}
-				<div className="horosa-cetian-note">{shensha.suiqian_note}</div>
+				<div className={`horosa-cetian-note ${EN_KEEP_CLASS}`}>{shensha.suiqian_note}</div>
 			</SecCard>
 		);
 	}
@@ -299,7 +299,7 @@ function BianyaoSec({ bianyao }){
 					</span>
 				))}
 			</div>
-			<div className="horosa-cetian-note">{bianyao.jieyue}</div>
+			<div className={`horosa-cetian-note ${EN_KEEP_CLASS}`}>{bianyao.jieyue}</div>
 		</SecCard>
 	);
 }

@@ -11,6 +11,7 @@ import { QimenCellOverlay, QimenJianChuRing } from './QimenCellOverlay';
 import { dunjiaCellGeometry, dunjiaCenterGeometry, dunjiaCellInsets, qimenCellHasOverlay, dunjiaRingFit, DUNJIA_RING } from './qimenCellLayout';
 import { getDeclaredZoom } from '../../utils/zoomDomain';
 import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
+import { HTML_DESIGN_BOX_ATTR } from '../../utils/chartTextFloor';
 import { XQToggle } from '../xq-ui';
 
 // 遁甲盘子组件(根因 E/fan-out):此前 DunJiaMain.renderBoard 把九宫×每宫约5个 Popover(共 ~45 个)+ 表头悬浮
@@ -109,7 +110,7 @@ export function getBoardTimeInfo(pan){
 	};
 }
 
-const DUNJIA_BOARD_SCU_KEYS = ['pan', 'boardScale'];
+const DUNJIA_BOARD_SCU_KEYS = ['pan', 'boardScale', 'boardWidthBound'];   // boardWidthBound:只决定盘面字下限的设计盒标记
 
 class DunJiaBoard extends Component{
 	componentDidMount(){
@@ -561,6 +562,10 @@ class DunJiaBoard extends Component{
 			<div
 				className="horosa-dunjia-board-shell xq-chart-renderer xq-chart-renderer-qimen"
 				style={{ width: scaledWidth, height: scaledHeight, maxWidth: '100%', margin: '0 auto' }}
+				// 按栏宽等比缩的 HTML 盘:挂上设计盒标记,放大档盘面字缩到 9 px 以下时由盘面字下限(utils/chartTextFloor)加宽工作区托住
+				// (择日内嵌奇门盘 1.8 档:英文页签栏更宽、中栏窄一截,盘缩到 0.38、最小字 8.9 px)。
+				// 只在宽度说了算时标「scaled」:下限只会加宽,高度说了算时加宽盘也不长,标了会来回加宽撤回
+				{...{ [HTML_DESIGN_BOX_ATTR]: (boardScale < 0.98 && this.props.boardWidthBound) ? 'scaled' : 'fit' }}
 			>
 					<div style={{ width: boardWidth, transform: `scale(${boardScale})`, transformOrigin: 'top left' }}>
 						<div

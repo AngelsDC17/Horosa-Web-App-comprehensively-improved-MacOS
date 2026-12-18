@@ -137,8 +137,9 @@ export function collectTestimoniesV2(ctx){
 			const rAB = receives(facts, quesitedKey, querentKey);   // 事项主接纳问者
 			const rBA = receives(facts, querentKey, quesitedKey);
 			[rAB, rBA].filter(Boolean).forEach((r) => {
-				const refuse = (r.supplierRulership || []).some((t) => t === 'exile' || t === 'fall');
-				if(refuse){ push(negative, `${cn(r.supplier)} 于弱位接纳 ${cn(r.beneficiary)}（拒绝）`, 1, 'reception', 'refuse'); }
+				const hate = (r.supplierRulership || []).filter((t) => t === 'exile' || t === 'fall');
+				// 写明是谁落在谁的哪种地:旧写法「X 于弱位接纳 Y」读来像 X 自己落弱,实际是 Y 所在正是 X 的陷 / 弱之地
+				if(hate.length){ push(negative, `${cn(r.beneficiary)} 落 ${cn(r.supplier)} ${hate.includes('exile') ? '陷地' : '弱地'}（拒绝接纳）`, 1, 'reception', 'refuse'); }
 				else if(r.strong){ push(positive, `${cn(r.supplier)} 庙旺接纳 ${cn(r.beneficiary)}`, 1.5, 'reception', 'oneway'); }
 				else { push(positive, `${cn(r.supplier)} 次尊贵接纳 ${cn(r.beneficiary)}`, 0.5, 'reception', 'oneway'); }
 			});

@@ -265,6 +265,7 @@ export function renderTechniqueSettingsDrawer({
 								toolbarClassName={styles.techSettingsActions}
 								checklistClassName={styles.techSectionChecks}
 								groupTitleClassName={styles.techSettingGroupTitle}
+								techKey={key}
 							/>
 							{exportMeta && exportMeta.supportsPlanetInfo && planetInfo ? (
 								<div>

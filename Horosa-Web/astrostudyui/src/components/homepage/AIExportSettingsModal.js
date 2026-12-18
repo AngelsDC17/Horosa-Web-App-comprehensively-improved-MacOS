@@ -17,6 +17,7 @@ import {
 } from '../../utils/aiExport';
 import { XQButton, XQCheckItem, XQModal, XQSelect, XQSettingGroup, XQSettingRow, XQSwitch, XQToolbar } from '../xq-ui';
 import styles from './PageHeader.less';
+import { aiSectionI18nScope } from '../../utils/aiSectionI18nScope';
 
 const Option = XQSelect.Option;
 
@@ -387,7 +388,7 @@ export default function AIExportSettingsModal({ open, openSeq, onClose, onAfterC
 										checked={currentSettingSelected.indexOf(item) >= 0}
 										onClick={()=>onAISettingToggleOption(item)}
 									>
-										{item}
+										<span data-horosa-i18n={aiSectionI18nScope(aiSettingKey)}>{item}</span>
 									</XQCheckItem>
 								))}
 							</div>

@@ -144,3 +144,20 @@ describe('H7⑥ 矛盾审计(扰动盘族;白名单=空)', () => {
 		expect(conflicts).toEqual([]);
 	});
 });
+
+describe('H7⑦ 拒绝接纳的判词写明谁落谁的陷 / 弱地', () => {
+	const ctxOf = (ship) => ({
+		querentKey: 'moon', quesitedKey: 'mars', moon: { findings: [] }, conds: {},
+		facts: { planets: {}, result: { receptions: { normal: [{ beneficiary: 'Moon', supplier: 'Mars', supplierRulerShip: ship, beneficiaryDignity: [] }], abnormal: [] }, mutuals: {} } },
+	});
+	it('受方落供方陷地 → 「月亮 落 火星 陷地（拒绝接纳）」,不再写成供方「于弱位接纳」', () => {
+		const pool = collectTestimoniesV2(ctxOf(['term', 'exile']));
+		const hit = pool.negative.find((x) => x.factor === 'refuse');
+		expect(hit && hit.text).toMatch(/^\S+ 落 \S+ 陷地（拒绝接纳）$/);
+		expect(hit.text).not.toMatch(/于弱位/);
+	});
+	it('落弱地写「弱地」;无陷 / 弱不出拒绝条', () => {
+		expect(collectTestimoniesV2(ctxOf(['fall'])).negative.find((x) => x.factor === 'refuse').text).toMatch(/ 弱地（拒绝接纳）$/);
+		expect(collectTestimoniesV2(ctxOf(['term'])).negative.some((x) => x.factor === 'refuse')).toBe(false);
+	});
+});

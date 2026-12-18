@@ -3,6 +3,10 @@
 import { need, yearSpanEn, surnamePy, JIANCHU_EN, YAO11_EN, MEWA_EN, GEO_EL, GEO_BODY, DIR_EN, GEO_T3, lcGeo, GEO_HK, GEO_GRADE, cnNum, SPEED, DIR, DIGNITY_TAIL, pointName, LUNAR_M_RE, LUNAR_D_RE, cnYear, ordinal, lunarMonth, lunarDay, STEM_PY, BRANCH_PY, ZODIAC_EN, XIU_PY, TRAD_XIU, ok, ELEM4_EN, MODE3_EN, GRAHA_EN, ORD, GUA8_PY, ELEM5_EN, TAROT_UNIT, TAROT_PLANET, WEEK_EN, tarotGaze, tarotSum, LR_PAGES, lrFact, QM_PAGES, gz2, QM_GAN_XIANG, lcFirst, QM_SUBST, QM_KIN, FN_CLASS, FN_NATURE, wordList, BODY_EN, REGION_EN, HEX_PY, HEX_SIMP, STAGE12_EN, XCT_XUN, xctNum, XCT_FORM, XCT_LUCK, QM_VOID, GEO_TONE, SY_EN, YAO_NO, TRI_DIR, XIU_POS, xiuPos, topSplit, DIR_KV, SIGN, LQ6_EN, CN_DIGIT, WXQ_EN, gzList, PIP_EN, tySituation, tyDeploy, TY_GOD12, ty2s, JK_KIN, LQ_RE, lyStates, lyLines, LY_SKY, lrGen, HAS_OWN, LR_LABEL, LY_CHECK, SHAO_MARK, TAROT_SIGN_BRIEF, TAROT_PLANET_THEME, DIR_EN8, isoDate, LUNAR_MON, pad2, MONTH_DAYS, MON, SUIT, COURT, PAIR_HEAD_VERB, PAIR_TAIL_PARTICLE, orLead, both, GZ_PY, TAIYI_T2S, TAROT_RANK, POINT } from './common';
 import { YI_PATTERNS } from './patternsYi';
 
+const TAIYI_DOOR = { 休: 'Rest', 生: 'Life', 傷: 'Harm', 伤: 'Harm', 杜: 'Block', 景: 'Scenery', 死: 'Death', 驚: 'Fear', 惊: 'Fear', 開: 'Open', 开: 'Open' };
+// 太乙八宫旺衰(旺相胎没死囚休废):与中式诸页盘图外单字的叫法一致(enGlyphText 的 STRENGTH)
+const TAIYI_STATE = { 旺: 'Prosperous', 相: 'Supported', 胎: 'Fetal', 没: 'Sinking', 沒: 'Sinking', 死: 'Dead', 囚: 'Confined', 休: 'Resting', 废: 'Spent', 廢: 'Spent' };
+
 function geoCardPatterns(){
 	const G = ['geomancy'];
 	const fig = (t, tr)=>need(tr, t);
@@ -276,6 +280,19 @@ export const PATTERNS = [
 	[/^[^;；。]{2,14}(?:;[^;；。]{2,14})+$/, (m, tr)=>m[0].split(';').map((x)=>need(tr, x)).join('; '), ['xuanshi']],
 	// 神数类:南极(建除 + 宿 · 宫部)、北极(宫 · 码 · 姓)、蠢子数(宿 + 曜 + 度 + 支)
 	[/^([子丑寅卯辰巳午未申酉戌亥])部$/, (m)=>`${BRANCH_PY[m[1]]} Section`, ['shusuan']],
+	// 太乙「八门与宿曜」段(引擎出的是繁体):「離休」= 宫卦 + 门;值使门「生门」
+	[/^([乾坎艮震巽離离坤兌兑])([休生傷伤杜景死驚惊開开])$/, (m)=>`${GUA8_PY[{ 離: '离', 兌: '兑' }[m[1]] || m[1]]} ${TAIYI_DOOR[m[2]]}`, ['taiyi', 'sanshiunited']],
+	[/^([休生傷伤杜景死驚惊開开])[门門]$/, (m)=>`${TAIYI_DOOR[m[1]]} Gate`, ['taiyi', 'sanshiunited']],
+	// 「八门分布」「八宫旺衰」:引擎把「宫数 + 门 / 旺衰」用顿号连成一串(「4死、7休、6生…」「6旺、1相、8胎…」);
+	// 死 / 休两套都有,按整串用到的字判是门还是旺衰(门串必有生伤杜景惊开,旺衰串必有旺相胎没囚废)
+	[/^[1-9][休生傷伤杜景死驚惊開开](?:、[1-9][休生傷伤杜景死驚惊開开])+$/, (m)=>(/[生傷伤杜景驚惊開开]/.test(m[0]) ? m[0].split('、').map((x)=>`${x[0]} ${TAIYI_DOOR[x[1]]}`).join(', ') : undefined), ['taiyi', 'sanshiunited']],
+	[/^[1-9][旺相胎没沒死囚休废廢](?:、[1-9][旺相胎没沒死囚休废廢])+$/, (m)=>(/[旺相胎没沒囚废廢]/.test(m[0]) ? m[0].split('、').map((x)=>`${x[0]} ${TAIYI_STATE[x[1]]}`).join(', ') : undefined), ['taiyi', 'sanshiunited']],
+	// 七政星点表「宫/宿度」格的宿度(「12尾火53」= 宫内度 + 宿 + 宿曜 + 分),同盘图外的单字连写译法(12 Wei-Fire 53)
+	[/^(\d{1,2})([角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸])([金木水火土日月])(\d{1,2})$/, (m)=>`${m[1]} ${XIU_PY[m[2]]}-${{ 金: 'Metal', 木: 'Wood', 水: 'Water', 火: 'Fire', 土: 'Earth', 日: 'Sun', 月: 'Moon' }[m[3]]} ${m[4]}`, ['guolao']],
+	// 九宫简称「坤2宫」「中5宫」(奇门择日条件的落宫);写法同「中五宫」→ Center 5 Palace
+	[/^([乾坎艮震巽离坤兑中])([1-9一二三四五六七八九])宫$/, (m)=>`${m[1] === '中' ? 'Center' : GUA8_PY[m[1]]} ${/\d/.test(m[2]) ? m[2] : cnNum(m[2])} Palace`],
+	// 通书日标签「满寅日」= 建除十二神 + 日支
+	[/^([建除满平定执破危成收开闭])([子丑寅卯辰巳午未申酉戌亥])日$/, (m)=>`${JIANCHU_EN[m[1]]} Day (${BRANCH_PY[m[2]]})`, ['calendar', 'zeri']],
 	[/^([建除满平定执破危成收开闭])([角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸])(?: · ([子丑寅卯辰巳午未申酉戌亥])部)?$/, (m)=>`${JIANCHU_EN[m[1]]} · ${XIU_PY[m[2]]}${m[3] ? ` · ${BRANCH_PY[m[3]]} Section` : ''}`, ['shusuan']],
 	[/^([乾坎艮震巽离坤兑])宫 · 码 (\d+)(?: · 姓 ([㐀-鿿]{1,2}))?$/, (m)=>`${GUA8_PY[m[1]]} Palace · Code ${m[2]}${m[3] ? ` · Surname ${need(surnamePy, m[3])}` : ''}`, ['shusuan']],
 	[/^· 姓([㐀-鿿]{1,2})$/, (m)=>`· Surname ${need(surnamePy, m[1])}`, ['shusuan']],
@@ -757,6 +774,11 @@ export const PATTERNS = [
 	[/^落\s*(\d{1,2})\s*宫$/, 'in House $1'],
 	[/^(\d+)\s*项$/, (m)=>`${m[1]} ${+m[1] === 1 ? 'item' : 'items'}`],   // 分组标题后的计数「12 项」
 	[/^小限上升落本命第\s*(\d+)\s*宫$/, 'Profected Ascendant in natal House $1'],
+	// 带各点位置的整行(「小限上升落本命第 5 宫;太阳 ♈12°30′;月亮 ♉3°10′」):分号后每段是「点名 位置」
+	[/^小限上升落本命第\s*(\d+)\s*宫\s*[;；]\s*(.+)$/, (m, tr)=>`Profected Ascendant in natal House ${m[1]}; ${m[2].split(/\s*[;；]\s*/).map((x)=>{
+		const q = x.match(/^(\S+?)\s+(\S.*)$/);
+		return q && !/[㐀-鿿]/.test(q[2]) ? `${need(tr, q[1])} ${q[2]}` : need(tr, x);
+	}).join('; ')}`],
 	// 阿拉伯数字的农历日期:2026年冬月4日 / 农历11月4日
 	[/^(-?\d{1,4})年(闰)?(正|冬|腊)月(\d{1,2})日$/, (m)=>(+m[4] >= 1 && +m[4] <= 30 ? `${m[1]}, ${m[2] ? 'Leap ' : ''}${ordinal(LUNAR_MON[m[3]])} Month, Day ${+m[4]}` : undefined)],
 	[/^农历\s*(?:(-?\d{1,4})年)?(闰)?(\d{1,2})月(\d{1,2})日$/, (m)=>(+m[3] >= 1 && +m[3] <= 12 && +m[4] >= 1 && +m[4] <= 30

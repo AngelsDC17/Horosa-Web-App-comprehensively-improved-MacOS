@@ -41,7 +41,11 @@ const PAIRS = '丟丢並并亂乱亙亘亞亚佇伫佈布佔占併并來来侖�
 const MAP = new Map();
 for(let i = 0; i < PAIRS.length; i += 2){ MAP.set(PAIRS[i], PAIRS[i + 1]); }
 
+// 没有一个繁体字的(绝大多数)原样返回,不逐字拼串
+const TRAD = new RegExp(`[${Array.from(MAP.keys()).join('')}]`, 'u');
+
 export function enT2s(text){
+	if(!TRAD.test(text)){ return text; }
 	let out = '';
 	for(const ch of text){ out += MAP.has(ch) ? MAP.get(ch) : ch; }
 	return out;

@@ -52,3 +52,15 @@ describe('SectionChecklist 渲染', ()=>{
 		expect(hasText(none, '恢复默认')).toBe(false);
 	});
 });
+
+describe('段名的英文分区', ()=>{
+	it('段名外层带 data-horosa-i18n:先段名专用分区,再所属技法那一页(印占 → indiachart)', ()=>{
+		const html = render({ options: ['大运Dasha'], selected: [], onToggle: ()=>{}, techKey: 'indiachart' });
+		expect(html).toContain('data-horosa-i18n="aisection indiachart"');
+		expect(html).toContain('大运Dasha');   // 段名本身(存储键)不变
+	});
+	it('没给技法:只带段名专用分区', ()=>{
+		const html = render({ options: ['甲段'], selected: [], onToggle: ()=>{} });
+		expect(html).toContain('data-horosa-i18n="aisection"');
+	});
+});
