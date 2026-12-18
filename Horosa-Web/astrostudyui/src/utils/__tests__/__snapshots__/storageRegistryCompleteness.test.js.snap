@@ -115,6 +115,7 @@ Array [
   "horosa.lc.lifeEvents.v1 :: user-data :: backup=true",
   "horosa.lifespan.method :: settings :: backup=true",
   "horosa.lingqi.settings.v1 :: settings :: backup=true",
+  "horosa.lingqian.settings.v1 :: settings :: backup=true",
   "horosa.liureng.settings.v1 :: settings :: backup=true",
   "horosa.liuyao.settings.v1 :: settings :: backup=true",
   "horosa.localCases.trash.v1 :: user-data :: backup=dedicated",

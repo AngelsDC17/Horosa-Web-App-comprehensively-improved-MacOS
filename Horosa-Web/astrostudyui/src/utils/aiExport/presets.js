@@ -164,7 +164,10 @@ export const AI_EXPORT_SETTINGS_KEY = 'horosa.ai.export.settings.v1';
 // v64 补:命·其他「东亚诸术」(dongya)、「诸方杂术」(zhufang)新技法键;新键老用户本无自定义 → 走 preset 全量,🔴 不动 MIGRATION_VERSION。
 // v65 补:印占「穿界时刻」段(行运页穿界表按所选的星、事件、范围进快照);本版才诞生的段名,自定义过印占导出段的用户一次性并入。
 //        🔴 不动 MIGRATION_VERSION。
-export const AI_EXPORT_SETTINGS_VERSION = 68;
+// v69 补:卜·其他「灵签」(lingqian)新技法键;新键老用户本无自定义 → 走 preset 全量,🔴 不动 MIGRATION_VERSION。
+// v70 补:命·其他·东亚诸术「五运六气」段(本版才诞生的段名,排在洛书流年之后);自定义过东亚导出段的用户一次性并入。
+//        🔴 不动 MIGRATION_VERSION。
+export const AI_EXPORT_SETTINGS_VERSION = 70;
 // 🔴 新技法不动此闸：其键老用户本无（未自定义）→ 走 preset 全量、本就含其全部段；
 // union 迁移唯「已自定义过某技法而该技法新增段」者需之。误升此闸会令 v45 存档重走 union，
 // 违「v45 起不再 union 强推、用户取消=真取消」之铁律（其测试锁之）。
@@ -300,6 +303,11 @@ export const AI_EXPORT_V67_SECTION_UNION = {
 export const AI_EXPORT_V68_UNION_VERSION = 68;
 export const AI_EXPORT_V68_SECTION_UNION = {
 	germany: ['图形星历'],
+};
+// 同机制的下一窗(东亚诸术「五运六气」段)。
+export const AI_EXPORT_V70_UNION_VERSION = 70;
+export const AI_EXPORT_V70_SECTION_UNION = {
+	dongya: ['五运六气'],
 };
 // 同机制的下一窗(印占判定表、补充表与合盘八重合)。
 export const AI_EXPORT_V62_UNION_VERSION = 62;
@@ -458,6 +466,7 @@ export const AI_EXPORT_SECTION_MIGRATION_KEYS = [
 	'yizhangjing',
 	'dongya',
 	'zhufang',
+	'lingqian',
 	// v43 补:黄历(工具组首个导出键,只导出不挂载照 jieqi/fengshui 先例)。
 	// v44 补:六壬[七政]/果老[虚实][本命化曜] 三段(键已在册,union 自动并入自定义)。
 	'calendar',
@@ -626,6 +635,7 @@ export const AI_EXPORT_TECHNIQUES = [
 	{ key: 'geomancy', label: '天文地占' },
 	{ key: 'tarot', label: '塔罗' },
 	{ key: 'lingqi', label: '灵棋经' },
+	{ key: 'lingqian', label: '灵签' },
 	{ key: 'liureng', label: '六壬' },
 	{ key: 'jinkou', label: '金口诀' },
 	{ key: 'qimen', label: '奇门遁甲' },
@@ -792,6 +802,8 @@ export const AI_EXPORT_PRESET_SECTIONS = {
 	tarot: ['牌阵综览', '逐牌详解', '综合断语', '定局', '对读', '开钥', '生命牌', '组合读法'],
 	// 灵棋经:七段恒出(开关只动段内文本,段集恒定 —— lingqiSnapshot.buildLingqiSnapshotText 同源)。
 	lingqi: ['起盘信息', '棋势', '卦象', '繇辞', '诸家注', '课断', '断诗'],
+	// 灵签:七段恒出(开关只动段内文本,段集恒定 —— lingqianSnapshot.buildLingqianSnapshotText 同源)。
+	lingqian: ['起盘信息', '求签', '签题', '签诗', '解签', '分类断', '典故'],
 	liureng: [
 		'起盘信息',
 		'十二盘式',
@@ -972,7 +984,7 @@ export const AI_EXPORT_PRESET_SECTIONS = {
 	heluo: ['起命', '先天卦·元堂爻辞', '后天卦·元堂爻辞', '命运篇', '起卦详情', '大限·岁运', '流年·岁运', '断验'],   // 起卦详情 随 builder 段序
 	yizhangjing: ['起盘信息', '四柱四宫断语', '命宫与人事十二宫', '四世与权重', '人事十二宫寓意', '格局判定', '九品定格', '年上运程', '位置速断', '各柱逢星速断', '六道分布', '主星象义与星性', '重犯', '交互格', '职业适性', '大限', '童限', '小限与流年十二神', '流月流日流时', '流年总论', '叠断', '神煞合参', '诗文', '逐日值星', '时辰细断', '四柱文献'],
 	// 段名与 utils/eastAsiaSnapshot 的 [段头] 逐字一致(合同测试锁)
-	dongya: ['藏历', '藏占', '蒙古 Zurkhai', '算命学', '九星气学', '洛书流年', '易卦星盘'],
+	dongya: ['藏历', '藏占', '蒙古 Zurkhai', '算命学', '九星气学', '洛书流年', '五运六气', '易卦星盘'],
 	zhufang: ['玛雅历', '十三月亮历', '人类图', '灵名字母'],
 	// 黄历:段名与 NongLiMain.buildNongliSnapshotText 的 [X] 段头一一对应(v43;refresh-event 实时快照)。
 	// huangli/tongshu:段名与 huangliSnapshot/tongshuSnapshot 的 [X] 段头一一对应;

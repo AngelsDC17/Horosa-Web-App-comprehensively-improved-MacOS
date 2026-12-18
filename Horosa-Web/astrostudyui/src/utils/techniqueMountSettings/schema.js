@@ -33,6 +33,7 @@ import { MUNDANE_HORARY_KINDS } from '../../divination/mundane/mundaneHorary';  
 import { MUNDANE_RULESETS } from '../../divination/mundane/ruleset';   // 世俗盘规则集(与世俗盘页同源)
 import { QUESITED_HOUSE_OPTIONS as GEO_QUESITED_HOUSE_OPTIONS, TURN_HOUSE_LABELS as GEO_TURN_HOUSE_LABELS, PCHART_ZODIAC_OPTIONS as GEO_PCHART_ZODIAC_OPTIONS } from '../../components/geomancy/geomancyOptions';
 import { LINGQI_ZHU_META, lingqiZhuChipLabel, lingqiZhuChipTitle } from '../../components/lingqi/lingqiSnapshot';   // 灵棋注家:齿轮文字与页面芯片同源
+import { LINGQIAN_VISIBLE_LABELS, LINGQIAN_CATEGORY_OPTIONS } from '../../components/lingqian/lingqianMeta';   // 灵签显示项 / 问类:齿轮与页面同源(轻表,不带签文数据)
 import { YESNO_MODE_LABEL as TAROT_YESNO_MODE_LABEL } from '../../components/tarot/engine/verdict';
 import { REVERSAL_MODES as TAROT_REVERSAL_MODES, REVERSAL_TEMPLATES as TAROT_REVERSAL_TEMPLATES } from '../../components/tarot/engine/reversalModes';   // 逆位读法档名与顺序取引擎(页面下拉同一张表)
 import { EXTRA_RETURN_SNAPSHOT_BODIES, EXTRA_RETURN_BODY_OPTIONS, EXTRA_RETURN_SNAPSHOT_COUNT, EXTRA_RETURN_COUNT_OPTIONS } from '../../components/astro/AstroExtraReturns';   // 多重回归星体表 / 回数档(与页面同源)
@@ -1221,6 +1222,15 @@ export const TECHNIQUE_SETTINGS_SCHEMA = {
 			{ value: '', label: '随档（默认）' }, { value: 'general', label: '通用' }, { value: 'career', label: '仕途' },
 			{ value: 'wealth', label: '求财' }, { value: 'marriage', label: '婚姻' }, { value: 'health', label: '疾病' },
 			{ value: 'travel', label: '行人' }, { value: 'lawsuit', label: '官讼' }, { value: 'home', label: '家宅' },
+		] },
+	] },
+	// 灵签:签谱 + 签号 + 求签经过 = 冻结值不登(重求 = 伪造一支用户没求过的签);显示项 / 问类皆判读显示层,''=随档。
+	lingqian: { kind: 'payload', optionsPath: 'options', group: '灵签', emptyHint: '签取自已存求签结果、恒不重求;以下皆为显示与判读口径。', fields: [
+		...Object.keys(LINGQIAN_VISIBLE_LABELS).map((k)=>({ name: `show_${k}`, label: LINGQIAN_VISIBLE_LABELS[k], type: 'select', default: '', blankFollowsBaseline: true, group: '显示项', options: [
+			{ value: '', label: '随档（默认）' }, { value: 1, label: '显示' }, { value: 0, label: '隐藏' },
+		] })),
+		{ name: 'category', label: '问类', type: 'select', default: '', blankFollowsBaseline: true, group: '判读', options: [
+			{ value: '', label: '随档（默认）' }, ...LINGQIAN_CATEGORY_OPTIONS.map((o)=>({ value: o.value, label: o.label })),
 		] },
 	] },
 	// 🔴 塔罗旧定性同上:牌面只由 deckId/spreadType/seed 决定(存档写死 manual+seed),

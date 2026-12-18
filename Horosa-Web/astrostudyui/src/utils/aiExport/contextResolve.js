@@ -660,6 +660,7 @@ export function resolveContextByAstroState(){
 			feigong: { key: 'feigong', displayName: '飞宫小奇门' },
 			// 灵棋经不带 domain:快照由前端引擎(lingqiSnapshot)构成,无须后端原文符号替换器(照轨策)。
 			lingqi: { key: 'lingqi', displayName: '灵棋经' },
+			lingqian: { key: 'lingqian', displayName: '灵签' },
 		};
 		switch(topTab){
 		case 'astrochart':

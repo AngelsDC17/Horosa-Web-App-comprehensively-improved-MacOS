@@ -3,6 +3,7 @@
 // 挂载只在 module 匹配时读它,回退重建只覆盖六爻 / 统摄法。判读设置一律取该页保存的设置(与用户在页面上起卦同口径)。
 // 只用用户给的结果:绝不随机、绝不凭时间代起(起课时间只作占时记录,与页面同)。技法页模块一律惰性载入(不进工具首包)。
 import { safeJsonParseFromStorage } from '../safeStorage';
+import { isEntropySeed } from '../trueRandom';
 
 // 起课时辰序数(子 1 … 亥 12;与六爻页「附加时辰」同一张 HourZi / ZiList 表),取自起课时间的钟点
 async function castHourOrdinal(record){
@@ -12,7 +13,7 @@ async function castHourOrdinal(record){
 	return gc.ZiList.indexOf(gc.HourZi[h]) + 1;
 }
 export const INPUT_CASTABLE = ['liuyao', 'xiaoliuren', 'lingqi', 'tongshefa', 'xiaochengtu', 'feigong', 'jinkou', 'geomancy',
-	'liureng', 'qimen', 'huangji', 'wuzhao', 'shenyishu', 'taixuan', 'jingjue', 'guice', 'tarot'];
+	'liureng', 'qimen', 'huangji', 'wuzhao', 'shenyishu', 'taixuan', 'jingjue', 'guice', 'tarot', 'lingqian'];
 export const TRIGRAM_NAMES = ['乾', '兑', '离', '震', '巽', '坎', '艮', '坤'];
 const ZHI = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
 const GAN = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
@@ -174,6 +175,43 @@ export const CAST_SPECS = {
 			const body = { options, counts: c.slice() };
 			const snapshot = snap.buildLingqiSnapshotForCase(body);
 			return snapshot ? { ok: true, body, snapshot, summary: `棋数 ${c.join(' / ')}` } : bad('这组棋数成不了卦');
+		},
+	},
+	lingqian: {
+		label: '灵签', module: 'lingqian', sourceModule: 'lingqian', version: 1,
+		inputs: '二选一:{ no: 签号, set?: 签谱 } 用户在庙里已求得的签(签号范围:关帝 guandi / 江东王 jiangdong 1-100,洪恩 hongen 1-53,注生堂 zhusheng 1-64;set 缺省跟灵签页设置)· { seed: 种子, set? } 按种子摇签(确认方式跟灵签页设置);另可给 category?: 问类(general 等)',
+		example: { no: 23, set: 'guandi' },
+		async build(inputs, record, ex){
+			const [m, snap, cast] = await Promise.all([import('../../components/lingqian/LingQianMain'), import('../../components/lingqian/lingqianSnapshot'), import('../../components/lingqian/core/lingqianCast')]);
+			const stored = m.LINGQIAN_PAGE_SETTINGS.load();
+			const setKey = inputs.set === undefined ? (stored.set || snap.DEFAULT_LINGQIAN_SET) : inputs.set;
+			const set = snap.findLingqianSet(setKey);
+			if(!set){ return bad(`set 只认:${snap.LINGQIAN_SET_KEYS.join(' ')}`); }
+			const cats = snap.LINGQIAN_CATEGORY_OPTIONS.map((o)=>o.value);
+			if(inputs.category !== undefined && cats.indexOf(inputs.category) < 0){ return bad(`category 只认:${cats.join(' ')}`); }
+			const jiao = stored.jiao || 'one';
+			let no; let rounds = []; let seed = ''; let manualPick = false;
+			if(inputs.no !== undefined){
+				if(!isInt(inputs.no) || inputs.no < 1 || inputs.no > set.count){ return bad(`no 须为 1-${set.count} 的整数(${snap.lingqianSetLabel(set.key)}共 ${set.count} 签)`); }
+				no = inputs.no; manualPick = true;
+			}else if(typeof inputs.seed === 'string' || typeof inputs.seed === 'number'){
+				seed = `${inputs.seed}`.trim();
+				if(!seed){ return bad('seed 不能为空'); }
+				const r = cast.drawLingqian(seed, { count: set.count, jiao });
+				no = r.no; rounds = r.rounds;
+			}else{
+				return bad('须给 no(已求得的签号)或 seed(按种子摇签)');
+			}
+			const fields = await caseFields(record);
+			const options = {
+				jiao, seedMode: manualPick ? (stored.seedMode || 'random') : (isEntropySeed(seed) ? 'random' : 'manual'), seed, manualPick,
+				question: ex.question || '', category: inputs.category || stored.category || 'general', display: stored.display || 'hans',
+				visible: { ...snap.DEFAULT_LINGQIAN_VISIBLE, ...(stored.visible || {}) },
+				timeLines: await timeLinesOf(fields),
+			};
+			const body = { options, set: set.key, no, rounds };
+			const snapshot = snap.buildLingqianSnapshotForCase(body);
+			return snapshot ? { ok: true, body, snapshot, summary: `${snap.lingqianSetLabel(set.key)} ${snap.lingqianOrdinal(no)}` } : bad('这支签查不到');
 		},
 	},
 	tongshefa: {
@@ -512,7 +550,7 @@ export function listCastSpecs(type){
 }
 
 // 数字字段容错:外部客户端常把数字写成字符串("7")—— 只对纯数字串转数,其余原样(inputs 是自由对象,校验器不做类型转换)
-const NUMERIC_KEYS = ['yao', 'coins', 'numbers', 'nums', 'counts', 'dongYaos', 'upNum', 'loNum', 'num', 'dice', 'strokes', 'sounds', 'hourNum'];
+const NUMERIC_KEYS = ['no', 'yao', 'coins', 'numbers', 'nums', 'counts', 'dongYaos', 'upNum', 'loNum', 'num', 'dice', 'strokes', 'sounds', 'hourNum'];
 function toNum(v){ return typeof v === 'string' && /^\s*\d+\s*$/.test(v) ? Number(v) : v; }
 export function normalizeCastInputs(inputs){
 	const out = { ...inputs };

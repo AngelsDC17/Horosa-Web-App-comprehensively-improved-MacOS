@@ -291,7 +291,7 @@ async function extractContentByKey(exportKey, context){
 		return extractJieQiContent(context);
 	}
 	if(exportKey === 'guice' || exportKey === 'xiaoliuren' || exportKey === 'xiaochengtu' || exportKey === 'feigong'
-		|| exportKey === 'geomancy' || exportKey === 'tarot' || exportKey === 'lingqi'
+		|| exportKey === 'geomancy' || exportKey === 'tarot' || exportKey === 'lingqi' || exportKey === 'lingqian'
 		|| exportKey === 'babylon' || exportKey === 'dongya' || exportKey === 'zhufang'
 	){
 		// 皇极轨策/小六壬/小成图/飞宫/天文地占/塔罗:与卜卦/择日同路 —— 读 saveModuleAISnapshot 存的模块快照

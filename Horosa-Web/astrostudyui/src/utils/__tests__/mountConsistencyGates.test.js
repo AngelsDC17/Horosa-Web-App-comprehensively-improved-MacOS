@@ -86,6 +86,8 @@ reg('components/geomancy/GeomancyMain.js', ['readingScope', 'zodiacSystem', 'hou
 // 灵棋经:六家注键为模板拼键 g[`zhu_${k}`](lingqiSnapshot:143),anchor 用前缀串。
 reg('components/lingqi/lingqiSnapshot.js', ['zhu_yan', 'zhu_he', 'zhu_chen', 'zhu_liu', 'zhu_ke', 'zhu_shi'], 'zhu_');
 reg('components/lingqi/lingqiSnapshot.js', ['category']);
+// 灵签:显示项键为模板拼键 g[`show_${k}`](lingqianSnapshot.buildLingqianSnapshotForCase),anchor 用前缀串。
+reg('components/lingqian/lingqianSnapshot.js', ['show_shengyi', 'show_dongpo', 'show_bixian', 'show_jieyue', 'show_shiyi', 'show_zhanyan', 'show_fenlei', 'show_gushi'], 'show_');
 // 主限法设置项登记表:键由 PD_EXTRA_SETTING_SPECS 单源生成,AI 链在 fieldParams 以同一展开式下发(字面键名不出现)。
 reg('utils/aiAnalysisContext/recordFields.js', PD_EXTRA_SETTING_KEYS.map((k)=>`primarydirect.${k}`),
 	'...pdExtraRequestParams(Object.fromEntries(PD_EXTRA_SETTING_KEYS.map(');

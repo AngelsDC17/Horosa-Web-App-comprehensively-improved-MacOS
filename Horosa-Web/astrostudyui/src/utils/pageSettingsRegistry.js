@@ -147,6 +147,16 @@ export const PAGE_SETTINGS_REGISTRY = [
 		},
 	},
 	{
+		page: 'lingqian', storageKey: 'horosa.lingqian.settings.v1', file: 'components/lingqian/LingQianMain.js', exportName: 'LINGQIAN_PAGE_SETTINGS', changeVia: 'stateKey', stateAlias: 's',
+		fields: ['set', 'jiao', 'seedMode', 'display', 'category', 'visible'],
+		exempt: {
+			manualSeed: '手动种子是每一签的输入',
+			manualPick: '手动查签是这一签的求法(逐签操作)',
+			pickNo: '签号是每一签的输入',
+			question: '所问之事是每一签的输入',
+		},
+	},
+	{
 		page: 'xiaoliuren', storageKey: 'horosa.xiaoliuren.settings.v1', file: 'components/xiaoliuren/XiaoLiuRenMain.js', exportName: 'XIAOLIUREN_PAGE_SETTINGS', changeVia: 'stateKey', stateAlias: 'settings',
 		fields: ['school', 'showOneThree'],
 		exempt: {},

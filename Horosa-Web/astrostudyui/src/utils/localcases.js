@@ -27,6 +27,7 @@ export const CASE_TYPE_OPTIONS = [
 	{ value: 'geomancy', label: '天文地占', subTab: 'geomancy', tab: 'cnyibu', module: 'geomancy' },
 	{ value: 'tarot', label: '塔罗', subTab: null, tab: 'tarot', module: 'tarot' },   // 塔罗已是主导航一页(不再在「其他」里):载入事盘直接回塔罗页
 	{ value: 'lingqi', label: '灵棋经', subTab: 'lingqi', tab: 'cnyibu', module: 'lingqi' },
+	{ value: 'lingqian', label: '灵签', subTab: 'lingqian', tab: 'cnyibu', module: 'lingqian' },
 	{ value: 'sanshiunited', label: '三式合一', subTab: null, tab: 'sanshiunited', module: 'sanshiunited' },
 	{ value: 'horary', label: '卜卦', subTab: 'horary', tab: 'auxchart', module: 'horary' },
 	{ value: 'election', label: '择日', subTab: 'election', tab: 'auxchart', module: 'election' },
@@ -100,6 +101,13 @@ const CASE_TYPE_ALIASES = {
 	'靈棋經': 'lingqi',
 	'灵棋': 'lingqi',
 	'靈棋': 'lingqi',
+	'灵签': 'lingqian',
+	'靈籤': 'lingqian',
+	'靈簽': 'lingqian',
+	'求签': 'lingqian',
+	'求籤': 'lingqian',
+	'关帝灵签': 'lingqian',
+	'關帝靈籤': 'lingqian',
 };
 
 function normalizeCaseType(type){

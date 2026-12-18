@@ -56,6 +56,7 @@ export const PAGE_FACET_LOADERS = {
 	geomancy: ()=>import('../../components/geomancy/GeomancyMain'),
 	tarot: ()=>import('../../components/tarot/TarotMain'),
 	lingqi: ()=>import('../../components/lingqi/LingQiMain'),
+	lingqian: ()=>import('../../components/lingqian/LingQianMain'),
 	xiaoliuren: ()=>import('../../components/xiaoliuren/XiaoLiuRenMain'),
 	xiaochengtu: ()=>import('../../components/xiaochengtu/XiaoChengTuMain'),
 	feigong: ()=>import('../../components/feigong/FeiGongMain'),
@@ -75,7 +76,7 @@ export const PAGE_FACET_LOADERS = {
 };
 // 页面面的中文页名(审批卡标题 / 执行后的动作条摘要 / 账本同一套;合同看守:与载入表逐页对齐)
 export const PAGE_FACET_TITLES = {
-	liureng: '六壬', dunjia: '遁甲', taiyi: '太乙', sanshiunited: '三式', jinkou: '金口诀', wuzhao: '五兆', geomancy: '地占', tarot: '塔罗', lingqi: '灵棋经', xiaoliuren: '小六壬', xiaochengtu: '小成图', feigong: '飞宫',
+	liureng: '六壬', dunjia: '遁甲', taiyi: '太乙', sanshiunited: '三式', jinkou: '金口诀', wuzhao: '五兆', geomancy: '地占', tarot: '塔罗', lingqi: '灵棋经', lingqian: '灵签', xiaoliuren: '小六壬', xiaochengtu: '小成图', feigong: '飞宫',
 	kinastro: '数算 / 其他命术(策天 · 演禽 · 一掌经等)', horary: '辅盘·卜卦盘', mundane: '辅盘·世俗盘', election: '辅盘·择日盘', tianxingzeri: '天星择日',
 	astrodetails: '占星·盘面细节', india: '印占·显示口径', mundanecycles: '辅盘·世俗周期表', transformchart: '辅盘·变换盘', zodiacsystems: '辅盘·黄道制', dongya: '其他·东亚诸术', zhufang: '其他·诸方杂术', direction: '星运', guazhan: '六爻', acg: '辅盘·占星地图', babylon: '辅盘·巴比伦', draconic: '辅盘·龙盘', fengshui: '风水', suzhan: '宿占', guolao: '七政',
 };

@@ -10,7 +10,7 @@ const DIRECTION = ['primarydirect', 'primarydirchart', 'zodialrelease', 'firdari
 const AUX = ['astrochart_like', 'hellenastro', 'dwadasamsa', 'harmonic', 'draconic', 'transformchart', 'zodiacsystems', 'relocation',
 	'locastro', 'mundane', 'babylon', 'germany', 'horary', 'election'];
 const DIVINATION_OTHER = ['suzhan', 'tongshefa', 'huangji', 'wuzhao', 'taixuan', 'guice', 'xiaoliuren', 'xiaochengtu', 'feigong',
-	'jingjue', 'shenyishu', 'geomancy', 'lingqi', 'jinkou', 'otherbu'];
+	'jingjue', 'shenyishu', 'geomancy', 'lingqi', 'lingqian', 'jinkou', 'otherbu'];
 const SHUSUAN = ['shaozi', 'tieban', 'fendjing', 'beiji', 'nanji', 'chunzi', 'canping', 'heluo', 'zhengchuan'];
 
 const PAGE_OF = {

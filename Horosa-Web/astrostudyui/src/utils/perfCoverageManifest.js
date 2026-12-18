@@ -222,6 +222,7 @@ const SUBTECHNIQUES = {
 	'cnyibu/xiaochengtu': { inherit: 'guazhan' },
 	'cnyibu/feigong':    { inherit: 'guazhan', axes: { stepPrefetch: 'na:定局本地即时', stepSelect: 'na:同左' } },
 	'cnyibu/lingqi':     { inherit: 'guazhan', axes: { stepPrefetch: 'na:掷棋随机冻结,绝不预取', stepSelect: 'na:同左' } },
+	'cnyibu/lingqian':   { inherit: 'guazhan', axes: { stepPrefetch: 'na:求签随机冻结,绝不预取', stepSelect: 'na:同左' } },
 	// 辅盘(AUX_SUBTABS)
 	'auxchart/germanytech': { inherit: 'auxchart', axes: { drawGuard: 'existing(90° 中点盘 canvas 签名守卫)' } },
 	'auxchart/hellenastro': { inherit: 'auxchart' },

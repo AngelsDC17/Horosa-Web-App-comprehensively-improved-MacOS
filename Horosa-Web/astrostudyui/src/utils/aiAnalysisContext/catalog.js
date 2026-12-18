@@ -248,6 +248,7 @@ export const ANALYSIS_TECHNIQUE_LABELS = {
 	geomancy: '天文地占',
 	tarot: '塔罗',
 	lingqi: '灵棋经',
+	lingqian: '灵签',
 };
 
 // AI 分析「使用技法」命盘类下拉。仅收录能按本盘数据返回结构化快照的技法。
@@ -368,6 +369,7 @@ export const ANALYSIS_CASE_TECHNIQUES = [
 	'geomancy',
 	'tarot',
 	'lingqi',
+	'lingqian',
 	'huangji',
 ];
 

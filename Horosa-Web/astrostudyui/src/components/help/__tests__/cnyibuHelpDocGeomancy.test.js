@@ -39,11 +39,11 @@ describe('卜·其他 帮助文档 · 结构与地占章', () => {
 		expect(thin).toEqual([]);
 	});
 
-	test('章节齐备:总览 + 十四子技法,键唯一且与运行时子页签键一一对应(塔罗已升一级)', () => {
+	test('章节齐备:总览 + 十五子技法,键唯一且与运行时子页签键一一对应(塔罗已升一级)', () => {
 		const chapters = bookChapters(HELP_BOOK);
-		expect(chapters.length).toBe(15);
+		expect(chapters.length).toBe(16);
 		const keys = chapters.map((c) => c.key);
-		expect(new Set(keys).size).toBe(15);
+		expect(new Set(keys).size).toBe(16);
 		expect(keys[0]).toBe('overview');
 		expect(keys.filter((k) => k !== 'overview').sort()).toEqual([...CNYIBU_SUBTABS].sort());
 		chapters.forEach((c) => {

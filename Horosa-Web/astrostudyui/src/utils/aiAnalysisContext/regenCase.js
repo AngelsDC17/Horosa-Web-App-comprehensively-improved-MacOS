@@ -483,6 +483,11 @@ export async function regenerateCaseTechniqueSnapshot(record, moduleName, payloa
 		const { buildLingqiSnapshotForCase } = await import(/* webpackChunkName: "lingqi-snapshot" */ '../../components/lingqi/lingqiSnapshot');
 		return buildLingqiSnapshotForCase(p, (p.options && typeof p.options === 'object') ? p.options : {});
 	}
+	case 'lingqian': {
+		// 灵签为问占型(无生时);签=冻结签谱 + 签号自 payload 取、绝不重求。AI 核只 import 轻文件 lingqianSnapshot。
+		const { buildLingqianSnapshotForCase } = await import(/* webpackChunkName: "lingqian-snapshot" */ '../../components/lingqian/lingqianSnapshot');
+		return buildLingqianSnapshotForCase(p, (p.options && typeof p.options === 'object') ? p.options : {});
+	}
 	default:
 		return '';
 	}

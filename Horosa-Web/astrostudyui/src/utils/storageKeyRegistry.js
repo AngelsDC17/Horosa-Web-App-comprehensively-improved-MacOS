@@ -165,6 +165,7 @@ export const STORAGE_KEY_REGISTRY = [
 	{ key: 'horosa.india.tables.settings.v1', kind: 'settings', backup: true, format: 'json', label: '印占显示口径(Yoga 判定表 / 补充表 / 宿数 / 中栏盘面 / 盘面叠加)' },
 	{ key: 'horosa.lifespan.method', kind: 'settings', backup: true, format: 'text', label: '寿元法选择' },
 	{ key: 'horosa.lingqi.settings.v1', kind: 'settings', backup: true, format: 'json', label: '灵棋经设置' },
+	{ key: 'horosa.lingqian.settings.v1', kind: 'settings', backup: true, format: 'json', label: '灵签设置(签谱 / 掷筊确认 / 种子来源 / 文字 / 问类 / 显示项)' },
 	{ key: 'horosa.liuyao.settings.v1', kind: 'settings', backup: true, format: 'json', label: '六爻设置' },
 	{ key: 'horosa.xiaochengtu.settings.v1', kind: 'settings', backup: true, format: 'json', label: '小成图设置' },
 	{ key: 'horosa.xiaoliuren.settings.v1', kind: 'settings', backup: true, format: 'json', label: '小六壬设置' },
