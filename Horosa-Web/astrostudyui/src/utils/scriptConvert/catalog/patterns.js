@@ -109,6 +109,11 @@ const DIANJI_PATTERNS = [
 		return x.replace(/\(修订号 (\d+)(?: 等 (\d+) 页)?\)$/, (all, rev, n)=>` (revision ${rev}${n ? ` and others, ${n} pages` : ''})`);
 	}).filter((x, i, l)=>l.indexOf(x) === i).join(' · '), ['dianji']],
 ];
+// 奇门用神分论:宫位短串「离9宫」「中5宫」;六害标签串「空亡/庚」(庚在这里是六害之一,按干名拼音;单独一个「庚」照单字规矩不动)
+const QM_HZ_RE = '(?:击刑|入墓|庚|白虎|门迫|空亡)';
+const qmPal = (g, n)=>`${g === '中' ? 'Center' : GUA8_PY[g]} ${n} Palace`;
+const qmHz = (s, tr)=>s.split('/').map((x)=>(x === '庚' ? 'Geng' : need(tr, x))).join('/');
+const QM_STAFF = { 大老板: 'Big Boss', 同事: 'Colleagues', 下属: 'Subordinates' };
 export const PATTERNS = [
 	...YI_PATTERNS,
 	...DIANJI_PATTERNS,
@@ -377,8 +382,13 @@ export const PATTERNS = [
 	[/^于 ([乾兑离震巽坎艮坤])·(.+) 用「(.)（(.)）」六合住$/, (m, tr)=>{ const d = tr(m[2]); return ok(d) ? `At ${GUA8_PY[m[1]]} · ${d}, bind it with its Six Harmony partner "${BRANCH_PY[m[3]]} (${ZODIAC_EN[m[4]]})"` : undefined; }, ['dunjia']],
 	// 孤辰 / 寡宿整行「孤辰（寅）：于 艮·东北 用「亥（猪）」六合住」(名、支、解法三段拼在一个块里;整行对不上会逐段译成「Lonely Star（寅）：…」)
 	[/^(孤辰|寡宿)（([子丑寅卯辰巳午未申酉戌亥])）：(.*)$/, (m, tr)=>`${need(tr, m[1])} (${BRANCH_PY[m[2]]}):${m[3] ? ` ${need(tr, m[3])}` : ''}`, QM_PAGES],
-	[/^用神＝日干「(.)」（([阴阳])·(.+)），落 (.+?)；时干为平台（(.+)）。$/, (m, tr)=>{ const r = tr(m[3]); const q = tr(m[5]); const h = m[4].match(/^([乾兑离震巽坎艮坤])(\d)宫$/); return ok(r) && ok(q) ? `Useful God = Day Stem "${STEM_PY[m[1]]}" (${m[2] === '阴' ? 'Yin' : 'Yang'} · ${r}), ${h ? `in ${GUA8_PY[h[1]]} ${h[2]} Palace` : 'not in chart'}; the Hour Stem is the platform (${lcFirst(q)}).` : undefined; }, ['dunjia']],
-	[/^(父母长辈|兄弟同辈|自己|子女晚辈)\((.)(?:([乾兑离震巽坎艮坤])(\d)宫|未现)\)$/, (m)=>`${QM_KIN[m[1]]} (${STEM_PY[m[2]] || m[2]}${m[3] ? `, ${GUA8_PY[m[3]]} ${m[4]} Palace` : ', not in chart'})`, ['dunjia']],
+	[/^用神＝日干「(.)」（([阴阳])·(.+)），落 (.+?)；时干为平台（(.+)）。$/, (m, tr)=>{ const r = tr(m[3]); const q = tr(m[5]); const h = m[4].match(/^([乾兑离震巽坎艮坤中])(\d)宫$/); const at = h ? `in ${h[1] === '中' ? 'Center' : GUA8_PY[h[1]]} ${h[2]} Palace` : (m[4] === '—' ? 'not in chart' : ''); return ok(r) && ok(q) && at ? `Useful God = Day Stem "${STEM_PY[m[1]]}" (${m[2] === '阴' ? 'Yin' : 'Yang'} · ${r}), ${at}; the Hour Stem is the platform (${lcFirst(q)}).` : undefined; }, ['dunjia']],
+	[/^(父母长辈|兄弟同辈|自己|子女晚辈)\((.)(?:([乾兑离震巽坎艮坤中])(\d)宫|未现)\)$/, (m)=>`${QM_KIN[m[1]]} (${STEM_PY[m[2]] || m[2]}${m[3] ? `, ${qmPal(m[3], m[4])}` : ', not in chart'})`, ['dunjia']],
+	// 事业「诸干」行「大老板(丙乾6宫)　同事(庚坎1宫)　下属(丁未现)」、财富「干财」行「日干财庚(坎1宫·庚)　生年财辛(未现)」:逐项拼,有一项对不上就整行不动
+	[/^((?:大老板|同事|下属)\((?:.)(?:[乾兑离震巽坎艮坤中]\d宫|未现)\))(?:　(?:大老板|同事|下属)\((?:.)(?:[乾兑离震巽坎艮坤中]\d宫|未现)\))*$/, (m)=>{ const l = m[0].split('　').map((x)=>{ const h = x.match(/^(大老板|同事|下属)\((.)(?:([乾兑离震巽坎艮坤中])(\d)宫|未现)\)$/); return h && STEM_PY[h[2]] ? `${QM_STAFF[h[1]]} (${STEM_PY[h[2]]}${h[3] ? `, ${qmPal(h[3], h[4])}` : ', not in chart'})` : ''; }); return l.every(Boolean) ? l.join(' · ') : undefined; }, ['dunjia']],
+	[new RegExp(`^(?:日干财|生年财).\\((?:[乾兑离震巽坎艮坤中]\\d宫|未现)(?:·${QM_HZ_RE}(?:/${QM_HZ_RE})*)?\\)(?:　(?:日干财|生年财).\\((?:[乾兑离震巽坎艮坤中]\\d宫|未现)(?:·${QM_HZ_RE}(?:/${QM_HZ_RE})*)?\\))*$`), (m, tr)=>{ const l = m[0].split('　').map((x)=>{ const h = x.match(/^(日干财|生年财)(.)\((?:([乾兑离震巽坎艮坤中])(\d)宫|未现)(?:·(.+))?\)$/); return h && STEM_PY[h[2]] ? `${need(tr, h[1])} ${STEM_PY[h[2]]} (${h[3] ? qmPal(h[3], h[4]) : 'not in chart'}${h[5] ? ` · ${qmHz(h[5], tr)}` : ''})` : ''; }); return l.every(Boolean) ? l.join(' · ') : undefined; }, ['dunjia']],
+	// 六害标签「空亡/庚」「击刑/庚/白虎」(两项以上;单项「庚」不动)
+	[new RegExp(`^(${QM_HZ_RE}(?:/${QM_HZ_RE})+)$`), (m, tr)=>qmHz(m[1], tr), QM_PAGES],
 	[/^(六亲[:：] ?)((?:父母长辈|兄弟同辈|自己|子女晚辈)\(.+\))$/, (m, tr)=>{ const l = m[2].split(/[\s　]+/).map((x)=>tr(x)); return l.every(ok) ? `Six Relations: ${l.join(' · ')}` : undefined; }, ['dunjia']],
 	[/^落「([一-鿿]+)」之宫，宜移出该宫或就地化解。$/, (m, tr)=>{ const r = tr(m[1]); return ok(r) ? `Falls in a "${r}" palace: move it out or remedy it there.` : undefined; }, ['dunjia']],
 	[/^人([休生伤杜景死惊开])加地([休生伤杜景死惊开])$/, (m, tr)=>{ const a = tr(`${m[1]}门`); const b = tr(`${m[2]}门`); return ok(a) && ok(b) ? `Human ${a} over Earth ${b}` : undefined; }, ['dunjia']],
@@ -676,7 +686,7 @@ export const PATTERNS = [
 	[/^([休生伤杜景死惊开驚開傷])门$/, (m, tr)=>need(tr, `${m[1]}门`), ['dunjia']],
 	[/^([主客])宫([休生伤杜景死惊开])门$/, (m, tr)=>`${m[1] === '主' ? 'Host' : 'Guest'} palace: ${need(tr, `${m[2]}门`)}`],
 	[/^([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥艮坤乾巽]{1,2})向([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥艮坤乾巽]{1,2})$/, (m, tr)=>`${need(tr, m[1])} facing ${need(tr, m[2])}`, ['fengshui']],
-	[/^([初中末])传([子丑寅卯辰巳午未申酉戌亥])?$/, (m)=>`${{ 初: 'Initial', 中: 'Middle', 末: 'Final' }[m[1]]} transmission${m[2] ? ` ${BRANCH_PY[m[2]]}` : ''}`],
+	[/^([初中末])传([子丑寅卯辰巳午未申酉戌亥])?$/, (m)=>`${{ 初: 'Initial', 中: 'Middle', 末: 'Final' }[m[1]]} Transmission${m[2] ? ` ${BRANCH_PY[m[2]]}` : ''}`],
 	[/^甥([一二三四])$/, (m)=>`Niece ${cnNum(m[1])}`],
 	[/^(\d+)分(\d+)秒$/, '$1 min $2 s'],
 	[/^（重([一二三四五六七八九1-9])）$/, (m)=>` (double ${cnNum(m[1]) || m[1]})`, ['fengshui']],

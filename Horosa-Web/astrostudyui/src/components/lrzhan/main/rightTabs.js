@@ -158,8 +158,9 @@ export const rightTabMethods = {
 				))}
 			</div>
 		);
+		// 这几张参考卡都是六壬用语:择日页内嵌本页时分区是「六壬 + 择日」,英文档会先按择日条件的拼法译(「旬空戌亥」「行年寅」成了拼音),这里固定按六壬页查
 		return (
-			<>
+			<div data-horosa-i18n='liureng' style={{ display: 'contents' }}>
 				{jc ? (
 					<Card size='small' style={{ marginBottom: 8 }}>
 						<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
@@ -283,7 +284,7 @@ export const rightTabMethods = {
 						<div style={{ color: 'var(--horosa-muted, #8c8c8c)', fontSize: 12, marginTop: 6 }}>年神＝四利三元序（左栏可切太岁排轮）；月神＝以月建起。天德值或为天干。</div>
 					</Card>
 				) : null}
-			</>
+			</div>
 		);
 	},
 
