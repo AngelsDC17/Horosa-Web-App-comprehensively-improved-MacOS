@@ -1,5 +1,20 @@
 // 全站样式 · 外壳(续):挂到 body 的抽屉 / 弹窗 / 浮层里的页签、标签、多选与深色面板底
 // 从 02-shell.less 按区段拆出(规则原样、次序不变;读源码的检查经登记表读全集)。
+    /* 全站提示(antd message)浮在页头正中,与页头的当前模块钮重叠:提示框本身不接鼠标,点击穿到底下的页头;
+       鼠标停在提示上也不再让它停住不消失(antd 悬停暂停计时)。提示里的按钮 / 链接(撤销等)照常可点 */
+    .ant-message .ant-message-notice-content {
+        pointer-events: none;
+    }
+    .ant-message .ant-message-notice-content a,
+    .ant-message .ant-message-notice-content button,
+    .ant-message .ant-message-notice-content [role='button'],
+    .ant-message .ant-message-notice-content input,
+    .ant-message .ant-message-notice-content select,
+    .ant-message .ant-message-notice-content textarea,
+    .ant-message .ant-message-notice-content .ant-btn {
+        pointer-events: auto;
+    }
+
     /* ── Drawer/Modal 内（portal 到 body，不在 .horosa-workspace-shell 内）的 Tabs / Tag / 多选chips / Collapse 暗色补齐 ──
        各设置抽屉用到这些组件;它们不在 workspace-shell 覆盖范围内,
        不单独补 dark 规则就会在暗色下看不清(灰字暗底)。 */
