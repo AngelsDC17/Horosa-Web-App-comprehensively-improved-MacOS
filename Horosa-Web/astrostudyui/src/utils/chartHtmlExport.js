@@ -651,7 +651,7 @@ export function buildChartHtmlDocument(capture, { title, fontCss = '', exportedA
 		+ `<button type="button" data-hx-theme="light" aria-pressed="false">${escapeHtml(t('亮色'))}</button>`
 		+ `<button type="button" data-hx-theme="dark" aria-pressed="false">${escapeHtml(t('暗色'))}</button></div>` : '';
 	const css = `
-:root{${varsBlock(lv)}--horosa-lvh:1vh;--horosa-lvw:1vw;color-scheme:light;}
+:root{${varsBlock(lv)}color-scheme:light;}
 ${both ? `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${varsBlock(dv)}color-scheme:dark;}}
 :root[data-theme="dark"]{${varsBlock(dv)}color-scheme:dark;}` : ''}
 *,*::before,*::after{box-sizing:border-box}
@@ -680,13 +680,13 @@ ${both ? `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .h
 [data-tip]:focus-visible,.hx-on{filter:drop-shadow(0 0 2px var(--horosa-accent, #a07828)) drop-shadow(0 0 1px var(--horosa-accent, #a07828))}
 .hx-hint{margin:0;font-size:13px;color:var(--horosa-muted, #8c8577)}
 .hx-foot{margin:4px 0 0;font-size:12px;color:var(--horosa-muted, #8c8577);display:flex;flex-wrap:wrap;gap:4px 14px}
-#hx-tip{position:fixed;z-index:10;left:8px;top:8px;width:max-content;max-width:min(480px, calc(100vw - 16px));max-height:min(60vh, 460px);overflow:auto;
+#hx-tip{position:fixed;z-index:10;left:8px;top:8px;width:max-content;max-width:min(480px, calc(100 * var(--horosa-lvw, 1vw) - 16px));max-height:min(calc(60 * var(--horosa-lvh, 1vh)), 460px);overflow:auto;
 background:var(--horosa-surface-solid, #fff);color:var(--horosa-text, #1f1f1f);border:1px solid var(--horosa-border, #ddd6c8);border-radius:10px;
 box-shadow:0 10px 28px rgba(0,0,0,.18);padding:12px 14px;font-size:14px;line-height:1.6}
 #hx-tip[hidden]{display:none}
 #hx-tip:not(.hx-pinned) .hx-tip-close{display:none}
 .hx-tip-close{position:sticky;top:0;float:right;margin:-4px -6px 4px 8px;appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-size:20px;line-height:1;width:32px;height:32px;border-radius:6px;cursor:pointer}
-#hx-tip.hx-sheet{left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-width:none;max-height:55vh;border-radius:14px 14px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px))}
+#hx-tip.hx-sheet{left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-width:none;max-height:calc(55 * var(--horosa-lvh, 1vh));border-radius:14px 14px 0 0;padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px))}
 @media (max-width:640px){.hx-page{padding:14px 10px 22px}.hx-head h1{font-size:18px}.hx-card{padding:4px;border-radius:8px}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 ${fontCss || ''}
@@ -721,7 +721,9 @@ ${hasTips ? `<div id="hx-tip" role="dialog" aria-label="${escapeHtml(t('盘面�
 function tipCssVars(tips){
 	const names = new Set();
 	tips.forEach((h)=>{ (`${h}`.match(/var\(\s*(--horosa-[a-z0-9-]+)/g) || []).forEach((m)=>names.add(m.replace(/var\(\s*/, ''))); });
-	return Array.from(names);
+	// 布局视口变量(--horosa-lvw / --horosa-lvh)是应用里按缩放实测的,带进独立网页会把说明框尺寸钉死在导出那一刻;
+	// 不带它们,var(--horosa-lv?, 1v?) 落回真实视口单位
+	return Array.from(names).filter((n)=>!/^--horosa-lv[wh]/.test(n));
 }
 
 // 整条:找盘 → 两套快照 → 拼页面。找不到盘回 null(调用方提示「这一页没有能导出的盘面」)

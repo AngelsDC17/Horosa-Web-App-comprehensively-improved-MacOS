@@ -257,6 +257,30 @@ describe('页面', ()=>{
 		cap.tips = ['<div></script><script>alert(1)</script></div>'];
 		expect(buildChartHtmlDocument(cap, { title: 'x' })).not.toContain('</script><script>alert(1)');
 	});
+	it('布局视口变量不带进网页(说明框尺寸落回真实视口单位);页面样式无裸视口单位', ()=>{
+		const { svg } = mountSvgChart();
+		const rootStyle = document.documentElement.style;
+		rootStyle.setProperty('--horosa-lvh', '7px');
+		rootStyle.setProperty('--horosa-accent', 'rgb(1, 2, 3)');
+		try{
+			expect(window.getComputedStyle(document.documentElement).getPropertyValue('--horosa-lvh').trim()).toBe('7px');
+			markChartTip(svg.querySelector('text'), ()=>'<div style="max-height:calc(40 * var(--horosa-lvh, 1vh));color:var(--horosa-accent)">说明</div>');
+			const cap = captureChartVariants(svg);
+			const vars = Object.values(cap.vars);
+			expect(vars.length).toBeGreaterThan(0);
+			vars.forEach((v)=>{
+				expect(v['--horosa-accent']).toBe('rgb(1, 2, 3)');
+				expect(Object.keys(v).filter((k)=>/^--horosa-lv/.test(k))).toEqual([]);
+			});
+			const html = buildChartHtmlDocument(cap, { title: 'x' });
+			expect(html).not.toMatch(/--horosa-lv[wh]\s*:/);
+			const css = html.slice(html.indexOf('<style'), html.indexOf('</style>'));
+			expect(css.replace(/var\(--horosa-lv[wh], 1v[wh]\)/g, '')).not.toMatch(/(?<![\w.-])\d+(\.\d+)?v[wh](?![\w-])/);
+		}finally{
+			rootStyle.removeProperty('--horosa-lvh');
+			rootStyle.removeProperty('--horosa-accent');
+		}
+	});
 	it('文件名:技法名 + 时刻,去掉文件系统不认的字符', ()=>{
 		expect(chartHtmlFileName('六壬 / 天地盘', new Date(2026, 0, 2, 3, 4))).toBe('六壬_天地盘_20260102-0304.html');
 	});

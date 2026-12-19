@@ -8,13 +8,17 @@
 #      断言默认项、单选、点选换项、三语标题、各装各的小包;再在临时目录真跑三个小包的 postinstall,断言写下的语言
 # 预检 [50] 调用;单独跑:bash verify_installer_localization.sh
 set -euo pipefail
+# 出口守卫(bash 3.2 下 set -u 中止时 EXIT trap 拿到 0;守卫把没经显式 exit 的退出改判 1)
+HX_EXITED=0; exit(){ local _hx_s=$?; HX_EXITED=1; if [ "$#" -eq 0 ]; then builtin exit "${_hx_s}"; fi; builtin exit "$@"; }
+hx_status(){ return "$1"; }
+hx_on_exit(){ local _hx_r=$?; if [ "${_hx_r}" = "0" ] && [ "${HX_EXITED}" != "1" ]; then _hx_r=1; fi; set +e; hx_status "${_hx_r}"; "$@"; builtin exit "${_hx_r}"; }
 
 INSTALLER_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CONFIG="${INSTALLER_ROOT}/config/release_config.json"
 TEMPLATE="${INSTALLER_ROOT}/installer-scripts/distribution.xml.template"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/horosa-installer-l10n.XXXXXX")"
 cleanup() { /bin/rm -rf -- "${WORK:?}"; }
-trap cleanup EXIT
+trap 'hx_on_exit cleanup' EXIT
 
 for tool in pkgbuild productbuild installer pkgutil python3; do
   command -v "${tool}" >/dev/null 2>&1 || { echo "verify_installer_localization: 缺 ${tool}" >&2; exit 1; }
@@ -130,3 +134,4 @@ for PAIR in en:en zh-Hans:hans zh-Hant:hant; do
   run_post "${WORK}/blocked-${L}" HOROSA_UI_LANGUAGE_OWNER_UID="${ME}" || { echo "  ✗ ui-language-${L}.pkg 写不进去时让安装失败了(应照常退出 0)" >&2; exit 1; }
 done
 echo "installer localization ok: 标题按系统语言取对(英 / 简 / 繁 / 港台 / 其他语言退英文),三套页面都在包里;界面语言选项与三个小包都对"
+exit 0

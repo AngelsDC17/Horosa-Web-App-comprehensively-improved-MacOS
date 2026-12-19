@@ -892,11 +892,14 @@ grep -qF 'def cnTimeRounded(tm):' "${S302_PY}/astrostudy/jieqi/jieqiconst.py" 2>
   && [ "$(grep -cE 'params\.put\("_v", "w([6-9]|[1-9][0-9])"\);' "${S302_SRV}/astrostudy/src/main/java/spacex/astrostudy/helper/AstroHelper.java" 2>/dev/null)" -ge 2 ] \
   && [ "$(grep -cF 'params.put("_v", "w6");' "${S302_SRV}/astrostudy/src/main/java/spacex/astrostudy/helper/BaZiHelper.java" 2>/dev/null)" -ge 2 ] \
   && [ "$(grep -cE 'w([6-9]|[1-9][0-9])", date, zone\);' "${S302_SRV}/astrostudy/src/main/java/spacex/astrostudy/helper/AstroCacheHelper.java" 2>/dev/null)" -ge 2 ] || { bad "[${PF_NO}] 🔴 节气 / 农历请求缓存代次未升级(老缓存会返回晚 12 秒的交节)"; S302_BAD=1; }
-# ④ 农历按北京时间编算的农历表、以出生地日期查;月末换月东八区原逻辑、其他时区只比日期;朔时刻标北京时间
+# ④ 农历按北京时间编算的农历表、以出生地日期查;月末换月一律只比日历日期(本月初一、下月初一都按出生地日期取,
+#    不拿朔的时刻比当地零点:初一按官方历书,少数月份初一与实朔不同日,时刻比会差一天);朔时刻标北京时间
 [ "$(grep -cF 'getNongliMonths(year, NONGLI_TABLE_ZONE, ctx);' "${S302_NL}" 2>/dev/null)" = "1" ] \
   && grep -qF 'getNongliMonths(nexty + "", NONGLI_TABLE_ZONE, ctx);' "${S302_NL}" 2>/dev/null \
-  && grep -qF 'if(isNongliTableZone(zone)) {' "${S302_NL}" 2>/dev/null \
-  && [ "$(grep -cF 'dtNum = DateTimeUtility.getDateNum(dt+" 00:00:00", zone);' "${S302_NL}" 2>/dev/null)" -ge 2 ] \
+  && grep -qF 'double dtNum = DateTimeUtility.getDateNum(dt+" 00:00:00", zone);' "${S302_NL}" 2>/dev/null \
+  && grep -qF 'return DateTimeUtility.getDateNum(dt + " 00:00:00", zone);' "${S302_NL}" 2>/dev/null \
+  && grep -qF 'double deltaNext = dateNum - monthStartNum(nextArr[k], zone);' "${S302_NL}" 2>/dev/null \
+  && [ "$(grep -cF 'map.get("jdn")' "${S302_NL}" 2>/dev/null)" = "0" ] \
   && grep -qF 'moonTime = moonTime + "（北京时间）";' "${S302_NL}" 2>/dev/null || { bad "[${PF_NO}] 🔴 农历又按出生地时区求朔(海外农历日差一天)或月末换月比较错位"; S302_BAD=1; }
 # ⑤ 结果缓存键带历法口径代次(升级后不返回旧口径结果),且不发给排盘引擎
 grep -qF 'public static final String CALENDAR_CACHE_REV' "${S302_NL}" 2>/dev/null \
