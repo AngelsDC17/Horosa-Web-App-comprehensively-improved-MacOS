@@ -22,6 +22,7 @@ import { saveClaim, listClaims, removeClaim, restoreFromTrash, listTrash, putDra
 import { saveUserRegion } from '../../divination/data/regionCharts';
 import { saveLocalFateEvents } from '../localdeeplearn';
 import { pushGeomancyHistory, GEOMANCY_HISTORY_RESTORE_MERGE } from '../../components/geomancy/geomancyHistory';
+import { saveBookEntry, listBook } from '../../components/xingming/xingmingBook';
 import { safeLocalStorageSet } from '../safeStorage';
 
 const raw = (k)=>window.localStorage.getItem(k);
@@ -147,6 +148,12 @@ Object.assign(ADAPTERS, {
 		write: (v)=>safeLocalStorageSet('horosaGeomancyHistory', JSON.stringify(pushGeomancyHistory(parsed('horosaGeomancyHistory') || [], { seed: 7, castMethod: 'random', castNumbers: null, ts: v === 'old' ? 1000 : 2000, school: v }))),
 		count: ()=>(parsed('horosaGeomancyHistory') || []).filter((e)=>e.seed === 7).length,
 		version: ()=>(parsed('horosaGeomancyHistory') || []).find((e)=>e.seed === 7).school,
+	},
+	// 姓名本:同一姓名再存 = 更新那一条(本机清空后再存会换一个新编号,仍按姓名认同一条)
+	'horosa.xingming.book.v1': {
+		write: (v)=>saveBookEntry({ surname: '张', given: '伟华', note: v }, v === 'old' ? 1000 : 2000),
+		count: ()=>listBook().filter((e)=>e.surname === '张' && e.given === '伟华').length,
+		version: ()=>listBook().find((e)=>e.given === '伟华').note,
 	},
 	// 术语表(全局):store 按 term 合并(同一个词条一条)
 	'horosa.report.glossary.global.v1': {

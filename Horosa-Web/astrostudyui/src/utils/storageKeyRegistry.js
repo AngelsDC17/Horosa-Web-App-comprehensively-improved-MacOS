@@ -43,6 +43,7 @@
 // 择日方案库的「同一条」= 同名(方案库自己的口径,单源导出;此前这里手写 id:['id'],同名再存换了新 id 后恢复出两份同名方案)
 import { SCHEME_RESTORE_MERGE } from '../divination/zeri/schemeIdentity';
 import { GEOMANCY_HISTORY_RESTORE_MERGE } from '../components/geomancy/geomancyHistory';
+import { XINGMING_BOOK_RESTORE_MERGE } from '../components/xingming/xingmingBookSpec';
 
 export const STORAGE_KEY_REGISTRY = [
 	// ── 两库 + 回收站(全量备份专段:信封嵌套 / trash 并集) ──────────────────────────
@@ -192,6 +193,7 @@ export const STORAGE_KEY_REGISTRY = [
 	{ key: 'horosa.transform.settings.v1', kind: 'settings', backup: true, format: 'json', label: '变换盘设置(变换 / 基准星 / 宫位同转 / 对应宫头)' },
 	{ key: 'horosa.zhufang.settings.v1', kind: 'settings', backup: true, format: 'json', label: '诸方杂术设置(页签 / 玛雅历关联常数 / 人类图交点 / 灵名象限)' },
 	{ key: 'horosa.xingming.settings.v1', kind: 'settings', backup: true, format: 'json', label: '姓名学设置(页签 / 复姓识别 / 释义详略 / 选名字数与三才筛选)' },
+	{ key: 'horosa.xingming.book.v1', kind: 'user-data', backup: true, format: 'json', restoreMerge: XINGMING_BOOK_RESTORE_MERGE, label: '姓名本(存下的姓名、逐字选择、比名候选与备注)' },
 	{ key: 'horosa.dongya.settings.v1', kind: 'settings', backup: true, format: 'json', label: '东亚诸术设置(页签 / 算命学藏干表 / 易卦合卦规则)' },
 	{ key: 'horosa.zodiacsystems.settings.v1', kind: 'settings', backup: true, format: 'json', label: '黄道制设置(黄道版本)' },
 	{ key: 'horosa.mundane.cycles.v1', kind: 'settings', backup: true, format: 'json', label: '世俗周期表设置(当前表 / 各表选项)' },
