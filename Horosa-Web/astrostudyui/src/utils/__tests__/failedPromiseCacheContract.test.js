@@ -20,6 +20,7 @@ const SRC = path.join(__dirname, '..', '..');
 // 「文件|规则|变量」→ 理由
 const EXEMPT = {
 	'utils/rsahelper.js|C2|gcmSelfTest': '响应加密能力自测:失败即锁定走旧路径(失效安全,不反复试探);它是能力判定状态,不是缓存的载入结果',
+	'utils/scriptMode.js|C2|loadingWanted': '「转换器正在加载、还没切到想要的界面语言」进行中标记,不是缓存的载入结果:失败回调里复位成 false = 不再处于加载中;转换器本身失败不缓存,下次切换照常重新加载',
 	'utils/aiAnalysisStore.js|C2|openDbPromise': '只有 VersionError(库被更新版本升过,重试无益)钉死成会话级内存模式,记健康态、派事件,横幅告知;其它打开失败一律复位、退避后下次访问重试(aiAnalysisStoreOpenRetry.test.js)',
 };
 

@@ -16,6 +16,8 @@ import { redrawChartsNowForExport } from './chartDrawGuard';
 import { chartTipHtml } from './chartTipRegistry';
 import { currentScriptMode, convertForDisplayNow, toDisplayScript, SCRIPT_HANT, UI_EN, I18N_SCOPE_ATTR } from './scriptMode';
 import { SVG_EXPORT_STYLE_PROPS } from './svgExportStyles';
+import { civilYmdOfLocalDate } from './civilCalendar';
+import { flushSvgTextFits } from './svgDesignBox';
 
 // 页面里明确标出「这就是盘」的容器(HTML 画的盘用:八字、奇门);没有标记时取活动页里最大的一张矢量盘
 export const EXPORT_ROOT_ATTR = 'data-horosa-export-root';
@@ -551,6 +553,7 @@ export function captureChartVariants(root){
 			redrawChartsNowForExport(ReactDOM.flushSync);
 			if(root.isConnected){
 				convertForDisplayNow(root);
+				flushSvgTextFits();   // 当场重画登记的单行字量字平时在微任务里量,这里取快照前就地量完(量的是转换后的显示文字)
 				variants[other] = snapshotVariant(root, other === APPEARANCE_DARK ? 'd' : 'l', ctx);
 				vars[other] = readThemeVars(tipCssVars(tips));   // 说明里用到的设计变量也取(两套说明同一份,变量名在此已齐)
 			}
@@ -638,7 +641,8 @@ export function buildChartHtmlDocument(capture, { title, fontCss = '', exportedA
 	const lv = capture.vars[APPEARANCE_LIGHT] || capture.vars[cur] || {};
 	const dv = capture.vars[APPEARANCE_DARK] || capture.vars[cur] || {};
 	const pad = (n)=>`${n}`.padStart(2, '0');
-	const stamp = `${exportedAt.getFullYear()}-${pad(exportedAt.getMonth() + 1)}-${pad(exportedAt.getDate())} ${pad(exportedAt.getHours())}:${pad(exportedAt.getMinutes())}`;
+	const day = civilYmdOfLocalDate(exportedAt);
+	const stamp = `${day.year}-${pad(day.month)}-${pad(day.day)} ${pad(exportedAt.getHours())}:${pad(exportedAt.getMinutes())}`;
 	const brand = mode === UI_EN ? 'Horosa' : `${t('星阙')} Horosa`;
 	const heading = `${title || t('盘面')}`;
 	const hasTips = capture.tips.length > 0;
@@ -744,5 +748,6 @@ export async function buildInteractiveChartHtml({ title, root } = {}){
 export function chartHtmlFileName(title, at = new Date()){
 	const pad = (n)=>`${n}`.padStart(2, '0');
 	const base = `${title || 'chart'}`.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 60) || 'chart';
-	return `${base}_${at.getFullYear()}${pad(at.getMonth() + 1)}${pad(at.getDate())}-${pad(at.getHours())}${pad(at.getMinutes())}.html`;
+	const day = civilYmdOfLocalDate(at);
+	return `${base}_${day.year}${pad(day.month)}${pad(day.day)}-${pad(at.getHours())}${pad(at.getMinutes())}.html`;
 }

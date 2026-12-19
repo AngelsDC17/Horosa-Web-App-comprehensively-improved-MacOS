@@ -17,6 +17,7 @@
 // [data-tinytext-decor] 两边都不算。
 import { getDeclaredZoom } from './zoomDomain';
 import { SCRIPT_APPLIED_EVENT, UI_EN } from './scriptMode';
+import { flushSvgTextFits } from './svgDesignBox';
 
 export const CHART_TEXT_FLOOR_PX = 9;
 export const CHART_TEXT_FLOOR_TOLERANCE = 0.1;   // 亚像素取整容差:视觉 8.9 以上算够(1 档七政外圈 8.92 不为 0.08 px 去动版面)
@@ -310,6 +311,7 @@ function unstickIfMoved(tr, el, z){
 // 扫一遍工作区里可见的盘,算出需要的加宽 / 加高量并发布。返回 { width, height }(测试用)。
 export function runChartTextFloor(){
 	if(!hasDom()){ return { width: 0, height: 0 }; }
+	flushSvgTextFits();   // 换档帧里盘面刚同步重画:登记了还没量的单行字先量完,下面读到的是缩过的字号(首帧即终值)
 	const main = document.getElementById('mainContent');
 	if(!main){ return { width: 0, height: 0 }; }
 	const z = getDeclaredZoom();

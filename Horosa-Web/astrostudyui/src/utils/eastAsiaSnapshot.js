@@ -8,6 +8,7 @@ import { parseGeoDegrees } from './baziLunarLocal';
 import { parseZoneHours } from './beijingTimeShift';
 import { wuyunAt, wuyunYear, beijingJdOf, LIUQI, YUN_STEP_NAMES, QI_STEP_NAMES } from './wuyunLiuqi';
 import { definePageSettings } from './pageSettingsStore';
+import { datePartOf } from './dateStrSafe';
 import { normBinaryGender } from './kinAstroFieldsSync';
 import { resolveGeoZone } from './timezone';
 import { geoNameFieldPatch } from './geoName';
@@ -187,7 +188,7 @@ function wuyunLines(w){
 		out.push(`出生运气年:${b.gz} 年(${b.timeline.start.at} 大寒起);${wuyunYearSummary(info)}`);
 		out.push(`主运:${info.zhuyun.map((s, i)=>`${YUN_STEP_NAMES[i]} ${s.label}`).join(' · ')}`);
 		out.push(`客运:${info.keyun.map((s, i)=>`${YUN_STEP_NAMES[i]} ${s.label}`).join(' · ')}`);
-		out.push(`六气(主 / 客 · 客主加临):${info.zhuqi.map((z, i)=>`${QI_STEP_NAMES[i]}(${b.timeline.qi[i].at.slice(0, 10)} 起)主 ${LIUQI[z].full} / 客 ${LIUQI[info.keqi[i]].full} · ${info.jialin[i].label}`).join(';')}`);
+		out.push(`六气(主 / 客 · 客主加临):${info.zhuqi.map((z, i)=>`${QI_STEP_NAMES[i]}(${datePartOf(b.timeline.qi[i].at)} 起)主 ${LIUQI[z].full} / 客 ${LIUQI[info.keqi[i]].full} · ${info.jialin[i].label}`).join(';')}`);
 		if(b.yunIndex >= 0 && b.qiIndex >= 0){
 			out.push(`出生落在:${YUN_STEP_NAMES[b.yunIndex]}(主运 ${info.zhuyun[b.yunIndex].label} / 客运 ${info.keyun[b.yunIndex].label})· ${QI_STEP_NAMES[b.qiIndex]}(主气 ${LIUQI[info.zhuqi[b.qiIndex]].full} / 客气 ${LIUQI[info.keqi[b.qiIndex]].full},${info.jialin[b.qiIndex].label})`);
 		}

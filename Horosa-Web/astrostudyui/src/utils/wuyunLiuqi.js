@@ -13,6 +13,7 @@
 // - 交运:初运大寒日,二运春分后十三日,三运芒种后十日,四运处暑后七日,终运立冬后四日(刘温舒《运气论奥》),各自交节时刻起算。
 import { Solar } from 'lunar-javascript';
 import { isLunarJsYearReliable } from './lunarDomainGuard';
+import { parseDateParts } from './dateStrSafe';
 import { bjShiftMinutes, shiftSolarMinutes } from './beijingTimeShift';
 
 const GAN = '甲乙丙丁戊己庚辛壬癸'.split('');
@@ -171,12 +172,12 @@ function stepIndex(starts, jd){
 
 /** 当地钟表 date('YYYY/MM/DD' 或 'YYYY-MM-DD')+ time('HH:mm[:ss]')+ zone → 北京时间儒略日;解析不了返回 null */
 export function beijingJdOf(date, time, zone){
-	const dm = `${date || ''}`.match(/^(\d{1,4})[/-](\d{1,2})[/-](\d{1,2})/);
+	const dm = parseDateParts(date);   // 带符号 1–5 位年;节气表覆盖不到的年份由 wuyunAt 判
 	if(!dm){ return null; }
 	const tm = `${time || ''}`.match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
 	const [h, mi, se] = tm ? [Number(tm[1]), Number(tm[2]), Number(tm[3] || 0)] : [12, 0, 0];
 	let jd;
-	try{ jd = Solar.fromYmdHms(Number(dm[1]), Number(dm[2]), Number(dm[3]), h, mi, se).getJulianDay(); }catch(e){ return null; }
+	try{ jd = Solar.fromYmdHms(dm.year, dm.month, dm.day, h, mi, se).getJulianDay(); }catch(e){ return null; }
 	return jd + bjShiftMinutes(zone) / 1440;
 }
 

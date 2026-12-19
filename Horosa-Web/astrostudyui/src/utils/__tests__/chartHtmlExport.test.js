@@ -4,6 +4,7 @@ import {
 	sanitizeTipHtml, findChartExportRoot, captureChartVariants, buildChartHtmlDocument, chartHtmlFileName, EXPORT_ROOT_ATTR,
 } from '../chartHtmlExport';
 import { watchChartAppearance, redrawChartsNowForExport } from '../chartDrawGuard';
+import { fitSvgTextWidth } from '../svgDesignBox';
 import * as AstroConst from '../../constants/AstroConst';
 
 const fs = require('fs');
@@ -134,6 +135,21 @@ describe('两套快照', ()=>{
 			expect(cap.variants.dark.html).toContain('id="d-g1"');
 			expect(cap.tips).toEqual(['<div>天机:<b>智慧</b></div>']);
 			expect(cap.variants.light.w).toBe(600);
+		}finally{
+			detach();
+		}
+	});
+	it('另一套当场重画时登记的单行字量字,取快照前量完(快照里是缩过的字号)', ()=>{
+		const { svg } = mountSvgChart();
+		document.documentElement.setAttribute('data-horosa-appearance', 'light');
+		document.body.setAttribute('data-horosa-appearance', 'light');
+		const t = svg.querySelector('text');
+		t.setAttribute('font-size', '16');
+		t.getComputedTextLength = ()=>200 * Number(t.getAttribute('font-size') || 16) / 16;   // 16 号时 200 宽,行宽 100 → 缩到 8
+		const detach = watchChartAppearance((o)=>{ if(o && o.now){ fitSvgTextWidth(t, 100, 6); } });
+		try{
+			const cap = captureChartVariants(svg);
+			expect(cap.variants.dark.html).toMatch(/font-size="8"/);
 		}finally{
 			detach();
 		}

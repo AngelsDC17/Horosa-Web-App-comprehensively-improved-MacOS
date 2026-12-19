@@ -15,6 +15,7 @@ import {
 	tibetanDateText, wuyunYearSummary,
 } from '../../utils/eastAsiaSnapshot';
 import { LIUQI, YUN_STEP_NAMES, QI_STEP_NAMES } from '../../utils/wuyunLiuqi';
+import { monthDayLabel } from '../../utils/dateStrSafe';
 import { MEWA_COLOR, hexName, trigramName, rabjungText, ZURKHAI_RELATION, EAST_ASIA_ANIMALS, EAST_ASIA_BRANCHES } from '../../utils/eastAsiaArts';
 import EastAsiaBoard from './EastAsiaBoard';
 import QuickDockBar from '../common/QuickDockBar';
@@ -278,9 +279,9 @@ export default class EastAsiaMain extends Component{
 				])}
 				{/* 出生所落那一步在步名后标 ★(不另占一列,窄栏里少一列就少折行) */}
 				<SmallTable columns={[{ key: 'n', title: nm('五运'), render: nm }, { key: 'at', title: nm('交运日'), render: day }, { key: 'zhu', title: nm('主运'), render: nm }, { key: 'ke', title: nm('客运'), render: nm }]}
-					rows={YUN_STEP_NAMES.map((n, i)=>({ n: i === b.yunIndex ? `${n} ★` : n, at: b.timeline.yun[i].at.slice(5, 10), zhu: info.zhuyun[i].label, ke: info.keyun[i].label }))} />
+					rows={YUN_STEP_NAMES.map((n, i)=>({ n: i === b.yunIndex ? `${n} ★` : n, at: monthDayLabel(b.timeline.yun[i].at), zhu: info.zhuyun[i].label, ke: info.keyun[i].label }))} />
 				<SmallTable columns={[{ key: 'n', title: nm('六气'), render: nm }, { key: 'at', title: nm('交气日'), render: day }, { key: 'zhu', title: nm('主气'), render: nm }, { key: 'ke', title: nm('客气'), render: nm }, { key: 'rel', title: nm('加临'), render: (v)=><span>{v}</span> }]}
-					rows={QI_STEP_NAMES.map((n, i)=>({ n: i === b.qiIndex ? `${n} ★` : n, at: b.timeline.qi[i].at.slice(5, 10), zhu: LIUQI[info.zhuqi[i]].full, ke: LIUQI[info.keqi[i]].full, rel: info.jialin[i].label }))} />
+					rows={QI_STEP_NAMES.map((n, i)=>({ n: i === b.qiIndex ? `${n} ★` : n, at: monthDayLabel(b.timeline.qi[i].at), zhu: LIUQI[info.zhuqi[i]].full, ke: LIUQI[info.keqi[i]].full, rel: info.jialin[i].label }))} />
 				{f ? (
 					<div style={{ ...cardStyle, marginTop: 8 }}>
 						<div>流年 {f.year} 年运气({f.gz}):{wuyunYearSummary(f.info)}</div>
