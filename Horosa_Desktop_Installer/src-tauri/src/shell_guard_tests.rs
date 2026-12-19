@@ -1153,7 +1153,10 @@ fn installer_ui_language_choice_is_applied_once_per_install() {
     // 别的账户装的(文件主人不是本账户):不采用,也不交编号 —— 各账户照各自的规则
     fs::write(&script_file, "hant").unwrap();
     fs::write(&marker, "en\n1734800000-5\n").unwrap();
-    assert_eq!(apply_installer_ui_choice(&config, &shared, me.wrapping_add(1)), None);
+    assert_eq!(
+        apply_installer_ui_choice(&config, &shared, me.wrapping_add(1)),
+        None
+    );
     assert_eq!(read(&script_file), "hant");
 
     // 读不懂的一律当没选:不认识的档、缺编号、编号带别的字符(会进页面脚本)、编号过长
@@ -1167,7 +1170,11 @@ fn installer_ui_language_choice_is_applied_once_per_install() {
     ] {
         fs::write(&script_file, "hant").unwrap();
         fs::write(&marker, &bad).unwrap();
-        assert_eq!(apply_installer_ui_choice(&config, &shared, me), None, "{bad:?}");
+        assert_eq!(
+            apply_installer_ui_choice(&config, &shared, me),
+            None,
+            "{bad:?}"
+        );
         assert_eq!(read(&script_file), "hant", "{bad:?}");
     }
     let _ = fs::remove_dir_all(&base);

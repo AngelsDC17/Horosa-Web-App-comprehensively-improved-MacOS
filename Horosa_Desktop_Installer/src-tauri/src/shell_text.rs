@@ -379,7 +379,9 @@ pub(crate) fn shell_script_init_script() -> String {
     );
     // 安装器选过界面语言:交选择编号,主应用页面没采用过这个编号就采用一次上面的档(编号只含字母数字与连字符)
     if let Some(id) = installer_ui_choice_id() {
-        js.push_str(&format!(" window.__HOROSA_INSTALLER_SCRIPT_CHOICE = {id:?};"));
+        js.push_str(&format!(
+            " window.__HOROSA_INSTALLER_SCRIPT_CHOICE = {id:?};"
+        ));
     }
     js
 }
