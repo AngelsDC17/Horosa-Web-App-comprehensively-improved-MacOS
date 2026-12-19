@@ -178,6 +178,7 @@ Array [
   "horosa.wuzhao.settings.v1 :: settings :: backup=true",
   "horosa.xiaochengtu.settings.v1 :: settings :: backup=true",
   "horosa.xiaoliuren.settings.v1 :: settings :: backup=true",
+  "horosa.xingming.settings.v1 :: settings :: backup=true",
   "horosa.xuanshi.bookmarks.v1 :: user-data :: backup=true",
   "horosa.xuanshi.history.v1 :: user-data :: backup=true",
   "horosa.xuanshi.state.v1 :: settings :: backup=true",

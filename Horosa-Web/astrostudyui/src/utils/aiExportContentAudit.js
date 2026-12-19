@@ -16,6 +16,7 @@ export const AI_EXPORT_CONTENT_AUDIT = {
 	suzhan: { at: 'v56', t1: 'exempt:外盘环=已文档化受控取舍(曾跨模块污染 qimen 槽)', t2: 'ok', t3: 'ok', t5: 'exempt:2 段走三级兜底', note: 'schema szchart/szshape 与外盘同根缓' },
 	heluo: { at: 'v56', t1: 'gap:起卦详情10项', t2: 'gap:卦气详参7项', t3: 'gap:流月/流日两层钻取(四候选段,showLiuRi 键随附)', t5: 'ok:段名切片', note: '本轮最重未修键,台账有逐项改法' },
 	zhufang: { at: 'v64', t1: 'ok:[玛雅历][十三月亮历][人类图][灵名字母]四段专属快照(无头按出生资料重算)', t2: 'ok', t3: 'ok', t5: 'ok:段名切片', note: '人类图 / 灵名后端取不到时只少两段内容' },
+	xingming: { at: 'v71', t1: 'ok:[姓名与笔画]…[候选比较]六段专属快照(无头按命盘姓名 / 性别 + 记录里的逐字选择重算)', t2: 'ok', t3: 'ok:五格图 / 数理 / 三才 / 比名入段;选名是交互查询不入段', t5: 'ok:段名切片', note: '命盘无中文姓名时快照为空' },
 	dongya: { at: 'v64', t1: 'ok:[藏历]…[易卦星盘]八段专属快照(无头按出生资料重算;v70 补五运六气)', t2: 'ok', t3: 'ok', t5: 'ok:段名切片', note: '易卦星盘缺本命盘时只少该段' },
 	yizhangjing: { at: 'v56', t1: 'ok', t2: 'gap:各柱逢星速断/六道分布/主星象义', t3: 'ok', t5: 'ok:段名切片', note: '' },
 	canping: { at: 'v56', t1: 'ok', t2: 'gap:四柱行+起数三值', t3: 'ok', t5: 'ok:段名切片', note: 'dayunRule 三档已入 schema(旧记「缺 canpingDayun」已过时)' },

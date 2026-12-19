@@ -3,6 +3,7 @@ import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
 import KinAstroMain from '../kinastro/KinAstroMain';
 import EastAsiaMain from '../dongya/EastAsiaMain';
 import ZhufangMain from '../zhufang/ZhufangMain';
+import XingMingMain from '../xingming/XingMingMain';
 
 const MING_OTHER_TECHNIQUE_TABS = [
 	{ key: 'cetian', label: '策天飞星' },
@@ -10,6 +11,7 @@ const MING_OTHER_TECHNIQUE_TABS = [
 	{ key: 'yizhangjing', label: '一掌经' },
 	{ key: 'dongya', label: '东亚' },
 	{ key: 'zhufang', label: '诸方' },
+	{ key: 'xingming', label: '姓名' },
 ];
 const MING_OTHER_TECHNIQUE_KEYS = MING_OTHER_TECHNIQUE_TABS.map((t) => t.key);
 
@@ -38,6 +40,17 @@ export default class MingOtherMain extends Component{
 	}
 
 	render(){
+		if(this.state.technique === 'xingming'){
+			// 姓名学(熊崎式五格):前端本地计算,读当前命盘的姓名与性别
+			return (
+				<XingMingMain
+					{...this.props}
+					activeTechnique={this.state.technique}
+					techniqueTabs={MING_OTHER_TECHNIQUE_TABS}
+					onTechniqueChange={this.onTechniqueChange}
+				/>
+			);
+		}
 		if(this.state.technique === 'zhufang'){
 			// 诸方杂术:玛雅历 / 十三月亮历前端算,人类图 / 灵名字母走 /astroextra/zhufang
 			return (

@@ -10,6 +10,7 @@ import path from 'path';
 import { AUX_SUBTABS, CNYIBU_SUBTABS, ZERI_SUBTABS, CNTRADITION_SUBTABS } from '../../../constants/SubTabRegistry';
 import { EAST_ASIA_TABS } from '../../../utils/eastAsiaSnapshot';
 import { ZHUFANG_TABS } from '../../../utils/zhufangArts';
+import { XINGMING_TABS } from '../../xingming/xingmingSnapshot';
 import { XUANSHI_SUBPAGES } from '../../../utils/xuanshiState';
 import { TECHNIQUE_HELP_DOCS } from '../techniqueHelpRegistry';
 import { bookChapters, resolveChapterKey } from '../HelpBook';
@@ -42,6 +43,7 @@ const RAILS = [
 	{ tab: 'mingother', keys: ()=>['cetian', 'xianqin', 'yizhangjing'], ctx: (k)=>({ currentTab: 'mingother', hostTechnique: k }) },
 	{ tab: 'mingother', label: 'mingother/东亚', keys: ()=>optionalTabKeys(EAST_ASIA_TABS), ctx: (k)=>({ currentTab: 'mingother', hostTechnique: 'dongya', innerTab: k }) },
 	{ tab: 'mingother', label: 'mingother/诸方', keys: ()=>optionalTabKeys(ZHUFANG_TABS), ctx: (k)=>({ currentTab: 'mingother', hostTechnique: 'zhufang', innerTab: k }) },
+	{ tab: 'mingother', label: 'mingother/姓名', keys: ()=>optionalTabKeys(XINGMING_TABS), ctx: (k)=>({ currentTab: 'mingother', hostTechnique: 'xingming', innerTab: k }) },
 	{ tab: 'xuanshi', keys: ()=>optionalTabKeys(XUANSHI_SUBPAGES).filter((k)=>k !== 'overview'), ctx: (k)=>({ currentTab: 'xuanshi', innerTab: k }) },
 ];
 

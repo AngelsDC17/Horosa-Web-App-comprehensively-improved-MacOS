@@ -191,6 +191,7 @@ export const STORAGE_KEY_REGISTRY = [
 	{ key: 'horosa.draconic.settings.v1', kind: 'settings', backup: true, format: 'json', label: '龙盘设置(宫位口径)' },
 	{ key: 'horosa.transform.settings.v1', kind: 'settings', backup: true, format: 'json', label: '变换盘设置(变换 / 基准星 / 宫位同转 / 对应宫头)' },
 	{ key: 'horosa.zhufang.settings.v1', kind: 'settings', backup: true, format: 'json', label: '诸方杂术设置(页签 / 玛雅历关联常数 / 人类图交点 / 灵名象限)' },
+	{ key: 'horosa.xingming.settings.v1', kind: 'settings', backup: true, format: 'json', label: '姓名学设置(页签 / 复姓识别 / 释义详略 / 选名字数与三才筛选)' },
 	{ key: 'horosa.dongya.settings.v1', kind: 'settings', backup: true, format: 'json', label: '东亚诸术设置(页签 / 算命学藏干表 / 易卦合卦规则)' },
 	{ key: 'horosa.zodiacsystems.settings.v1', kind: 'settings', backup: true, format: 'json', label: '黄道制设置(黄道版本)' },
 	{ key: 'horosa.mundane.cycles.v1', kind: 'settings', backup: true, format: 'json', label: '世俗周期表设置(当前表 / 各表选项)' },

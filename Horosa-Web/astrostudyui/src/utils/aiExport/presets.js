@@ -167,7 +167,8 @@ export const AI_EXPORT_SETTINGS_KEY = 'horosa.ai.export.settings.v1';
 // v69 补:卜·其他「灵签」(lingqian)新技法键;新键老用户本无自定义 → 走 preset 全量,🔴 不动 MIGRATION_VERSION。
 // v70 补:命·其他·东亚诸术「五运六气」段(本版才诞生的段名,排在洛书流年之后);自定义过东亚导出段的用户一次性并入。
 //        🔴 不动 MIGRATION_VERSION。
-export const AI_EXPORT_SETTINGS_VERSION = 70;
+// v71 补:命·其他「姓名学」(xingming)新技法键;新键老用户本无自定义 → 走 preset 全量,🔴 不动 MIGRATION_VERSION。
+export const AI_EXPORT_SETTINGS_VERSION = 71;
 // 🔴 新技法不动此闸：其键老用户本无（未自定义）→ 走 preset 全量、本就含其全部段；
 // union 迁移唯「已自定义过某技法而该技法新增段」者需之。误升此闸会令 v45 存档重走 union，
 // 违「v45 起不再 union 强推、用户取消=真取消」之铁律（其测试锁之）。
@@ -466,6 +467,7 @@ export const AI_EXPORT_SECTION_MIGRATION_KEYS = [
 	'yizhangjing',
 	'dongya',
 	'zhufang',
+	'xingming',
 	'lingqian',
 	// v43 补:黄历(工具组首个导出键,只导出不挂载照 jieqi/fengshui 先例)。
 	// v44 补:六壬[七政]/果老[虚实][本命化曜] 三段(键已在册,union 自动并入自定义)。
@@ -657,6 +659,7 @@ export const AI_EXPORT_TECHNIQUES = [
 	{ key: 'yizhangjing', label: '一掌经' },
 	{ key: 'dongya', label: '东亚诸术' },
 	{ key: 'zhufang', label: '诸方杂术' },
+	{ key: 'xingming', label: '姓名学' },
 	{ key: 'germany', label: '量化盘' },
 	{ key: 'jieqi', label: '节气盘' },
 	...JIEQI_SPLIT_TECHNIQUES,
@@ -986,6 +989,8 @@ export const AI_EXPORT_PRESET_SECTIONS = {
 	// 段名与 utils/eastAsiaSnapshot 的 [段头] 逐字一致(合同测试锁)
 	dongya: ['藏历', '藏占', '蒙古 Zurkhai', '算命学', '九星气学', '洛书流年', '五运六气', '易卦星盘'],
 	zhufang: ['玛雅历', '十三月亮历', '人类图', '灵名字母'],
+	// 段名与 components/xingming/xingmingSnapshot 的 XINGMING_SECTIONS 逐字一致;候选比较只在有候选时出
+	xingming: ['姓名与笔画', '五格', '八十一数理', '三才', '提醒', '候选比较'],
 	// 黄历:段名与 NongLiMain.buildNongliSnapshotText 的 [X] 段头一一对应(v43;refresh-event 实时快照)。
 	// huangli/tongshu:段名与 huangliSnapshot/tongshuSnapshot 的 [X] 段头一一对应;
 	// 同时供导出(module:calendar-huangli/-tongshu 提取)与挂载内容勾选(此前 schema=null → 面板空白)。

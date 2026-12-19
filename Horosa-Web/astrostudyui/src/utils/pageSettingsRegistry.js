@@ -306,6 +306,16 @@ export const PAGE_SETTINGS_REGISTRY = [
 		},
 	},
 	{
+		page: 'xingming', storageKey: 'horosa.xingming.settings.v1', file: 'components/xingming/xingmingSnapshot.js', exportName: 'XINGMING_PAGE_SETTINGS', changeVia: 'stateKey', stateAlias: 's',
+		consumers: ['components/xingming/XingMingMain.js'],
+		fields: ['tab', 'surnameMode', 'detail', 'pickLen', 'pickSancai'],
+		exempt: {
+			source: '来源(当前命盘 / 自己填)是每次查看的输入', free: '自己填的姓名与逐字选择是输入(不保存)',
+			chartX: '当前命盘的逐字选择与候选随该命盘记录存,不进页面设置', chartCid: '当前命盘的记录号,不是设置',
+			candidateDraft: '比名输入框里正在打的字', pickRow: '选名表点中的一行(逐次操作)', pickA: '选名点中的第一字(逐次操作)', pickB: '选名点中的第二字(逐次操作)',
+		},
+	},
+	{
 		page: 'dongya', storageKey: 'horosa.dongya.settings.v1', file: 'utils/eastAsiaSnapshot.js', exportName: 'EAST_ASIA_PAGE_SETTINGS', changeVia: 'stateKey',
 		consumers: ['components/dongya/EastAsiaMain.js'],
 		fields: ['tab', 'fenyeVersion', 'ichingMerge'],

@@ -57,6 +57,9 @@ MAX_FILE_BYTES = 60 * 1024 * 1024
 # 只作正则区间端点出现的码位不是正文用字 —— 两类都不补
 EN_TABLES = re.compile(r"scriptConvert[\\/](?:en[\\/][^\\/]+\.json|enT2s\.js)$")
 RANGE_SENTINELS = {0x4DBF, 0x9FFF}
+# 姓名学的康熙笔画表按用户输入的字查,印出来的是用户自己的姓名;拆字说明会写出部首字,所以这个文件只取部首字那一行
+STROKE_TABLE = re.compile(r"components[\\/]xingming[\\/]data[\\/]kangxiStrokes\.js$")
+RADICAL_LINE = re.compile(r"^export const RADICAL_CHARS = .*$", re.M)
 MAX_ERR = 1.0          # cu2qu 允许误差(与 Bold 子集同)
 
 
@@ -92,6 +95,9 @@ def scan_missing(have, fallback):
                     text = open(p, encoding="utf-8", errors="ignore").read()
                 except OSError:
                     continue
+                if STROKE_TABLE.search(p):
+                    m = RADICAL_LINE.search(text)
+                    text = m.group(0) if m else ""
                 for ch in set(text):
                     cp = ord(ch)
                     if not is_bmp_han(cp) or cp in RANGE_SENTINELS or cp in have or ch in fallback:

@@ -776,6 +776,18 @@ export const TECHNIQUE_SETTINGS_SCHEMA = {
 			{ value: 3, label: '3 · 6 · 9 · 12 宫' },
 		] },
 	] },
+	// 姓名学:纯前端按命盘的姓名 / 性别重算;齿轮与姓名页左栏「选项」同两项,缺省跟姓名页保存值
+	// 字段名带 xingming 前缀(记录键平铺,detail 这类短名会与别的技法相撞)
+	xingming: { kind: 'record', fields: [
+		{ name: 'xingmingSurnameMode', label: '复姓识别', type: 'select', default: 'auto', pageStoreBound: true, globalCurrent: ()=>storedPageSetting('horosa.xingming.settings.v1', 'surnameMode', ['auto', 'single']), options: [
+			{ value: 'auto', label: '自动认《百家姓》复姓（默认）' },
+			{ value: 'single', label: '一律按单姓' },
+		] },
+		{ name: 'xingmingDetail', label: '释义', type: 'select', default: 'brief', pageStoreBound: true, globalCurrent: ()=>storedPageSetting('horosa.xingming.settings.v1', 'detail', ['brief', 'full']), options: [
+			{ value: 'brief', label: '简要（默认）' },
+			{ value: 'full', label: '详细（附吉凶依据与特别数）' },
+		] },
+	] },
 	// 东亚诸术:纯前端按出生资料重算(易卦星盘另取本命盘);齿轮与页面左栏同两项
 	// 字段名带 dongya 前缀:fenyeVersion 是八字齿轮的平铺键,共用会互相带动;缺省跟本页左栏保存值
 	dongya: { kind: 'record', fields: [

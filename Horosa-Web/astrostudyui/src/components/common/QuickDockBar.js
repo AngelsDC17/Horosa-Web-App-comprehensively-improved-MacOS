@@ -38,7 +38,7 @@ export { SAME_CHART_TARGETS, caseTypeOfPage };
 const MAX_INLINE_EXTRAS = 4;
 
 // 页面键(page 属性)→ 「同盘看」里的哪一项(当前页不列)。同一个组件挂在几处的(数算类既在「数算」也在「其他」),按当前主导航判
-const PAGE_TO_TARGET = { astrochart: 'astrochart', ziwei: 'ziwei', guolao: 'guolao', india: 'indiachart', auxchart: 'auxchart', bazi: 'bazi', direction: 'direction', relativechart: 'relativechart', shusuan: 'shusuan', dongya: 'mingother', zhufang: 'mingother', mingother: 'mingother' };
+const PAGE_TO_TARGET = { astrochart: 'astrochart', ziwei: 'ziwei', guolao: 'guolao', india: 'indiachart', auxchart: 'auxchart', bazi: 'bazi', direction: 'direction', relativechart: 'relativechart', shusuan: 'shusuan', dongya: 'mingother', zhufang: 'mingother', xingming: 'mingother', mingother: 'mingother' };
 function DockButton({ item }){
 	return (
 		<button

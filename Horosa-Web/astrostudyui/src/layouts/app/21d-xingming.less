@@ -1,0 +1,128 @@
+// 全站样式 · 姓名学。
+// 由 layouts/app.less 按原顺序 @import(顺序即层叠次序);新规则要包在本文件的 :global { } 里。
+
+// ═══════════════ 姓名(xingming)· 逐字笔画、五格卡片、比名与选名 ═══════════════
+// 三栏骨架复用 kinastro / huangji 同一族(零新栅格);颜色走 --horosa-huangji-* 与吉凶 --horosa-jx-* 两族,亮暗由它们切换。
+// 卡片只用整圈细边,不用左侧色条;吉凶用小标签表示。字号只用 --horosa-fs-* 令牌。
+:global {
+.horosa-workspace-shell .horosa-xingming-page {
+	--horosa-xingming-a06: rgba(var(--horosa-huangji-accent-rgb), 0.06);
+	--horosa-xingming-a12: rgba(var(--horosa-huangji-accent-rgb), 0.12);
+	--horosa-xingming-a22: rgba(var(--horosa-huangji-accent-rgb), 0.22);
+	--horosa-xingming-ji-bg: rgba(var(--horosa-jx-ji-rgb), 0.1);
+	--horosa-xingming-xiong-bg: rgba(var(--horosa-jx-xiong-rgb), 0.1);
+
+	.horosa-xingming-muted { color: var(--horosa-huangji-muted); font-size: var(--horosa-fs-small); }
+	.horosa-xingming-hint { color: var(--horosa-huangji-muted); font-size: var(--horosa-fs-small); line-height: 1.6; margin-top: 6px; }
+	.horosa-xingming-chartname {
+		display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 4px 0 8px;
+		b { font-size: var(--horosa-fs-title-sm); color: var(--horosa-huangji-text); letter-spacing: .08em; }
+	}
+	.horosa-xingming-inputs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; }
+
+	// ── 逐字笔画 ──
+	.horosa-xingming-char-row {
+		display: grid;
+		grid-template-columns: auto auto minmax(0, 1fr) 64px;
+		grid-template-areas: "ch pos trad strokes" "how how how reset";
+		align-items: center;
+		gap: 4px 8px;
+		padding: 8px 0;
+		border-bottom: 1px solid var(--horosa-huangji-line);
+	}
+	.horosa-xingming-char-row:last-of-type { border-bottom: 0; }
+	.horosa-xingming-char { grid-area: ch; font-size: var(--horosa-fs-display); line-height: 1; color: var(--horosa-huangji-text); min-width: 1.1em; }
+	.horosa-xingming-pos { grid-area: pos; font-size: var(--horosa-fs-micro); color: var(--horosa-huangji-muted); }
+	.horosa-xingming-trad, .horosa-xingming-trad-text { grid-area: trad; min-width: 0; }
+	.horosa-xingming-trad-text { font-size: var(--horosa-fs-body-lg); color: var(--horosa-huangji-text); }
+	.horosa-xingming-strokes { grid-area: strokes; width: 64px; }
+	.horosa-xingming-how { grid-area: how; font-size: var(--horosa-fs-small); color: var(--horosa-huangji-muted); font-variant-numeric: tabular-nums; }
+	.horosa-xingming-reset { grid-area: reset; justify-self: end; }
+
+	// ── 右栏 ──
+	.horosa-xingming-scroll { display: flex; flex-direction: column; min-width: 0; }
+	.horosa-xingming-pane { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-top: 2px; }
+	.horosa-xingming-wait { color: var(--horosa-huangji-muted); font-size: var(--horosa-fs-body); line-height: 1.7; padding: 12px 2px; }
+	.horosa-xingming-board-empty {
+		display: flex; align-items: center; justify-content: center; height: 100%; box-sizing: border-box;
+		padding: 24px 15%; text-align: center; color: var(--horosa-huangji-muted); font-size: var(--horosa-fs-body); line-height: 1.7;
+	}
+	.horosa-xingming-note { color: var(--horosa-huangji-muted); font-size: var(--horosa-fs-small); line-height: 1.65; }
+	.horosa-xingming-section-title { font-size: var(--horosa-fs-small); font-weight: 700; letter-spacing: .06em; color: var(--horosa-huangji-accent); margin-top: 2px; }
+	.horosa-xingming-remind { font-size: var(--horosa-fs-small); line-height: 1.6; color: var(--horosa-huangji-text); }
+	.horosa-xingming-verdict { font-size: var(--horosa-fs-body); font-weight: 700; }
+
+	.horosa-xingming-pill {
+		display: inline-block; padding: 0 8px; border-radius: 9px; white-space: nowrap;
+		font-size: var(--horosa-fs-micro); font-weight: 700; line-height: 18px; letter-spacing: .03em;
+		border: 1px solid currentColor;
+	}
+	.horosa-xingming-pill.is-ji { color: var(--horosa-jx-ji); background: var(--horosa-xingming-ji-bg); }
+	.horosa-xingming-pill.is-xiong { color: var(--horosa-jx-xiong); background: var(--horosa-xingming-xiong-bg); }
+	.horosa-xingming-pill.is-mid { color: var(--horosa-jx-other); }
+	.horosa-xingming-pill.is-none { color: var(--horosa-huangji-muted); }
+
+	.horosa-xingming-cards { display: flex; flex-direction: column; gap: 8px; }
+	.horosa-xingming-card {
+		padding: 10px 12px;
+		border: 1px solid var(--horosa-huangji-line);
+		border-radius: 10px;
+		background: var(--horosa-xingming-a06);
+		display: flex; flex-direction: column; gap: 4px;
+	}
+	.horosa-xingming-card-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+	.horosa-xingming-card-name { font-size: var(--horosa-fs-body); font-weight: 800; letter-spacing: .06em; color: var(--horosa-huangji-text); }
+	.horosa-xingming-card-num { font-size: var(--horosa-fs-title-sm); font-weight: 700; color: var(--horosa-huangji-accent); font-variant-numeric: tabular-nums; }
+	.horosa-xingming-card-rel { font-size: var(--horosa-fs-body); color: var(--horosa-huangji-accent); }
+	.horosa-xingming-card-body { font-size: var(--horosa-fs-body); line-height: 1.7; color: var(--horosa-huangji-text); }
+	.horosa-xingming-card-sub { font-size: var(--horosa-fs-small); line-height: 1.6; color: var(--horosa-huangji-text); opacity: .88; }
+	.horosa-xingming-card-meta { font-size: var(--horosa-fs-micro); color: var(--horosa-huangji-muted); }
+
+	.horosa-xingming-sancai-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(~"min(100%, max(4.5em, calc((100% - 16px) / 3 - 1px)))", 1fr)); gap: 8px; }
+	.horosa-xingming-sancai-cell {
+		display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px;
+		border: 1px solid var(--horosa-huangji-line); border-radius: 10px;
+		b { font-size: var(--horosa-fs-title); color: var(--horosa-huangji-accent); line-height: 1.2; }
+		// 格名在英文档会折成两行:格名占满多出的高度并居中,五行与数三格对齐在同一条线上
+		> span:first-child { flex: 1 1 auto; display: flex; align-items: center; text-align: center; }
+	}
+
+	.horosa-xingming-nowrap { white-space: nowrap; }
+	// 三才配置:中文三字连写(木金木);英文逐段译成五行名,段间补连接号(Wood–Metal–Wood)
+	.horosa-xingming-sancai { white-space: nowrap; }
+	.horosa-xingming-wrap-en { white-space: nowrap; }
+	// 本族栅格把页内按钮 / 下拉一律撑满(10-huangji-wuzhao);这几处要按内容宽
+	.ant-btn.horosa-xingming-bm-remove, .ant-btn.horosa-xingming-reset, .horosa-xingming-add .ant-btn { width: auto; flex: 0 0 auto; }
+	.horosa-xingming-pick-opts .xq-select { width: auto; flex: 1 1 140px; min-width: 0; }
+	.horosa-xingming-pick-opts .xq-segmented { flex: 0 0 auto; }
+	.horosa-xingming-bm-name { font-size: var(--horosa-fs-body-lg); letter-spacing: .08em; color: var(--horosa-huangji-text); }
+	.horosa-xingming-bm-remove { margin-left: auto; }
+	.horosa-xingming-bm-nums {
+		display: grid; grid-template-columns: repeat(auto-fit, minmax(~"min(100%, max(3.5em, calc((100% - 12px) / 4 - 1px)))", 1fr)); gap: 4px;
+		// 格名在英文档会折成两行:格名居中、数沉底,四个数仍在一条线上
+		> span { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1px; text-align: center; }
+		b { font-size: var(--horosa-fs-title-sm); font-variant-numeric: tabular-nums; line-height: 1.2; }
+	}
+	.horosa-xingming-add { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; b { font-size: var(--horosa-fs-title-sm); letter-spacing: .08em; } }
+	.horosa-xingming-add .xq-input { flex: 1 1 120px; min-width: 0; }
+	.horosa-xingming-row-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+	.horosa-xingming-pick-opts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+	.horosa-xingming-pick { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px solid var(--horosa-huangji-line); }
+	.horosa-xingming-chips { display: flex; flex-wrap: wrap; gap: 4px; max-height: 168px; overflow-y: auto; }
+	.horosa-xingming-chip {
+		min-width: 30px; height: 30px; padding: 0 4px;
+		font-size: var(--horosa-fs-body-lg); line-height: 28px; text-align: center;
+		color: var(--horosa-huangji-text);
+		background: transparent;
+		border: 1px solid var(--horosa-huangji-line);
+		border-radius: 6px;
+		cursor: pointer;
+	}
+	.horosa-xingming-chip:hover { border-color: var(--horosa-huangji-accent); }
+	.horosa-xingming-chip:focus-visible { outline: 2px solid var(--horosa-huangji-accent); outline-offset: 1px; }
+	.horosa-xingming-chip.is-active { color: var(--horosa-on-accent); background: var(--horosa-huangji-accent); border-color: var(--horosa-huangji-accent); }
+}
+:root[data-horosa-script='en'] .horosa-workspace-shell .horosa-xingming-page .horosa-xingming-sancai-el + .horosa-xingming-sancai-el::before { content: '\2013'; }
+// 英文表头 / 格名可折行,但只在词间折(Personality / Grid),不按音节断词
+:root[data-horosa-script='en'] .horosa-workspace-shell .horosa-xingming-page .horosa-xingming-wrap-en { white-space: normal; -webkit-hyphens: manual; hyphens: manual; }
+}

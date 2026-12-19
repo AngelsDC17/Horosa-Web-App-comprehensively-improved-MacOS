@@ -16,7 +16,7 @@ const SHUSUAN = ['shaozi', 'tieban', 'fendjing', 'beiji', 'nanji', 'chunzi', 'ca
 const PAGE_OF = {
 	astrochart: 'astrochart', indiachart: 'indiachart', relative: 'relativechart', bazi: 'bazi', ziwei: 'ziwei',
 	sixyao: 'guazhan', tarot: 'tarot', liureng: 'liureng', qimen: 'dunjia', sanshiunited: 'sanshiunited', taiyi: 'taiyi',
-	guolao: 'guolao', qizhengkin: 'guolao', xianqin: 'mingother', cetian: 'mingother', zhufang: 'mingother',
+	guolao: 'guolao', qizhengkin: 'guolao', xianqin: 'mingother', cetian: 'mingother', zhufang: 'mingother', xingming: 'xingming mingother',
 	yizhangjing: 'yizhangjing mingother', dongya: 'dongya mingother', jieqi: 'jieqichart', jieqi_meta: 'jieqichart',
 	jieqi_chunfen: 'jieqichart', jieqi_xiazhi: 'jieqichart', jieqi_qiufen: 'jieqichart', jieqi_dongzhi: 'jieqichart',
 	fengshui: 'fengshui', tianxing: 'astrochart zeri',

@@ -134,7 +134,7 @@ describe('帮助文档护栏', ()=>{
 		}
 		// 与注册表求交:凡是注册表里有的,必须是真实 tab(防手册挂到不存在的 key 上成死文档);
 		// 子技法级手册(挂在别的 tab 下打开)豁免登记于此白名单。
-		const SUBTECHNIQUE_DOCS = new Set(['germanytech', 'yanqin', 'dongya', 'zhufang', 'yizhangjing']);
+		const SUBTECHNIQUE_DOCS = new Set(['germanytech', 'yanqin', 'dongya', 'zhufang', 'xingming', 'yizhangjing']);
 		const orphan = KEYS.filter((k)=>!keys.has(k) && !SUBTECHNIQUE_DOCS.has(k));
 		expect(orphan).toEqual([]);
 	});
@@ -147,7 +147,7 @@ describe('帮助文档护栏', ()=>{
 		expect(getTechniqueHelpDoc('auxchart')).toBe(TECHNIQUE_HELP_DOCS.auxchart);
 		expect(getTechniqueHelpDoc('relativechart', 'germanytech')).toBe(TECHNIQUE_HELP_DOCS.germanytech);
 		expect(getTechniqueHelpDoc('nope-not-a-tab')).toBe(null);
-		['xianqin', 'yizhangjing', 'cetian', 'dongya', 'zhufang'].forEach((k)=>{
+		['xianqin', 'yizhangjing', 'cetian', 'dongya', 'zhufang', 'xingming'].forEach((k)=>{
 			expect(getTechniqueHelpDoc('mingother', undefined, k)).toBe(TECHNIQUE_HELP_DOCS.mingother);
 		});
 		// 当前技法取自页内技法条写入的运行时口径

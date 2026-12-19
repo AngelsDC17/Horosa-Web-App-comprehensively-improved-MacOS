@@ -1,6 +1,6 @@
-// 命·其他 · 操作手册:策天飞星 / 演禽 / 一掌经 / 东亚诸术(六技法)/ 诸方杂术(四技法)合成一本。
-// 打开帮助停在页内当前技法;东亚 / 诸方再细到页内当前子技法(东亚六页签、诸方四页签各一章)。
-// 演禽 / 一掌经 / 东亚 / 诸方的章节直接取各自那本手册(单源),策天飞星只在本书。中性表述,纯展示零后端。
+// 命·其他 · 操作手册:策天飞星 / 演禽 / 一掌经 / 东亚诸术(六技法)/ 诸方杂术(四技法)/ 姓名学合成一本。
+// 打开帮助停在页内当前技法;东亚 / 诸方 / 姓名再细到页内当前子页签(各页签一章)。
+// 演禽 / 一掌经 / 东亚 / 诸方 / 姓名的章节直接取各自那本手册(单源),策天飞星只在本书。中性表述,纯展示零后端。
 import React, { Component } from 'react';
 import HelpBook from './HelpBook';
 import { p, ul, li, card, ct, title, kv, Lead, Section, Tip, Steps, OptionTable } from './helpDocStyle';
@@ -8,6 +8,7 @@ import { YANQIN_CHAPTERS } from './YanqinHelpDoc';
 import { YIZHANGJING_CHAPTERS } from './YizhangjingHelpDoc';
 import { DONGYA_CHAPTERS, dongyaCurrentTab } from './DongyaHelpDoc';
 import { ZHUFANG_CHAPTERS, zhufangCurrentTab } from './ZhufangHelpDoc';
+import { XINGMING_CHAPTERS, xingmingCurrentTab } from './XingMingHelpDoc';
 
 // 一个技法的多章合排成一章(左栏父级菜单只列技法,右栏是该技法的整本手册)
 function combined(chapters){
@@ -159,11 +160,11 @@ function CetianChapter(){
 function PageCommonChapter(){
 	return (
 		<div>
-			<Lead>「命 · 其他」把五门技法并到了同一页:工作区<b>最右侧一条竖排技法条</b>(窄屏时会改成横排)列出了 策天飞星 / 演禽 / 一掌经 / 东亚 / 诸方,点一下就能切换技法。</Lead>
+			<Lead>「命 · 其他」把六门技法并到了同一页:工作区<b>最右侧一条竖排技法条</b>(窄屏时会改成横排)列出了 策天飞星 / 演禽 / 一掌经 / 东亚 / 诸方 / 姓名,点一下就能切换技法。</Lead>
 			<Section title="技法条与手册">
 				<ul style={ul}>
-					<li style={li}>打开页面默认进「策天飞星」。切换技法会按左栏时间重新起盘,右栏页签回到对应技法的第一页(东亚、诸方则回到各自记住的那一页)。</li>
-					<li style={li}>停在哪个技法上点页面右上角「帮助」,本手册就停在那一章;东亚、诸方再细到当前子页签那一章。</li>
+					<li style={li}>打开页面默认进「策天飞星」。切换技法会按左栏时间重新起盘,右栏页签回到对应技法的第一页(东亚、诸方、姓名则回到各自记住的那一页)。</li>
+					<li style={li}>停在哪个技法上点页面右上角「帮助」,本手册就停在那一章;东亚、诸方、姓名再细到当前子页签那一章。</li>
 					<li style={li}>左边的父级菜单列出了本页全部技法,随时可以点别的章看。</li>
 				</ul>
 			</Section>
@@ -178,15 +179,16 @@ function PageCommonChapter(){
 				{kv('策天飞星 / 演禽', <>时辰只按钟面来划分(23:00–01:00 为子时),并且<b>不因 23 点之后而换日</b>;农历日和年支就取所填公历日期当天对应的农历日</>)}
 				{kv('一掌经', '全局「日界点」只对「神煞合参」层起作用;「晚子时」对它没有影响')}
 				{kv('东亚 / 诸方', '时间、地点、性别(东亚)会写回当前命盘;藏历日界按当地经度 5 点起算')}
+				{kv('姓名', '只读命盘档案的姓名和性别,不看时间地点;全局的历法设置对它没有影响')}
 			</Section>
 			<Section title="AI 分析与导出">
-				{kv('口径', '五门各自存一份独立快照,导出取的就是右栏看到的内容;导出时按当前停在的技法来取')}
-				{kv('挂载', 'AI 挂载按命例生辰和各自「挂载设置」里的选项重新起盘,页面上临时改的选项不会自动带过去;东亚、诸方的齿轮默认跟着本页左栏记下的值')}
+				{kv('口径', '六门各自存一份独立快照,导出取的就是右栏看到的内容;导出时按当前停在的技法来取')}
+				{kv('挂载', 'AI 挂载按命例生辰和各自「挂载设置」里的选项重新起盘,页面上临时改的选项不会自动带过去;东亚、诸方、姓名的齿轮默认跟着本页左栏记下的值')}
 				{kv('存档', '全都是命盘类技法,跟着命盘一起存档,不单独存事盘')}
 			</Section>
 			<Section title="重开软件后记住什么">
-				{kv('会记住的', '策天飞星的算法、农历、正曜、各书法口径与七煞、全部显示勾选;一掌经的流派预设、十六项开关和神煞合参;演禽「演法设置」的流派和六个开关;中宫内容按技法各记一档;东亚的藏干表、合入规则和当前页签;诸方的三项选项和当前页签')}
-				{kv('不记住的', '性别(随命例)、策天「流年」年份(重开回到今年)、演禽的入式历法与手动农历(重开回到「自动换算农历」)、东亚的流年')}
+				{kv('会记住的', '策天飞星的算法、农历、正曜、各书法口径与七煞、全部显示勾选;一掌经的流派预设、十六项开关和神煞合参;演禽「演法设置」的流派和六个开关;中宫内容按技法各记一档;东亚的藏干表、合入规则和当前页签;诸方的三项选项和当前页签;姓名的复姓识别、释义详略、选名的两项筛选和当前页签')}
+				{kv('不记住的', '性别(随命例)、策天「流年」年份(重开回到今年)、演禽的入式历法与手动农历(重开回到「自动换算农历」)、东亚的流年、姓名页「自己填」的内容')}
 			</Section>
 			<Tip tone="warn">三门命盘类技法属于传统术数 / 民俗文化,部分古本残缺的地方页面上标着「待校」或「原缺」,都如实保留、不做补写。</Tip>
 		</div>
@@ -198,12 +200,13 @@ const scoped = (host, chapters)=>chapters.map((c)=>({ ...c, key: c.key === 'over
 
 export const HELP_BOOK = {
 	title: '命·其他 · 操作手册',
-	// 宿主技法键来自页内技法条写入的运行时口径(cetian / xianqin / yizhangjing / dongya / zhufang);
+	// 宿主技法键来自页内技法条写入的运行时口径(cetian / xianqin / yizhangjing / dongya / zhufang / xingming);
 	// 东亚 / 诸方再取页内当前子页签:调用方显式给的 ctx.innerTab 优先,否则读页面记住的页签,都读不到落该组总览。
 	resolveActive: (ctx)=>{
 		const host = ctx && ctx.hostTechnique;
 		if(host === 'dongya'){ const tab = dongyaCurrentTab(ctx); return tab ? `dongya.${tab}` : 'dongya'; }
 		if(host === 'zhufang'){ const tab = zhufangCurrentTab(ctx); return tab ? `zhufang.${tab}` : 'zhufang'; }
+		if(host === 'xingming'){ const tab = xingmingCurrentTab(ctx); return tab ? `xingming.${tab}` : 'xingming'; }
 		return host || null;
 	},
 	groups: [
@@ -214,6 +217,7 @@ export const HELP_BOOK = {
 		] },
 		{ key: 'dongya', label: '东亚诸术', chapters: scoped('dongya', DONGYA_CHAPTERS) },
 		{ key: 'zhufang', label: '诸方杂术', chapters: scoped('zhufang', ZHUFANG_CHAPTERS) },
+		{ key: 'xingming', label: '姓名学', chapters: scoped('xingming', XINGMING_CHAPTERS) },
 		{ key: 'common', label: '本页共通', chapters: [
 			{ key: 'common', label: '技法条与共通设置', render: PageCommonChapter },
 		] },

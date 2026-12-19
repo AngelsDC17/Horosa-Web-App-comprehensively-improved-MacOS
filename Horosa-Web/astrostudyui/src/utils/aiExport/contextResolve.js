@@ -737,6 +737,9 @@ export function resolveContextByAstroState(){
 			if(mingTech === 'zhufang'){
 				return KINASTRO_EXPORT_CONTEXTS.zhufang;
 			}
+			if(mingTech === 'xingming'){
+				return KINASTRO_EXPORT_CONTEXTS.xingming;
+			}
 			// 演禽页签在命·其他内激活时 runtime 技法=xianqin,此前只认一掌经、其余回策天 → 导出拿到策天盘。
 			if(mingTech === 'xianqin'){
 				return KINASTRO_EXPORT_CONTEXTS.xianqin;
@@ -899,6 +902,7 @@ const KINASTRO_EXPORT_CONTEXTS = {
 	yizhangjing: { key: 'yizhangjing', displayName: '一掌经' },
 	dongya: { key: 'dongya', displayName: '东亚诸术' },   // 原生·模块快照(前端本地计算)
 	zhufang: { key: 'zhufang', displayName: '诸方杂术' },   // 原生·模块快照(人类图 / 灵名走后端)
+	xingming: { key: 'xingming', displayName: '姓名学' },   // 原生·模块快照(前端本地计算)
 };
 
 function getRuntimeKinAstroTechnique(group){

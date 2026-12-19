@@ -292,7 +292,7 @@ async function extractContentByKey(exportKey, context){
 	}
 	if(exportKey === 'guice' || exportKey === 'xiaoliuren' || exportKey === 'xiaochengtu' || exportKey === 'feigong'
 		|| exportKey === 'geomancy' || exportKey === 'tarot' || exportKey === 'lingqi' || exportKey === 'lingqian'
-		|| exportKey === 'babylon' || exportKey === 'dongya' || exportKey === 'zhufang'
+		|| exportKey === 'babylon' || exportKey === 'dongya' || exportKey === 'zhufang' || exportKey === 'xingming'
 	){
 		// 皇极轨策/小六壬/小成图/飞宫/天文地占/塔罗:与卜卦/择日同路 —— 读 saveModuleAISnapshot 存的模块快照
 		// (geomancy/tarot 此前无分支 → 落 extractGenericContent 且 generic 亦无其 case → 导出恒空,X1 审计抓出补齐)。
