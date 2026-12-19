@@ -164,6 +164,7 @@ Array [
   "horosa.tz.cnUnified :: settings :: backup=true",
   "horosa.ui.lightFlavor :: settings :: backup=true",
   "horosa.ui.script :: settings :: backup=true",
+  "horosa.ui.script.installerChoice :: device-local :: backup=false",
   "horosa.ui.skipDeleteConfirm.v1 :: settings :: backup=true",
   "horosa.uranian.dial.v1 :: settings :: backup=true",
   "horosa.uranian.gephem.v1 :: settings :: backup=true",

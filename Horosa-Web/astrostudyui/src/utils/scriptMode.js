@@ -29,6 +29,10 @@ export const SCRIPT_HANT = 'hant';
 // 英文界面(显示层同一套机制:页面字按对照表换成英文,原文逐节点记住;对照表外的字保持原文)。与简繁共用一个存储键、一个开关位。
 export const UI_EN = 'en';
 export const SCRIPT_LS_KEY = 'horosa.ui.script';
+// 本机已采用过的那次「安装器选的界面语言」的编号(device-local,不随备份;登记在 storageKeyRegistry)。
+// 安装器「安装类型」一步选了某种语言 → 桌面壳开机采用、经初始化脚本交来 window.__HOROSA_INSTALLER_SCRIPT_CHOICE(编号);
+// 页面没采用过这个编号就采用一次壳的档,之后在应用里切换照常保留,直到下一次安装另选。
+export const SCRIPT_INSTALLER_CHOICE_LS_KEY = 'horosa.ui.script.installerChoice';
 export const SCRIPT_APPLIED_EVENT = 'horosa:script-applied';
 export const SCRIPT_KEEP_CLASS = 'horosa-script-keep';
 export const SCRIPT_WORD_ATTR = 'data-hant-word';
@@ -1063,15 +1067,25 @@ export function toggleScriptMode(){
 	return setScriptMode(hantShown() ? SCRIPT_HANS : SCRIPT_HANT);
 }
 
-// 开机取档:本地存过就用存的;本机第一次开(还没存过)时用桌面壳按系统语言定下的档并记下 ——
+// 开机取档:安装器这次选过界面语言(壳交来没采用过的选择编号)→ 采用一次壳的档,盖过本地存的;
+// 否则本地存过就用存的;本机第一次开(还没存过)时用桌面壳按系统语言定下的档并记下 ——
 // 壳只在全新安装时按系统首选语言定档(用过本应用的老用户壳给简体,照旧),经初始化脚本交给页面(window.__HOROSA_SHELL_SCRIPT)。
-// 网页版 / 测试没有这个量 = 简体(原样)。
+// 网页版 / 测试没有这两个量 = 简体(原样)。
 export function bootStoredScriptMode(){
 	try{
 		if(typeof window === 'undefined' || !window.localStorage){ return SCRIPT_HANS; }
 		const raw = window.localStorage.getItem(SCRIPT_LS_KEY);
+		const shellMode = window.__HOROSA_SHELL_SCRIPT;
+		const choice = window.__HOROSA_INSTALLER_SCRIPT_CHOICE;
+		if(typeof choice === 'string' && choice
+			&& (shellMode === SCRIPT_HANS || shellMode === SCRIPT_HANT || shellMode === UI_EN)
+			&& window.localStorage.getItem(SCRIPT_INSTALLER_CHOICE_LS_KEY) !== choice){
+			safeLocalStorageSet(SCRIPT_LS_KEY, shellMode);
+			safeLocalStorageSet(SCRIPT_INSTALLER_CHOICE_LS_KEY, choice);
+			return shellMode;
+		}
 		if(raw === null){
-			const fromShell = window.__HOROSA_SHELL_SCRIPT;
+			const fromShell = shellMode;
 			if(fromShell === SCRIPT_HANT || fromShell === UI_EN){
 				safeLocalStorageSet(SCRIPT_LS_KEY, fromShell);
 				return fromShell;

@@ -431,12 +431,18 @@ PYDIST
   local res_dir="${BUILD_ROOT}/installer-resources-$(basename "${output_pkg}" .pkg)"
   mkdir -p "${res_dir}"
   python3 "${INSTALLER_ROOT}/scripts/render_installer_resources.py" --out "${res_dir}" --config "${RELEASE_CONFIG}" --version "${APP_VERSION}"
+  # 「安装类型」一步的应用界面语言(English / 简体中文 / 繁體中文;装过本应用时另有「保持现在的设置」):
+  # 选了哪种就装对应的无载荷小包,postinstall 在共享目录记下所选语言,App 下次启动采用一次。
+  # 三个小包与组件包放同一目录,分发模板按文件名 ui-language-<语言>.pkg 引用。
+  bash "${INSTALLER_ROOT}/scripts/build_ui_language_pkgs.sh" "$(dirname "${component_pkg}")" "${BUNDLE_ID}" "${APP_VERSION}" "${RELEASE_CONFIG}"
   PRODUCTBUILD_ARGS=(--distribution "${dist_xml}" --resources "${res_dir}" --package-path "$(dirname "${component_pkg}")")
   if [ -n "${APPLE_INSTALLER_IDENTITY}" ]; then
     PRODUCTBUILD_ARGS+=(--sign "${APPLE_INSTALLER_IDENTITY}" --keychain "${APPLE_SIGNING_KEYCHAIN}")
   fi
   PRODUCTBUILD_ARGS+=("${output_pkg}")
   productbuild "${PRODUCTBUILD_ARGS[@]}"
+  # 成品包的界面语言选项当场核一遍(只读包、不安装):默认项 / 只勾一项 / 点选换项 / 三语标题 / 各装各的小包
+  python3 "${INSTALLER_ROOT}/scripts/check_installer_language_choices.py" "${output_pkg}" --app-name "${APP_NAME}" --bundle-id "${BUNDLE_ID}"
 }
 
 build_component_pkg "${OFFLINE_SCRIPTS_RENDERED_DIR}" "${OFFLINE_COMPONENT_PKG}"

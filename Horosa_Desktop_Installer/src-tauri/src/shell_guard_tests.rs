@@ -1102,3 +1102,110 @@ fn shell_pages_get_script_mode_at_window_build_and_on_switch() {
     assert!(set[..set.find("\n}\n").unwrap()].contains("push_shell_script_to_pages(&app);"));
     assert!(include_str!("main.rs").contains("get_shell_script_command,"));
 }
+
+#[test]
+fn installer_ui_language_choice_is_applied_once_per_install() {
+    // 安装器「安装类型」一步选的界面语言:同一次选择只采用一次,之后在应用里切换照常保留;再装一次另选就换过去
+    let base = std::env::temp_dir().join(format!(
+        "horosa-ui-choice-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0)
+    ));
+    let config = base.join("config");
+    let shared = base.join("shared");
+    fs::create_dir_all(&shared).unwrap();
+    let marker = shared.join(INSTALLER_UI_LANGUAGE_FILE);
+    let script_file = config.join(SHELL_SCRIPT_FILE);
+    let read = |p: &Path| fs::read_to_string(p).unwrap_or_default();
+    let me = unsafe { libc::getuid() };
+
+    // 没选(选了「保持现在的设置」或命令行安装):什么都不动
+    assert_eq!(apply_installer_ui_choice(&config, &shared, me), None);
+    assert!(!script_file.exists());
+
+    // 选了 English:写进界面语言记录,交回编号
+    fs::write(&marker, "en\n1734500000-4242\n").unwrap();
+    assert_eq!(
+        apply_installer_ui_choice(&config, &shared, me).as_deref(),
+        Some("1734500000-4242")
+    );
+    assert_eq!(read(&script_file), "en");
+
+    // 之后在应用里换成简体:下次开机不再被安装器的同一次选择盖掉(编号照样交给页面,页面同样只采用一次)
+    fs::write(&script_file, "hans").unwrap();
+    assert_eq!(
+        apply_installer_ui_choice(&config, &shared, me).as_deref(),
+        Some("1734500000-4242")
+    );
+    assert_eq!(read(&script_file), "hans");
+
+    // 再装一次、另选繁體中文:新编号 → 换过去
+    fs::write(&marker, "hant\n1734600000-77\n").unwrap();
+    assert_eq!(
+        apply_installer_ui_choice(&config, &shared, me).as_deref(),
+        Some("1734600000-77")
+    );
+    assert_eq!(read(&script_file), "hant");
+
+    // 别的账户装的(文件主人不是本账户):不采用,也不交编号 —— 各账户照各自的规则
+    fs::write(&script_file, "hant").unwrap();
+    fs::write(&marker, "en\n1734800000-5\n").unwrap();
+    assert_eq!(apply_installer_ui_choice(&config, &shared, me.wrapping_add(1)), None);
+    assert_eq!(read(&script_file), "hant");
+
+    // 读不懂的一律当没选:不认识的档、缺编号、编号带别的字符(会进页面脚本)、编号过长
+    for bad in [
+        "fr\n1-2\n".to_string(),
+        "en\n".to_string(),
+        "en\n\n".to_string(),
+        "en\n1\";alert(1);//\n".to_string(),
+        format!("en\n{}\n", "1".repeat(65)),
+        String::new(),
+    ] {
+        fs::write(&script_file, "hant").unwrap();
+        fs::write(&marker, &bad).unwrap();
+        assert_eq!(apply_installer_ui_choice(&config, &shared, me), None, "{bad:?}");
+        assert_eq!(read(&script_file), "hant", "{bad:?}");
+    }
+    let _ = fs::remove_dir_all(&base);
+
+    // 编号经初始化脚本交给页面(没有选择时初始化脚本与原来逐字相同)
+    let _one_at_a_time = script_switch_lock();
+    let was = shell_script();
+    set_shell_script(ShellScript::En);
+    set_installer_ui_choice_id(Some("1734500000-4242".to_string()));
+    assert_eq!(
+        shell_script_init_script(),
+        r#"window.__HOROSA_SHELL_SCRIPT = "en"; window.__HOROSA_INSTALLER_SCRIPT_CHOICE = "1734500000-4242";"#
+    );
+    set_installer_ui_choice_id(None);
+    assert_eq!(
+        shell_script_init_script(),
+        r#"window.__HOROSA_SHELL_SCRIPT = "en";"#
+    );
+    set_shell_script(was);
+
+    // 开机顺序:先采用安装器的选择(写进记录),再读记录;共享目录与安装器小包写的是同一个文件、同一套档名
+    let text = include_str!("shell_text.rs");
+    let load = &text[text
+        .find("pub(crate) fn load_persisted_shell_script(")
+        .unwrap()..];
+    let load = &load[..load.find("\n}\n").unwrap()];
+    assert!(load.contains("libc::getuid()"));
+    assert!(
+        load.find("apply_installer_ui_choice(").unwrap()
+            < load.find("fs::read_to_string(p)").unwrap()
+    );
+    assert!(load.contains("&shared_assets_root(),"));
+    let post = include_str!("../../installer-scripts/ui-language-postinstall.template");
+    assert!(post.contains(&format!("/{INSTALLER_UI_LANGUAGE_FILE}\"")));
+    // 命令行安装不写;文件交给控制台账户(没人登录 / 是 root 就不写)
+    assert!(post.contains("COMMAND_LINE_INSTALL"));
+    assert!(post.contains("/usr/sbin/chown \"${console_uid}\""));
+    assert!(post.contains("/Users/Shared/__SHARED_ROOT_NAME__"));
+    let pkgs = include_str!("../../scripts/build_ui_language_pkgs.sh");
+    assert!(pkgs.contains("for PAIR in en:en zh-Hans:hans zh-Hant:hant; do"));
+}

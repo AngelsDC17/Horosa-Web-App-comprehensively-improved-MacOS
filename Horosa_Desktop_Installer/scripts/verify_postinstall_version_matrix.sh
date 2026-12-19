@@ -38,7 +38,8 @@ trap 'hx_on_exit cleanup' EXIT
 
 echo "[matrix] expanding ${PKG} …"
 /usr/sbin/pkgutil --expand-full "${PKG}" "${WORK}/expanded"
-RENDERED="$(/usr/bin/find "${WORK}/expanded" -maxdepth 3 -type f -path '*Scripts/postinstall' | head -n 1)"
+# 只认主组件包的 postinstall(界面语言的 ui-language-*.pkg 小包另带 postinstall,不是本测试台的对象)
+RENDERED="$(/usr/bin/find "${WORK}/expanded" -maxdepth 3 -type f -path '*Scripts/postinstall' -not -path '*/ui-language-*' | head -n 1)"
 [ -n "${RENDERED}" ] || { echo "matrix ERROR: 展开包内找不到 Scripts/postinstall" >&2; exit 1; }
 SCRIPTS_DIR="$(dirname "${RENDERED}")"
 APP_IN_PAYLOAD="$(/usr/bin/find "${WORK}/expanded" -maxdepth 4 -type d -name '*.app' | head -n 1)"

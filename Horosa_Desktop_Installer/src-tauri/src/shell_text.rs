@@ -7,7 +7,7 @@
 use super::*;
 
 const SHELL_STRINGS_JSON: &str = include_str!("../shell_strings.json");
-const SHELL_SCRIPT_FILE: &str = "shell_script";
+pub(crate) const SHELL_SCRIPT_FILE: &str = "shell_script";
 
 #[derive(Debug, Clone, Deserialize)]
 struct ShellString {
@@ -186,11 +186,79 @@ fn shell_script_path(app: &AppHandle) -> Option<PathBuf> {
         .map(|d| d.join(SHELL_SCRIPT_FILE))
 }
 
-/// 开机时读上次记下的档(菜单在首帧前就按这一档建)。没有记录时:
+/// 安装器「安装类型」一步选的应用界面语言:在图形安装器里选了某种语言时,安装器的小包在共享目录写下
+/// 「档(hans / hant / en)+ 换行 + 一次性编号」,文件交给当时坐在屏幕前装的那个账户;
+/// 选「保持现在的设置」、命令行安装、没人登录时都不写。只有这个文件的主人采用它 —— 别的账户各照各的。
+pub(crate) const INSTALLER_UI_LANGUAGE_FILE: &str = "installer-ui-language.txt";
+/// 本机已采用过的那次安装器选择的编号(在应用配置目录;同一编号只采用一次)
+const INSTALLER_UI_LANGUAGE_APPLIED_FILE: &str = "installer_ui_language_applied";
+
+/// 此次开机看到的安装器选择编号(交给页面:页面没采用过这个编号就采用一次壳当前的档)
+static INSTALLER_UI_CHOICE_ID: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+pub(crate) fn installer_ui_choice_id() -> Option<String> {
+    INSTALLER_UI_CHOICE_ID.lock().ok().and_then(|g| g.clone())
+}
+
+pub(crate) fn set_installer_ui_choice_id(id: Option<String>) {
+    if let Ok(mut g) = INSTALLER_UI_CHOICE_ID.lock() {
+        *g = id;
+    }
+}
+
+/// 解析安装器写下的选择:第一行档、第二行编号(只收字母数字与连字符,1..=64 字,原样交给页面脚本)
+pub(crate) fn parse_installer_ui_choice(text: &str) -> Option<(ShellScript, String)> {
+    let mut lines = text.lines().map(str::trim);
+    let script = ShellScript::parse(lines.next()?)?;
+    let id = lines.next()?;
+    let ok = !id.is_empty()
+        && id.len() <= 64
+        && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    ok.then(|| (script, id.to_string()))
+}
+
+/// 采用安装器选的界面语言(每次安装的选择只采用一次):共享目录里有选择、文件的主人是本账户(`uid`)、
+/// 且编号与本账户已采用过的不同 → 把档写进界面语言记录、记下编号。之后在应用里切换语言照常保留,直到下一次安装另选。
+/// 返回选择编号(新采用或早已采用过都回);没有选择、不是本账户装的、读不懂 → None,一切照旧。
+pub(crate) fn apply_installer_ui_choice(
+    config_dir: &Path,
+    shared_root: &Path,
+    uid: u32,
+) -> Option<String> {
+    use std::os::unix::fs::MetadataExt;
+    let marker = shared_root.join(INSTALLER_UI_LANGUAGE_FILE);
+    if fs::metadata(&marker).ok()?.uid() != uid {
+        return None;
+    }
+    let text = fs::read_to_string(&marker).ok()?;
+    let (script, id) = parse_installer_ui_choice(&text)?;
+    let applied_path = config_dir.join(INSTALLER_UI_LANGUAGE_APPLIED_FILE);
+    let applied = fs::read_to_string(&applied_path).unwrap_or_default();
+    if applied.trim() != id {
+        let _ = fs::create_dir_all(config_dir);
+        if fs::write(config_dir.join(SHELL_SCRIPT_FILE), script.as_str()).is_err() {
+            return None;
+        }
+        let _ = fs::write(&applied_path, &id);
+    }
+    Some(id)
+}
+
+/// 开机时读上次记下的档(菜单在首帧前就按这一档建)。先看安装器这次有没有选界面语言(见
+/// `apply_installer_ui_choice`;选了就以它为准,只采用一次)。没有记录时:
 /// - 这台 Mac 上用过本应用(有旧数据)→ 简体:老用户照旧,不因更新换了语言;
 /// - 全新安装 → 跟系统首选语言(见 `script_for_languages`),并记下这一档。
-///   页面开机时本地没存过显示语言,就用壳经初始化脚本交过去的这一档(`window.__HOROSA_SHELL_SCRIPT`)。
+///   页面开机时本地没存过显示语言,就用壳经初始化脚本交过去的这一档(`window.__HOROSA_SHELL_SCRIPT`);
+///   安装器选过语言时还交选择编号(`window.__HOROSA_INSTALLER_SCRIPT_CHOICE`),页面没采用过这个编号就采用一次壳的档。
 pub(crate) fn load_persisted_shell_script(app: &AppHandle) {
+    if let Ok(config_dir) = app.path().app_config_dir() {
+        let uid = unsafe { libc::getuid() };
+        set_installer_ui_choice_id(apply_installer_ui_choice(
+            &config_dir,
+            &shared_assets_root(),
+            uid,
+        ));
+    }
     let path = shell_script_path(app);
     if let Some(script) = path
         .as_ref()
@@ -305,10 +373,15 @@ fn shell_script_mode_str() -> &'static str {
 /// 壳自带三页(启动器 / 偏好设置 / 诊断中心)不在主应用里,由 `web/shell_script.js` 就地换成当前档:
 /// 建窗时经初始化脚本把当前档交给页面(首帧前就知道,免得先闪简体)
 pub(crate) fn shell_script_init_script() -> String {
-    format!(
+    let mut js = format!(
         "window.__HOROSA_SHELL_SCRIPT = {:?};",
         shell_script_mode_str()
-    )
+    );
+    // 安装器选过界面语言:交选择编号,主应用页面没采用过这个编号就采用一次上面的档(编号只含字母数字与连字符)
+    if let Some(id) = installer_ui_choice_id() {
+        js.push_str(&format!(" window.__HOROSA_INSTALLER_SCRIPT_CHOICE = {id:?};"));
+    }
+    js
 }
 
 /// 页面载入后再确认一次档位(建窗注入的档在页面重新载入时可能已过时)

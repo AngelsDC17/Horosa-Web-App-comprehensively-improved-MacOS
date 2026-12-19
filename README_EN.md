@@ -59,6 +59,7 @@ This repository is the macOS delivery of that app: the application source, the s
 
 Horosa runs in Simplified Chinese, Traditional Chinese or English. Pick one under **Settings** in the page header; it applies at once and is remembered.
 
+- **Choose at install time**: the installer's Installation Type step offers English, 简体中文 (Simplified Chinese) or 繁體中文 (Traditional Chinese), and the app opens in that language from the first launch (updates keep your current setting by default). The installer's own pages follow your system language.
 - **The whole app switches**: buttons, explanations, chart labels, the right-hand tabs and the help manual, as well as the system menu bar, system dialogs, and the launch, Preferences and Diagnostics windows.
 - **Terms follow the English literature**: each art uses the names found in its English-language books and scholarship (for example, the eight Gates of Qimen and Taiyi, and the Four Prognostications of Liuren), with one term per concept within an art. The help manual includes a Chinese–English glossary.
 - **Sources stay in the original**: quotations from the classics, historical entries and personal names are shown as written; the seals of named masters keep their characters.

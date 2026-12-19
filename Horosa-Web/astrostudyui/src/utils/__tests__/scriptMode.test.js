@@ -1,6 +1,6 @@
 // 界面简繁 · 显示层引擎:只改看到的字、原文逐节点记住、切回简体逐字复原;不碰输入 / 可编辑区 / 代码块
 import {
-	SCRIPT_HANS, SCRIPT_HANT, SCRIPT_LS_KEY, SCRIPT_APPLIED_EVENT,
+	SCRIPT_HANS, SCRIPT_HANT, SCRIPT_LS_KEY, SCRIPT_INSTALLER_CHOICE_LS_KEY, SCRIPT_APPLIED_EVENT,
 	applyScriptMode, setScriptMode, currentScriptMode, getStoredScriptMode, readOriginalText,
 	bootScriptMode, bootStoredScriptMode, prebootScriptMode, targetScriptMode, withOriginalScript, scriptMatchKey, matchesUserQuery, scriptFilterBy,
 	subscribeScriptMode, scriptWordAttrs, attachScriptDocument,
@@ -514,6 +514,40 @@ describe('开机 / 失败路径 / 跨窗口', () => {
 			expect(bootStoredScriptMode()).toBe(SCRIPT_HANS);
 		}finally{
 			delete window.__HOROSA_SHELL_SCRIPT;
+		}
+	});
+	it('安装器选的界面语言:同一次选择只采用一次(盖过页面存的),之后在应用里切换照常保留;再装一次另选就换过去', () => {
+		try{
+			window.localStorage.setItem(SCRIPT_LS_KEY, SCRIPT_HANS);                 // 老用户,页面存的是简体
+			window.__HOROSA_SHELL_SCRIPT = 'en';                                    // 安装时选了 English,壳已采用
+			window.__HOROSA_INSTALLER_SCRIPT_CHOICE = '1734500000-4242';
+			expect(bootStoredScriptMode()).toBe('en');
+			expect(window.localStorage.getItem(SCRIPT_LS_KEY)).toBe('en');
+			expect(window.localStorage.getItem(SCRIPT_INSTALLER_CHOICE_LS_KEY)).toBe('1734500000-4242');
+			expect(bootStoredScriptMode()).toBe('en');                              // 开机两处各调一次:结果一致
+			window.localStorage.setItem(SCRIPT_LS_KEY, SCRIPT_HANT);                 // 之后在应用里换成繁体
+			window.__HOROSA_SHELL_SCRIPT = SCRIPT_HANT;                             // (壳也跟着记下繁体)
+			expect(bootStoredScriptMode()).toBe(SCRIPT_HANT);                       // 同一次选择不再盖
+			window.__HOROSA_SHELL_SCRIPT = 'en';                                    // 壳给的档与页面不一致时也不盖
+			expect(bootStoredScriptMode()).toBe(SCRIPT_HANT);
+			window.__HOROSA_SHELL_SCRIPT = SCRIPT_HANS;                             // 再装一次、另选简体中文
+			window.__HOROSA_INSTALLER_SCRIPT_CHOICE = '1734600000-77';
+			expect(bootStoredScriptMode()).toBe(SCRIPT_HANS);
+			expect(window.localStorage.getItem(SCRIPT_LS_KEY)).toBe(SCRIPT_HANS);
+			window.localStorage.setItem(SCRIPT_LS_KEY, 'en');
+			window.__HOROSA_SHELL_SCRIPT = 'fr';                                    // 壳给的档不认得:不采用、不记编号
+			window.__HOROSA_INSTALLER_SCRIPT_CHOICE = '1734700000-1';
+			expect(bootStoredScriptMode()).toBe('en');
+			expect(window.localStorage.getItem(SCRIPT_INSTALLER_CHOICE_LS_KEY)).toBe('1734600000-77');
+			window.__HOROSA_SHELL_SCRIPT = SCRIPT_HANT;                             // 编号是空串 / 不是字符串:当没选
+			window.__HOROSA_INSTALLER_SCRIPT_CHOICE = '';
+			expect(bootStoredScriptMode()).toBe('en');
+			window.__HOROSA_INSTALLER_SCRIPT_CHOICE = 42;
+			expect(bootStoredScriptMode()).toBe('en');
+		}finally{
+			delete window.__HOROSA_SHELL_SCRIPT;
+			delete window.__HOROSA_INSTALLER_SCRIPT_CHOICE;
+			window.localStorage.clear();
 		}
 	});
 	it('报给桌面壳的档:转换器还在加载时报要去的档(不先报简体),加载完 / 失败报实际档', async () => {

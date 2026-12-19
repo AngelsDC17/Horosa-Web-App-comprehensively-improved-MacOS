@@ -35,6 +35,10 @@ describe('安装器多语言文案', ()=>{
 		expect(ids.filter((k)=>holes(table[k].en) !== holes(table[k].hans) || holes(table[k].hant) !== holes(table[k].hans))).toEqual([]);
 		// 安装器「装不了」提示四条必须在(Distribution 的 installation-check 按键查)
 		expect(['check.arch.title', 'check.arch.message', 'check.os.title', 'check.os.message'].filter((k)=>!table[k])).toEqual([]);
+		// 「安装类型」一步的界面语言选项四条必须在;{lang}(语言本名,不翻译)只许用在选项标题里
+		expect(['choice.ui.title', 'choice.ui.desc', 'choice.ui.keep.title', 'choice.ui.keep.desc'].filter((k)=>!table[k])).toEqual([]);
+		expect(ids.filter((k)=>k !== 'choice.ui.title' && /\{lang\}/.test(table[k].hans))).toEqual([]);
+		expect(/\{lang\}/.test(table['choice.ui.title'].hans)).toBe(true);
 	});
 
 	it('🔴 繁体许可协议 = 页面转换器对中文许可协议的转换结果(许可协议单源 docs/legal)', ()=>{

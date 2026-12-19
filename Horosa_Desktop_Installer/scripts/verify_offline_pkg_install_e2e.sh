@@ -36,7 +36,8 @@ trap 'hx_on_exit cleanup' EXIT
 echo "[pkg-e2e] expanding ${PKG} …"
 /usr/sbin/pkgutil --expand-full "${PKG}" "${WORK}/expanded"
 
-POSTINSTALL="$(/usr/bin/find "${WORK}/expanded" -maxdepth 3 -type f -path '*Scripts/postinstall' | head -n 1)"
+# 只认主组件包的 postinstall:成品包里另有界面语言的三个无载荷小包(ui-language-*.pkg),各带一段 postinstall
+POSTINSTALL="$(/usr/bin/find "${WORK}/expanded" -maxdepth 3 -type f -path '*Scripts/postinstall' -not -path '*/ui-language-*' | head -n 1)"
 [ -n "${POSTINSTALL}" ] || { echo "e2e ERROR: 展开包内找不到 Scripts/postinstall" >&2; exit 1; }
 PKG_SCRIPTS_DIR="$(dirname "${POSTINSTALL}")"
 

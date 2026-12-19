@@ -2,8 +2,8 @@
 """生成 macOS 安装器(.pkg)的多语言资源目录,交给 productbuild --resources。
 
 安装器按系统语言挑一套 .lproj:en / zh-Hans / zh-Hant(繁体含港澳台);系统是别的语言时用英文。每套含
-  Localizable.strings  安装器标题与「装不了」提示(Distribution 里按键查)
-  welcome.html         欢迎页:装的是什么、系统要求、装到哪、只从官方渠道下载
+  Localizable.strings  安装器标题、「装不了」提示、「安装类型」一步的界面语言选项(Distribution 里按键查)
+  welcome.html         欢迎页:装的是什么、系统要求、装到哪、在哪一步选界面语言、只从官方渠道下载
   license.html         许可页:《最终用户许可协议与服务条款》全文(docs/legal 单源;繁体由页面转换器生成后入库)
   conclusion.html      结束页:怎么打开、界面语言、帮助与反馈、怎么卸载
 
@@ -44,7 +44,11 @@ STRINGS_KEYS = (
     ('CHECK_OS_TITLE', 'check.os.title'),
     ('CHECK_OS_MESSAGE', 'check.os.message'),
 )
-PLACEHOLDERS = ('app', 'version', 'shared', 'releases', 'issues', 'finder')
+PLACEHOLDERS = ('app', 'version', 'shared', 'releases', 'issues', 'finder', 'lang')
+# 「安装类型」一步的界面语言选项:Distribution 的 choice 按这些键取标题 / 说明。语言名用各自的本名(不翻译,
+# 与应用顶栏「设置」里的写法一致);INSTALLER_UI_LANGUAGE = 这套 .lproj 的目录名,新装时默认勾安装器此刻的语言。
+UI_LANGUAGE_CHOICES = (('CHOICE_UI_EN', 'English'), ('CHOICE_UI_HANS', '简体中文'), ('CHOICE_UI_HANT', '繁體中文'))
+CHOICE_KEYS = tuple(k for k, _ in UI_LANGUAGE_CHOICES) + ('CHOICE_UI_KEEP',)
 
 CSS = """
 :root { color-scheme: light dark; }
@@ -192,16 +196,26 @@ def render(out_dir, config_path, version):
             fail(f'release_config 缺 {name_key}(安装器 {lang_dir} 的应用名)')
         # finder = 访达 / 聚焦搜索里看到的名字(应用包名 = 简体 appName,不随安装器语言变)
         values = {'app': app, 'version': version, 'shared': shared, 'finder': config['appName'],
-                  'releases': f'{base_url}/releases', 'issues': f'{base_url}/issues'}
+                  'releases': f'{base_url}/releases', 'issues': f'{base_url}/issues', 'lang': '{lang}'}
         t = {}
         for k in ids:
             text = table[k].get(col)
             if not text:
                 fail(f'{k} 缺 {col} 一栏')
             t[k] = fill(text, values)
+        if '{lang}' not in t['choice.ui.title']:
+            fail(f'choice.ui.title 的 {col} 一栏缺 {{lang}}')
+        choice_pairs = []
+        for key, endonym in UI_LANGUAGE_CHOICES:
+            choice_pairs += [(key, t['choice.ui.title'].replace('{lang}', endonym)), (key + '_DESC', t['choice.ui.desc'])]
+        choice_pairs += [('CHOICE_UI_KEEP', t['choice.ui.keep.title']), ('CHOICE_UI_KEEP_DESC', t['choice.ui.keep.desc'])]
+        leftover = [k for k in ids if k != 'choice.ui.title' and '{lang}' in t[k]]
+        if leftover:
+            fail(f'{{lang}} 只能用在 choice.ui.title:{leftover}')
         lproj = os.path.join(out_dir, f'{lang_dir}.lproj')
         os.makedirs(lproj, exist_ok=True)
-        pairs = [('INSTALLER_TITLE', app)] + [(key, t[sid]) for key, sid in STRINGS_KEYS]
+        pairs = ([('INSTALLER_TITLE', app), ('INSTALLER_UI_LANGUAGE', lang_dir)]
+                 + [(key, t[sid]) for key, sid in STRINGS_KEYS] + choice_pairs)
         with open(os.path.join(lproj, 'Localizable.strings'), 'w', encoding='utf-8') as fh:
             fh.write(strings_file(pairs))
 
@@ -214,6 +228,7 @@ def render(out_dir, config_path, version):
             '<ul>' + ''.join(li(s) for s in ('welcome.req.chip', 'welcome.req.os', 'welcome.req.disk')) + '</ul>',
             f'<h2>{esc(t["welcome.what.heading"])}</h2>',
             '<ul>' + ''.join(li(s) for s in ('welcome.what.app', 'welcome.what.runtime', 'welcome.what.data')) + '</ul>',
+            f'<p>{esc(t["welcome.lang"])}</p>',
             f'<p>{esc(t["welcome.official"])}</p>',
         ])
         conclusion = '\n'.join([
@@ -249,7 +264,8 @@ def self_check(out_dir):
             if name.endswith('.html') and ('**' in text or re.search(r'^#{1,4} ', text, re.M)):
                 problems.append(f'{lang_dir}/{name}: Markdown 记号没转成 HTML')
             if name == 'Localizable.strings':
-                for key in ['INSTALLER_TITLE'] + [k for k, _ in STRINGS_KEYS]:
+                for key in (['INSTALLER_TITLE', 'INSTALLER_UI_LANGUAGE'] + [k for k, _ in STRINGS_KEYS]
+                            + [k for c in CHOICE_KEYS for k in (c, c + '_DESC')]):
                     if f'"{key}" = "' not in text:
                         problems.append(f'{lang_dir}: Localizable.strings 缺 {key}')
     zh = open(os.path.join(out_dir, 'zh-Hans.lproj', 'welcome.html'), encoding='utf-8').read()

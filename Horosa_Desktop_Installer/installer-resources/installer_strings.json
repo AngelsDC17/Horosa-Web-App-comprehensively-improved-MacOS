@@ -1,5 +1,5 @@
 {
-	"_note": "macOS 安装器(.pkg)界面文案单源(id → 简体 / 繁体 / 英文)。scripts/render_installer_resources.py 据此生成 en / zh-Hans / zh-Hant 三套 .lproj(欢迎页 / 许可页 / 结束页 / Localizable.strings),安装器按系统语言挑一套,其他语言用英文。繁体一栏须与页面显示层转换器的结果逐字一致(前端 jest installerStrings.test.js 比对;改了简体后跑一次 UPDATE_INSTALLER_STRINGS=1 重写繁体一栏,人看一眼再提交)。{app} 一类是占位符,三栏必须相同(英文里次序可换):app 应用名 / version 版本 / shared 本机组件目录名 / releases 官方发布页 / issues 问题反馈页。",
+	"_note": "macOS 安装器(.pkg)界面文案单源(id → 简体 / 繁体 / 英文)。scripts/render_installer_resources.py 据此生成 en / zh-Hans / zh-Hant 三套 .lproj(欢迎页 / 许可页 / 结束页 / Localizable.strings),安装器按系统语言挑一套,其他语言用英文。繁体一栏须与页面显示层转换器的结果逐字一致(前端 jest installerStrings.test.js 比对;改了简体后跑一次 UPDATE_INSTALLER_STRINGS=1 重写繁体一栏,人看一眼再提交)。{app} 一类是占位符,三栏必须相同(英文里次序可换):app 应用名 / version 版本 / shared 本机组件目录名 / releases 官方发布页 / issues 问题反馈页 / lang 界面语言选项的语言名(English / 简体中文 / 繁體中文,不翻译,只用在 choice.ui.title)。",
 	"check.arch.title": {
 		"hans": "需要 Apple Silicon 芯片",
 		"hant": "需要 Apple Silicon 芯片",
@@ -70,10 +70,35 @@
 		"hant": "你的命盤、事盤與設置只存在這臺 Mac 上。裝過舊版的會直接升級,原有資料保留。",
 		"en": "Your charts and settings stay on this Mac. If an earlier version is installed, it is upgraded and your data is kept."
 	},
+	"welcome.lang": {
+		"hans": "应用界面语言:在「安装类型」一步选英文、简体中文或繁体中文,装好后第一次打开就用它。",
+		"hant": "應用界面語言:在「安裝類型」一步選英文、簡體中文或繁體中文,裝好後第一次打開就用它。",
+		"en": "App language: choose English, Simplified Chinese or Traditional Chinese in the Installation Type step; the app opens in it from the first launch."
+	},
 	"welcome.official": {
 		"hans": "请只从官方发布页下载{app}:{releases}",
 		"hant": "請只從官方發佈頁下載{app}:{releases}",
 		"en": "Download {app} only from the official release page: {releases}"
+	},
+	"choice.ui.title": {
+		"hans": "应用界面语言:{lang}",
+		"hant": "應用界面語言:{lang}",
+		"en": "App language: {lang}"
+	},
+	"choice.ui.desc": {
+		"hans": "装好后第一次打开,{app}的菜单、窗口和所有页面都用这种语言(只对正在安装的这个账户)。只能选一种,点另一种就换过去;之后也可随时在顶栏「设置」里切换。",
+		"hant": "裝好後第一次打開,{app}的菜單、窗口和所有頁面都用這種語言(只對正在安裝的這個賬戶)。只能選一種,點另一種就換過去;之後也可隨時在頂欄「設置」裡切換。",
+		"en": "After installation, {app} opens with its menus, windows and every page in this language (for the account doing this installation). Only one language can be chosen: click another to switch. You can change it at any time later from Settings in the top bar."
+	},
+	"choice.ui.keep.title": {
+		"hans": "应用界面语言:保持现在的设置",
+		"hant": "應用界面語言:保持現在的設置",
+		"en": "App language: keep current setting"
+	},
+	"choice.ui.keep.desc": {
+		"hans": "这台 Mac 上装过{app}:装好后界面语言保持原来的设置。想换的话,改选下面的一种语言,装好后下次打开就换过去。",
+		"hant": "這臺 Mac 上裝過{app}:裝好後界面語言保持原來的設置。想換的話,改選下面的一種語言,裝好後下次打開就換過去。",
+		"en": "{app} has been installed on this Mac before: it keeps its current language after this installation. To change it, pick a language below and the app switches on its next launch."
 	},
 	"conclusion.heading": {
 		"hans": "{app}已装好",
@@ -86,9 +111,9 @@
 		"en": "Open it from the Applications folder, where it is listed as “{finder}”, or find it with Spotlight. The first launch takes a little longer while the local services start."
 	},
 	"conclusion.lang": {
-		"hans": "新装后第一次打开时,界面语言跟随系统:系统是中文就显示中文,其他语言显示英文;更新安装保留原来的设置。之后可随时在顶栏「设置」里切换中文、繁体或 English。",
-		"hant": "新裝後第一次打開時,界面語言跟隨系統:系統是中文就顯示中文,其他語言顯示英文;更新安裝保留原來的設置。之後可隨時在頂欄「設置」裡切換中文、繁體或 English。",
-		"en": "After a new installation, the first launch follows your system language: Chinese on a Chinese system, English otherwise. Updates keep your existing setting. You can switch between Chinese, Traditional Chinese and English at any time from Settings in the top bar."
+		"hans": "{app}按你在「安装类型」一步选的语言打开;选了「保持现在的设置」的更新安装,沿用原来的语言。之后可随时在顶栏「设置」里切换简体、繁体或 English。",
+		"hant": "{app}按你在「安裝類型」一步選的語言打開;選了「保持現在的設置」的更新安裝,沿用原來的語言。之後可隨時在頂欄「設置」裡切換簡體、繁體或 English。",
+		"en": "{app} opens in the language you chose in the Installation Type step; if you kept the current setting, the update keeps your existing language. You can switch between Simplified Chinese, Traditional Chinese and English at any time from Settings in the top bar."
 	},
 	"conclusion.help": {
 		"hans": "使用说明在应用内的「帮助」里。遇到问题请到这里反馈:{issues}",

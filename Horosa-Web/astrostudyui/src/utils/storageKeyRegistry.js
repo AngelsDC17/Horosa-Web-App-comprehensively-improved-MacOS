@@ -212,6 +212,7 @@ export const STORAGE_KEY_REGISTRY = [
 	{ key: 'horosa.sidebar.collapse.v1', kind: 'settings', backup: true, format: 'json', label: '侧栏折叠' },
 	{ key: 'horosa.ui.lightFlavor', kind: 'settings', backup: true, format: 'text', label: '浅色主题风味' },
 	{ key: 'horosa.ui.script', kind: 'settings', backup: true, format: 'text', label: '界面文字(简体 / 繁体 / 英文)' },
+	{ key: 'horosa.ui.script.installerChoice', kind: 'device-local', backup: false, label: '本机已采用过的那次「安装器选的界面语言」编号(同一次选择只采用一次;跟这台 Mac 的安装走,不随备份)' },
 	{ key: 'horosa.ui.skipDeleteConfirm.v1', kind: 'settings', backup: true, format: 'text', label: '删除确认跳过偏好' },
 	{ key: 'horosa.reminders.enabled.v1', kind: 'settings', backup: true, format: 'text', label: '生日/整寿提醒开关(默认关,用户主动开启)' },
 	{ key: 'globalSetup', kind: 'settings', backup: true, format: 'json', label: '全局设置' },
