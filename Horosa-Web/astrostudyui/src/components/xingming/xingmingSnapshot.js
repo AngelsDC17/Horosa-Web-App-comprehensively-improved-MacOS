@@ -1,26 +1,27 @@
-// 姓名学:页面设置 / 随命盘记录存的逐字选择 / AI 快照正文 —— 页面、AI 挂载无头重算、AI 导出同一份。
+// 姓名学:页面设置 / 随命盘记录存的逐字选择 / 姓名事盘的内容 / AI 快照正文 —— 页面、AI 挂载无头重算、AI 导出同一份。
 // 随命盘记录存的是 record.xingming = { split, trad, overrides, candidates }(只存用户亲手选的;命盘的姓名与性别本身只读)。
+// 存成事盘(类型「姓名」)的是 payload = { name, split, gender, trad, overrides, candidates, options, snapshot }(见 xingmingCasePayload)。
 import { definePageSettings } from '../../utils/pageSettingsStore';
 import { analyzeName, splitFullName, hanOnly, foreignLetters, GE_KEYS, GE_LABEL, GRADE_LABEL, isCompoundSurname, wxYinYangLabel } from './core/xingmingEngine';
 import { SHULI_SOURCE } from './data/shuli81';
 import { SANCAI_SOURCE } from './data/sancai';
 import { shuliDetailParts, reminderLines } from './core/xingmingText';
 
+// 右栏按要做的事分页:解读(五格数理与三才)/ 比名(候选并排)/ 起名(按笔画找四格全吉的名)/ 依据
 export const XINGMING_TABS = [
-	{ key: 'shuli', label: '数理' },
-	{ key: 'sancai', label: '三才' },
+	{ key: 'jiedu', label: '解读' },
 	{ key: 'biming', label: '比名' },
-	{ key: 'xuanming', label: '选名' },
+	{ key: 'qiming', label: '起名' },
 	{ key: 'yiju', label: '依据' },
 ];
 
 // 排盘设置跨会话保留(口径与显示);姓名、逐字的选择是每个人的输入,不在这里
 export const XINGMING_PAGE_SETTINGS = definePageSettings('horosa.xingming.settings.v1', {
-	tab: { label: '页签', def: 'shuli', oneOf: XINGMING_TABS.map((t)=>t.key) },
+	tab: { label: '页签', def: 'jiedu', oneOf: XINGMING_TABS.map((t)=>t.key) },
 	surnameMode: { label: '复姓识别', def: 'auto', oneOf: ['auto', 'single'] },
 	detail: { label: '释义', def: 'brief', oneOf: ['brief', 'full'] },
-	pickLen: { label: '选名字数', def: 2, oneOf: [1, 2] },
-	pickSancai: { label: '选名三才', def: 'any', oneOf: ['any', 'noXiong'] },
+	pickLen: { label: '起名字数', def: 2, oneOf: [1, 2] },
+	pickSancai: { label: '起名三才', def: 'any', oneOf: ['any', 'noXiong'] },
 });
 
 export const XINGMING_SECTIONS = ['姓名与笔画', '五格', '八十一数理', '三才', '提醒', '候选比较'];
@@ -95,6 +96,63 @@ export function xingmingInputFromRecord(rec, settings = {}){
 		...parts, gender: genderOf(r.gender), fullName: nameFromText(r.name),
 		trad: saved.trad || {}, overrides: saved.overrides || {}, candidates: saved.candidates || [], split: saved.split,
 	};
+}
+
+// ── 姓名事盘 ──
+// 存的是输入原样(整名照打的写法,夹着假名也照存 —— 载回来页面如实说「本页不算」)与亲手做的选择;
+// 选择只留名里还有的字(改过名的旧选择不带进去)。性别:male / female / ''(未定)
+export const XINGMING_NAME_MAX = 16;
+const GENDERS = ['male', 'female', ''];
+export function pruneChoices(x, surname, given){
+	const have = { s: new Set(Array.from(hanOnly(surname))), g: new Set(Array.from(hanOnly(given))) };
+	const keep = (m)=>{
+		const out = {};
+		Object.keys(m || {}).forEach((k)=>{ if(have[k.slice(0, 1)] && have[k.slice(0, 1)].has(k.slice(2))){ out[k] = m[k]; } });
+		return out;
+	};
+	return { trad: keep(x.trad), overrides: keep(x.overrides) };
+}
+export function normalizeXingmingCasePayload(p){
+	const src = p && typeof p === 'object' && !Array.isArray(p) ? p : {};
+	const x = normalizeXingmingRecord(src);
+	const opts = src.options && typeof src.options === 'object' ? src.options : {};
+	return {
+		name: typeof src.name === 'string' ? Array.from(src.name).slice(0, XINGMING_NAME_MAX).join('') : '',
+		split: x.split,
+		gender: GENDERS.indexOf(src.gender) >= 0 ? src.gender : '',
+		trad: x.trad || {}, overrides: x.overrides || {}, candidates: x.candidates || [],
+		options: {
+			surnameMode: opts.surnameMode === 'single' ? 'single' : 'auto',
+			detail: opts.detail === 'full' ? 'full' : 'brief',
+		},
+	};
+}
+// 事盘内容 → 引擎输入(复姓识别、释义详略按存下那一刻的口径;挂载时可由记录上的挂载设置盖过)
+export function xingmingInputFromCase(payload, settings){
+	const p = normalizeXingmingCasePayload(payload);
+	const surnameMode = settings && settings.surnameMode ? settings.surnameMode : p.options.surnameMode;
+	const parts = splitName(p.name, { split: p.split, surnameMode });
+	return { ...parts, gender: p.gender, fullName: nameFromText(p.name), trad: p.trad, overrides: p.overrides, candidates: p.candidates, split: p.split };
+}
+// 页面现在的输入 → 存进事盘的内容(含 AI 读的快照正文)
+export function xingmingCasePayload({ name, split, gender, trad, overrides, candidates }, settings = {}){
+	const parts = splitName(name, { split, surnameMode: settings.surnameMode });
+	const kept = pruneChoices({ trad, overrides }, parts.surname, parts.given);
+	const body = normalizeXingmingCasePayload({ name, split, gender, trad: kept.trad, overrides: kept.overrides, candidates, options: settings });
+	const out = { ...body };
+	if(out.split === undefined){ delete out.split; }
+	out.snapshot = buildXingmingSnapshotText(xingmingInputFromCase(body), body.options);
+	return out;
+}
+// 两份内容是否一样(不比快照正文与存的时间;复姓识别 / 释义详略要比 —— 快照正文按它写):随改随存时没变就不写
+export function sameXingmingCase(a, b){
+	const pick = (p)=>{ const n = normalizeXingmingCasePayload(p); return JSON.stringify([n.name, n.split || 0, n.gender, n.trad, n.overrides, n.candidates, n.options.surnameMode, n.options.detail]); };
+	return pick(a) === pick(b);
+}
+export function buildXingmingSnapshotForCase(payload, settings){
+	const p = normalizeXingmingCasePayload(payload);
+	const opts = { ...p.options, ...(settings || {}) };
+	return buildXingmingSnapshotText(xingmingInputFromCase(p, opts), opts);
 }
 
 export const gradeLabel = (g)=>GRADE_LABEL[g] || g;

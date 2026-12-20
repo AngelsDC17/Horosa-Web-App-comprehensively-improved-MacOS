@@ -373,6 +373,8 @@ export const ANALYSIS_CASE_TECHNIQUES = [
 	'lingqi',
 	'lingqian',
 	'huangji',
+	// 姓名:命盘侧按档案姓名重算(见上表);存成事盘的姓名按事盘内容重算(regenCase)
+	'xingming',
 ];
 
 // 「时间确定式法」：盘面完全由起课时间 + 默认设置(含地点)决定，可即时起盘。

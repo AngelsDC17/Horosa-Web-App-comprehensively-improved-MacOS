@@ -778,7 +778,8 @@ export const TECHNIQUE_SETTINGS_SCHEMA = {
 	] },
 	// 姓名学:纯前端按命盘的姓名 / 性别重算;齿轮与姓名页左栏「选项」同两项,缺省跟姓名页保存值
 	// 字段名带 xingming 前缀(记录键平铺,detail 这类短名会与别的技法相撞)
-	xingming: { kind: 'record', fields: [
+	// 姓名事盘把存下那一刻的两项口径存在 payload.options(surnameMode / detail):挂载基线平铺键缺席时取它,齿轮显示的就是这条存下的口径
+	xingming: { kind: 'record', recordPayloadKeys: [['xingmingSurnameMode', 'surnameMode'], ['xingmingDetail', 'detail']], fields: [
 		{ name: 'xingmingSurnameMode', label: '复姓识别', type: 'select', default: 'auto', pageStoreBound: true, globalCurrent: ()=>storedPageSetting('horosa.xingming.settings.v1', 'surnameMode', ['auto', 'single']), options: [
 			{ value: 'auto', label: '自动认《百家姓》复姓（默认）' },
 			{ value: 'single', label: '一律按单姓' },

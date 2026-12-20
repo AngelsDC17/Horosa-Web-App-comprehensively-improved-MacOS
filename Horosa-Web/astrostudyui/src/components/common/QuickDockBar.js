@@ -173,9 +173,11 @@ function CurrentChip({ kind, page, dispatch, compact }){
 		// 当前事盘是别的技法的(切页、重新起课都不清它):这一页显示「还没存」,不冒充
 		const mine = pageShowsCase(rec, page, caseRestoreKey('dock', user));
 		cid = mine ? c : '';
-		name = mine ? (rec.event || '未命名') : '这一课还没存';
+		// 姓名页存的是一个名字,不是「一课」:没存时照它的说法
+		const isName = want === 'xingming';
+		name = mine ? (rec.event || '未命名') : (isName ? '这个名字还没存' : '这一课还没存');
 		meta = mine ? shortTime(rec.divTime) : '点开可载入最近的';
-		title = mine ? `当前事盘:${name} · ${meta}。点开换最近打开的事盘` : '这一课还没存下来。点开可载入这一法最近的事盘';
+		title = mine ? `当前事盘:${name} · ${meta}。点开换最近打开的事盘` : (isName ? '这个名字还没存成事盘。点开可载入最近存的姓名事盘' : '这一课还没存下来。点开可载入这一法最近的事盘');
 	}
 	const build = ()=>{
 		const out = [];

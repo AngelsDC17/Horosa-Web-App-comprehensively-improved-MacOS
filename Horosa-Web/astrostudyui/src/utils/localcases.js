@@ -2,6 +2,7 @@ import { parseDateTimeParts } from './dateTimeParse';
 import { createLocalRecordStore, nowStr, normalizeGroup, normalizePayload, TRASH_CAP, recordChangeAffectsCast, recordChangedFields } from './localRecordStore';
 import { emitAutomationEvent } from './aiAgent/automation/events';
 import { isCaseDivTimeText } from './caseDivTime';
+import { caseTypeValueHasCastTime } from './caseCastTime';
 
 const LocalCasesKey = 'horosa.localCases.v1';
 
@@ -42,7 +43,15 @@ export const CASE_TYPE_OPTIONS = [
 	{ value: 'sanshizeri', label: '三式择日', subTab: 'sanshizeri', tab: 'zeri', module: 'sanshizeri' },
 	{ value: 'qizhengzeri', label: '七政择日', subTab: 'qizhengzeri', tab: 'zeri', module: 'qizhengzeri' },
 	{ value: 'indiazeri', label: '印度择日', subTab: 'indiazeri', tab: 'zeri', module: 'indiazeri' },
+	// 姓名(命 · 其他 · 姓名页):测名、起名时存下的姓名与比名候选。没有起课时刻,载入只回到姓名页、不改左栏时间地点(见 CASE_TYPES_WITHOUT_CAST_TIME)
+	{ value: 'xingming', label: '姓名', subTab: 'xingming', tab: 'mingother', module: 'xingming' },
 ];
+
+// 不靠起课时刻的事盘类型(名单与判据在 caseCastTime.js;这里按别名规整后再判)
+export { CASE_TYPES_WITHOUT_CAST_TIME } from './caseCastTime';
+export function caseTypeHasCastTime(type){
+	return caseTypeValueHasCastTime(normalizeCaseType(type));
+}
 
 const CASE_TYPE_ALIASES = {
 	// 精确键查表(非子串匹配);「奇门择日」必须先于裸「奇门」有独立键,免归并成 qimen。
@@ -108,6 +117,12 @@ const CASE_TYPE_ALIASES = {
 	'求籤': 'lingqian',
 	'关帝灵签': 'lingqian',
 	'關帝靈籤': 'lingqian',
+	'姓名': 'xingming',
+	'姓名学': 'xingming',
+	'姓名學': 'xingming',
+	'测名': 'xingming',
+	'測名': 'xingming',
+	'起名': 'xingming',
 };
 
 function normalizeCaseType(type){

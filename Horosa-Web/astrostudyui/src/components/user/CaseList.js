@@ -21,6 +21,7 @@ import { getLayoutViewportHeight } from '../../utils/shellZoom';   // 版面尺�
 import { matchesUserQuery } from '../../utils/scriptMode';
 import XQRowAction, { XQTextAction } from '../xq-ui/XQRowAction';
 import { renderBirthPlaceCell } from '../common/BirthPlaceCell';
+import { caseTypeValueHasCastTime } from '../../utils/caseCastTime';
 import { renderRecordNameCell, renderTrashNameCell } from '../common/RecordNameCell';
 import CaseVerdictModal from './CaseVerdictModal';
 import { caseVerdictOf, statsExclusionReason, OUTCOME_STATUS, OUTCOME_LABEL } from '../../utils/caseOutcome';
@@ -690,7 +691,10 @@ class CaseList extends Component{
 			dataIndex: 'pos',
 			key: 'pos',
 			width: '15%',
-			render: renderBirthPlaceCell,   // 与命盘列表的出生地同一份:地名一行、经纬度两段各自不折行
+			// 与命盘列表的出生地同一份:地名一行、经纬度两段各自不折行;不带起课时刻的事盘(姓名)没有起课地,只出一道淡色横线
+			render: (text, record)=>(record && !caseTypeValueHasCastTime(record.caseType)
+				? <span className="case-time-zone" title="这类事盘不涉起课地">—</span>
+				: renderBirthPlaceCell(text, record)),
 		},{
 			title: '标签',
 			dataIndex: 'tags',

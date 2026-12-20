@@ -488,6 +488,16 @@ export async function regenerateCaseTechniqueSnapshot(record, moduleName, payloa
 		const { buildLingqianSnapshotForCase } = await import(/* webpackChunkName: "lingqian-snapshot" */ '../../components/lingqian/lingqianSnapshot');
 		return buildLingqianSnapshotForCase(p, (p.options && typeof p.options === 'object') ? p.options : {});
 	}
+	case 'xingming': {
+		// 姓名事盘:姓名与亲手做的选择自 payload 取(与页面同一份引擎与快照正文);复姓识别 / 释义详略按存下那一刻,
+		// 记录上有挂载设置(xingmingSurnameMode / xingmingDetail)时以它为准。AI 核只 import 轻文件 xingmingSnapshot
+		const xm = await import(/* webpackChunkName: "xingming-snapshot" */ '../../components/xingming/xingmingSnapshot');
+		const r = record || {};
+		const over = {};
+		if(r.xingmingSurnameMode === 'single' || r.xingmingSurnameMode === 'auto'){ over.surnameMode = r.xingmingSurnameMode; }
+		if(r.xingmingDetail === 'full' || r.xingmingDetail === 'brief'){ over.detail = r.xingmingDetail; }
+		return xm.buildXingmingSnapshotForCase(p, over);
+	}
 	default:
 		return '';
 	}

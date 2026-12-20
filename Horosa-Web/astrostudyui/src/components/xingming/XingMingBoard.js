@@ -1,7 +1,7 @@
 // 姓名中栏图:五格剖象 —— 姓名竖排(单姓上 / 单名下补假数 1 的虚框),逐字标笔画;
 // 右侧括线标天格 / 地格(同一列)与人格(外一列),左侧括线标外格,底部总格。
 // 颜色只用主题变量(吉 / 凶 / 参半与全站五行色),切明暗不用重画。字形格挂 horosa-script-keep:显示的是数笔画用的那个字,界面简繁 / 英文都不改它。
-// 图上方是总览(姓名、性别、四格吉凶计数、特别数),下方是三才带(天 → 人 → 地 三格五行与相生相克);都是 HTML,会折行、随界面语言换字。
+// 图上方是总览(姓名、性别、四格吉凶计数、三才、特别数 —— 先看结论),下方是三才带(天 → 人 → 地 三格五行与相生相克);都是 HTML,会折行、随界面语言换字。
 import React from 'react';
 import { SCRIPT_KEEP_CLASS, toDisplayScript } from '../../utils/scriptMode';
 import { GE_LABEL } from './core/xingmingEngine';
@@ -150,7 +150,16 @@ function heroFlags(result){
 	return out;
 }
 
-// 总览:姓名(数笔画用的字形)与输入的写法、性别、复姓时姓怎么拆;右边四格吉凶计数与命中的特别数
+// 三才一句话:人格对天格、人格对地格、整体配置里有凶就是「有凶」;全吉为「吉」;其余(含原书断为平的)为「平」
+export function sancaiVerdict(sc){
+	if(!sc){ return null; }
+	const grades = [sc.upper.grade, sc.lower.grade, ...sc.whole.map((w)=>w.grade)];
+	if(grades.some((g)=>g === 'xiong' || g === 'daxiong')){ return { cls: 'is-xiong', label: '有凶' }; }
+	if(grades.every((g)=>g === 'ji')){ return { cls: 'is-ji', label: '吉' }; }
+	return { cls: 'is-mid', label: '平' };
+}
+
+// 总览:姓名(数笔画用的字形)与输入的写法、性别、复姓时姓怎么拆;右边四格吉凶计数、三才与命中的特别数
 function Hero({ result }){
 	const chars = [...result.surnameChars, ...result.givenChars];
 	const shown = chars.map((c)=>c.trad).join('');
@@ -161,6 +170,8 @@ function Hero({ result }){
 	const xiong = count((g)=>g === 'xiong' || g === 'daxiong');
 	const ban = FOUR.length - ji - xiong;
 	const flags = heroFlags(result);
+	const sc = result.sancai;
+	const scv = sancaiVerdict(sc);
 	return (
 		<div className="horosa-xingming-hero">
 			<div className="horosa-xingming-hero-name">
@@ -180,6 +191,15 @@ function Hero({ result }){
 						{ban ? <span className="horosa-xingming-pill is-mid">{`参半 ${ban}`}</span> : null}
 					</span>
 				)}
+				{sc ? (
+					<span className="horosa-xingming-hero-count">
+						<span className="horosa-xingming-muted">三才</span>
+						<span className="horosa-xingming-sancai">
+							{[sc.tian, sc.ren, sc.di].map((w, i)=><span key={i} className="horosa-xingming-sancai-el" style={{ color: wxColor(w) }}>{w}</span>)}
+						</span>
+						<span className={`horosa-xingming-pill ${scv.cls}`}>{scv.label}</span>
+					</span>
+				) : null}
 				{flags.map((f)=><span key={f.key} className={`horosa-xingming-pill ${f.cls}`}>{f.label}</span>)}
 			</div>
 		</div>
@@ -200,7 +220,6 @@ function Seal({ k, g }){
 		<div className="horosa-xingming-seal" style={{ '--horosa-xingming-el': wxColor(g.wx) }}>
 			<span className="horosa-xingming-seal-ring">{g.wx}</span>
 			<span className="horosa-xingming-seal-label">{GE_LABEL[k]}</span>
-			<span className="horosa-xingming-seal-num">{g.value}</span>
 		</div>
 	);
 }

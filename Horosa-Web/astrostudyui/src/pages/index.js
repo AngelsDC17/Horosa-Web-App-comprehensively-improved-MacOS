@@ -938,6 +938,7 @@ function AstroIndex({dispatch, astro, app, user, rules, }){
                         height={height}
                         fields={fields}
                         hook={predictHook.mingother}
+                        currentSubTab={currentSubTab}
                         dispatch={dispatch}
                     />
                   </FreezeInactive>
