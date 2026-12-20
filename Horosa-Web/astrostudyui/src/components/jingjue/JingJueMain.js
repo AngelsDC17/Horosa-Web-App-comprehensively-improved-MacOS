@@ -16,6 +16,8 @@ import { openKentangCaseDrawer, getKentangSavedCasePayload } from '../../utils/k
 import { formatHumanValue } from '../../utils/humanReadableFields';
 import { parseDateParts } from '../../utils/dateStrSafe';
 import { castTimeSeed } from '../../utils/fieldsDateTime';
+import { EN_KEEP_CLASS } from '../../utils/scriptMode';
+import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
 
 import { notePendingTime, pendingTimePatch, clearPendingTimeOnFieldsChange } from '../../utils/pendingTimeDraft';
 import { ownedBoxSizeRef, narrowBoardVars } from '../../utils/boxSizeVars';
@@ -60,6 +62,12 @@ function postJingJue(path, payload){ return postKentang('jingjue', path, payload
 function fmtValue(value){
 	return formatHumanValue(value);
 }
+
+// 卦辞原文、关键词与祟提示(都摘自卦辞)、十六卦表(卦键｜吉凶｜关键词):英文档照样显示原文;「英文提示」一行另有英文
+// 吉凶判词:英文档直接出英文(小吉在卜类页对照里是六壬月将名 Xiao Ji,这里是「小吉」判词)
+const VERDICT_EN = { '吉': 'Auspicious', '凶': 'Inauspicious', '大吉': 'Very Auspicious', '小吉': 'Slightly Auspicious', '大凶': 'Very Inauspicious', '小凶': 'Slightly Inauspicious', '吉凶并见': 'Mixed', '未明': 'Unclear' };
+const verdictText = (v)=>(isUiEnglish() && VERDICT_EN[v]) || fmtValue(v);
+const KEEP_ROW = (title, label)=>title === '十六卦' || (title === '卦辞' && (label === '卦义' || label === '关键词' || label === '祟提示'));
 
 function buildSnapshotText(pan){
 	if(!pan){
@@ -149,6 +157,7 @@ class JingJueMain extends Component{
 
 	componentDidMount(){
 		this._unsubNongli = subscribeRemoteNongli(() => this.forceUpdate());
+		this._unsubScript = subscribeUiScript(() => { if(!this.unmounted){ this.forceUpdate(); } });   // 关键词的英文提示随语言重出
 		this.unmounted = false;
 		if(typeof window !== 'undefined'){
 			window.addEventListener('horosa:refresh-module-snapshot', this.handleSnapshotRefreshRequest);
@@ -178,6 +187,7 @@ class JingJueMain extends Component{
 
 	componentWillUnmount(){
 		if(this._unsubNongli){ this._unsubNongli(); }
+		if(this._unsubScript){ this._unsubScript(); }
 		this.unmounted = true;
 		if(typeof window !== 'undefined'){
 			window.removeEventListener('horosa:refresh-module-snapshot', this.handleSnapshotRefreshRequest);
@@ -448,11 +458,12 @@ class JingJueMain extends Component{
 				</div>
 				<div className="horosa-huangji-meta-grid horosa-taixuan-meta-grid horosa-jingjue-meta-grid">
 					<div><span>干卦</span><strong>{fmtValue(gua.name)}</strong></div>
-					<div><span>吉凶</span><strong>{fmtValue(gua.verdict)}</strong></div>
+					<div><span>吉凶</span><strong>{verdictText(gua.verdict)}</strong></div>
 					<div><span>卦键</span><strong>{fmtValue(jj.key)}</strong></div>
 					<div><span>三分余数</span><strong>{fmtValue(jj.remainders)}</strong></div>
-					<div><span>关键词</span><strong>{fmtValue(gua.keyword)}</strong></div>
-					<div><span>祟提示</span><strong>{fmtValue(gua.spirit)}</strong></div>
+					{/* 关键词摘自卦辞:英文档改出引擎自带的英文提示,没有提示才照原文 */}
+					<div><span>关键词</span>{isUiEnglish() && gua.english ? <strong>{gua.english}</strong> : <strong className={EN_KEEP_CLASS}>{fmtValue(gua.keyword)}</strong>}</div>
+					<div><span>祟提示</span><strong className={EN_KEEP_CLASS}>{fmtValue(gua.spirit)}</strong></div>
 					<div><span>起筮种子</span><strong>{fmtValue(seedDisplayText(pan.seed))}</strong></div>
 				</div>
 				<div className="horosa-taixuan-main-grid horosa-jingjue-main-grid">
@@ -465,7 +476,8 @@ class JingJueMain extends Component{
 					</div>
 					<div className="horosa-taixuan-text-card horosa-jingjue-text-card">
 						<span>卦义</span>
-						<strong>{fmtValue(gua.text)}</strong>
+						{/* 卦辞原文:英文档照样显示原文(同太玄页) */}
+						<strong className={EN_KEEP_CLASS}>{fmtValue(gua.text)}</strong>
 					</div>
 				</div>
 			</div>
@@ -477,15 +489,23 @@ class JingJueMain extends Component{
 		if(!list.length){
 			return <div className="horosa-huangji-empty">暂无数据</div>;
 		}
+		// 十六卦表英文档:卦键、吉凶照常译,关键词换引擎自带的英文提示(没有提示的整行照原文)
+		const allGua = isUiEnglish() && this.state.pan && this.state.pan.jingjue ? (this.state.pan.jingjue.allGua || []) : [];
+		const enGua = (title, label)=>(title === '十六卦' ? allGua.find((g)=>g.name === label && g.english) : null);
 		return list.map((section)=>(
 			<div className="horosa-huangji-info-card" key={section.title}>
 				<div className="horosa-huangji-info-heading">{section.title}</div>
-				{(section.rows || []).map((row, idx)=>(
-					<div className="horosa-huangji-info-row" key={`${section.title}_${row.label}_${idx}`}>
-						<span>{row.label}</span>
-						<strong>{fmtValue(row.value)}</strong>
-					</div>
-				))}
+				{(section.rows || []).map((row, idx)=>{
+					const g = enGua(section.title, row.label);
+					return (
+						<div className="horosa-huangji-info-row" key={`${section.title}_${row.label}_${idx}`}>
+							<span>{row.label}</span>
+							{g
+								? <strong>{`${g.key}｜${verdictText(g.verdict)}｜`}<span className={EN_KEEP_CLASS}>{g.english}</span></strong>
+								: <strong className={KEEP_ROW(section.title, row.label) ? EN_KEEP_CLASS : undefined}>{row.label === '吉凶' ? verdictText(row.value) : fmtValue(row.value)}</strong>}
+						</div>
+					);
+				})}
 			</div>
 		));
 	}
@@ -499,9 +519,9 @@ class JingJueMain extends Component{
 			<div className="horosa-jingjue-gua-list">
 				{items.map((item)=>(
 					<div className="horosa-huangji-classic-section horosa-jingjue-gua-card" key={item.key}>
-						<strong>{item.name} · {item.key} · {item.verdict}</strong>
-						<em>{fmtValue(item.keyword)}</em>
-						<p>{fmtValue(item.text)}</p>
+						<strong>{item.name} · {item.key} · {verdictText(item.verdict)}</strong>
+						{isUiEnglish() && item.english ? <em>{item.english}</em> : <em className={EN_KEEP_CLASS}>{fmtValue(item.keyword)}</em>}
+						<p className={EN_KEEP_CLASS}>{fmtValue(item.text)}</p>
 					</div>
 				))}
 			</div>

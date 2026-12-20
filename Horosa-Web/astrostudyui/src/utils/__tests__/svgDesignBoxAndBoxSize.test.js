@@ -5,7 +5,7 @@
  *   · boxSizeVars:直接量容器(布局域)写变量 / 开关属性(取代在缩放档按视觉像素评估的容器查询)。
  * 末尾用真绘制验证六爻主盘:窄盘(1.8 档实测 349×428)不再画出非正宽的爻线。
  */
-import { fitSvgDesignBox, fitSvgTextWidth } from '../svgDesignBox';
+import { fitSvgDesignBox, fitSvgTextWidth, flushSvgTextFits } from '../svgDesignBox';
 import { applyBoxSizeVars, indiaSquareSizeVars, narrowBoardVars, INDIA_SQUARE_COMPACT_CELL, NARROW_BOARD_WIDTH } from '../boxSizeVars';
 import GZChart, { GZ_DESIGN_MIN_W, GZ_DESIGN_MIN_H } from '../../components/guazhan/GZChart';
 
@@ -62,18 +62,22 @@ describe('fitSvgTextWidth', () => {
 	};
 	test('放得下不动', () => {
 		const t = fakeText(300, 16);
-		expect(fitSvgTextWidth(t, 320)).toBe(false);
+		expect(fitSvgTextWidth(t, 320)).toBe(true);   // 登记上了
+		flushSvgTextFits();
 		expect(t.attrs['font-size']).toBe('16');
 	});
 	test('超宽按比例缩字号到行宽内', () => {
 		const t = fakeText(600, 16);
-		expect(fitSvgTextWidth(t, 300, 8)).toBe(true);
+		fitSvgTextWidth(t, 300, 8);
+		expect(t.attrs['font-size']).toBe('16');   // 登记时只写标记、不量不改
+		flushSvgTextFits();
 		expect(Number(t.attrs['font-size'])).toBeLessThanOrEqual(8.01);
 		expect(t.getComputedTextLength()).toBeLessThanOrEqual(300.5);
 	});
 	test('字号到底线仍超宽 → textLength 压字距', () => {
 		const t = fakeText(2000, 16);
 		fitSvgTextWidth(t, 300, 9);
+		flushSvgTextFits();
 		expect(t.attrs.textLength).toBe('300');
 		expect(t.attrs.lengthAdjust).toBe('spacingAndGlyphs');
 	});
@@ -104,7 +108,9 @@ describe('fitSvgTextWidth', () => {
 	test('字在绘制后变长 → 下一帧从原字号重新缩到行宽', async () => {
 		await withFrames((flush)=>{
 			const t = liveText(10, 16, '真太阳时');   // 40 宽
-			expect(fitSvgTextWidth(t, 100, 8)).toBe(false);
+			fitSvgTextWidth(t, 100, 8);
+			flushSvgTextFits();
+			expect(t.attrs['font-size']).toBe('16');
 			t.textContent = 'True Solar Time';   // 150 宽
 			flush();
 			expect(Number(t.attrs['font-size'])).toBeLessThan(16);
@@ -115,6 +121,7 @@ describe('fitSvgTextWidth', () => {
 		await withFrames((flush)=>{
 			const t = liveText(10, 16, '真太阳时真太阳时真太阳时');   // 120 宽 → 缩
 			fitSvgTextWidth(t, 100, 8);
+			flushSvgTextFits();
 			const after = t.attrs['font-size'];
 			flush();
 			expect(t.attrs['font-size']).toBe(after);
@@ -123,14 +130,17 @@ describe('fitSvgTextWidth', () => {
 	test('节点复用时画的一方改了字号 → 以新字号为原字号重量,不复位回首帧字号', async () => {
 		await withFrames((flush)=>{
 			const t = liveText(10, 16, '天蝎');   // 字号 16 → 宽 20
-			expect(fitSvgTextWidth(t, 100, 7)).toBe(false);
+			fitSvgTextWidth(t, 100, 7);
+			flushSvgTextFits();
 			flush();
 			t.attrs['font-size'] = '10';   // 重渲染:React 把新 fontSize 写进同一节点,再调一次 ref
-			expect(fitSvgTextWidth(t, 100, 7)).toBe(false);
+			fitSvgTextWidth(t, 100, 7);
+			flushSvgTextFits();
 			flush();
 			expect(t.attrs['font-size']).toBe('10');
 			t.attrs['font-size'] = '16';   // 再换回宽段
 			fitSvgTextWidth(t, 100, 7);
+			flushSvgTextFits();
 			flush();
 			expect(t.attrs['font-size']).toBe('16');
 		});
@@ -139,6 +149,7 @@ describe('fitSvgTextWidth', () => {
 		await withFrames((flush)=>{
 			const t = liveText(10, 16, '真太阳时真太阳时真太阳时');   // 120 宽 → 缩
 			fitSvgTextWidth(t, 100, 8);
+			flushSvgTextFits();
 			flush();
 			const shrunk = t.attrs['font-size'];
 			expect(Number(shrunk)).toBeLessThan(16);
@@ -146,12 +157,14 @@ describe('fitSvgTextWidth', () => {
 			const real = t.getComputedTextLength;
 			t.getComputedTextLength = ()=>(hidden ? 0 : real());
 			t.textContent = 'True Solar Time';   // 隐藏时字被改写、盘也重画了一次(同一节点再量)
-			expect(fitSvgTextWidth(t, 100, 8)).toBe(false);
+			fitSvgTextWidth(t, 100, 8);
+			flushSvgTextFits();
 			flush();
 			expect(t.attrs['font-size']).toBe(shrunk);   // 没被复位回 16
 			expect(t.attrs['data-fit-text']).not.toBe(t.textContent);   // 新字没被记成「已量过」
 			hidden = false;
 			fitSvgTextWidth(t, 100, 8);   // 回到可见后再画
+			flushSvgTextFits();
 			flush();
 			expect(t.getComputedTextLength()).toBeLessThanOrEqual(100.5);   // 可见后按新字重收
 		});
@@ -162,11 +175,185 @@ describe('fitSvgTextWidth', () => {
 			delete t.attrs['font-size'];
 			t.getComputedTextLength = ()=>t.textContent.length * 10 * (t.attrs['font-size'] ? Number(t.attrs['font-size']) : 16) / 16;
 			fitSvgTextWidth(t, 100, 8);
+			flushSvgTextFits();
 			expect(t.attrs['font-size']).toBeDefined();
 			t.textContent = '短';
 			flush();
 			expect(t.attrs['font-size']).toBeUndefined();
 		});
+	});
+});
+
+// 量与改分趟批量:一次绘制登记 N 个标签,强制排版次数不随 N 增长;结果与逐个量逐个改完全相同
+describe('fitSvgTextWidth 批量量字', () => {
+	// 假排版引擎:改字号 / 字距(或加节点)弄脏排版,脏着去量 = 一次强制排版
+	const engine = ()=>{
+		const st = { dirty: false, layouts: 0 };
+		const mk = (text, perChar, size)=>{
+			const attrs = size === null ? {} : { 'font-size': String(size) };
+			const n = {
+				textContent: text,
+				isConnected: true,
+				hidden: false,
+				getAttribute: (k)=>attrs[k] === undefined ? null : attrs[k],
+				hasAttribute: (k)=>attrs[k] !== undefined,
+				setAttribute: (k, v)=>{ attrs[k] = String(v); if(/^(font-size|textLength|lengthAdjust)$/.test(k)){ st.dirty = true; } },
+				removeAttribute: (k)=>{ delete attrs[k]; if(/^(font-size|textLength|lengthAdjust)$/.test(k)){ st.dirty = true; } },
+				getComputedTextLength: ()=>{
+					if(st.dirty){ st.layouts += 1; st.dirty = false; }
+					if(n.hidden){ return 0; }
+					const fs = attrs['font-size'] === undefined ? 16 : Number(attrs['font-size']);
+					return n.textContent.length * perChar * fs / 16;
+				},
+				attrs,
+			};
+			return n;
+		};
+		return { st, mk, append: ()=>{ st.dirty = true; } };
+	};
+	const drawLayouts = (count)=>{
+		const { st, mk, append } = engine();
+		const nodes = [];
+		for(let i = 0; i < count; i++){
+			const n = mk('宫名干支'.repeat(1 + (i % 4)), 12, 16);   // 48 / 96 / 144 / 192 宽:一半放得下、一半要缩
+			append();
+			fitSvgTextWidth(n, 100, i % 8 === 3 ? 14 : 8);   // 每八个有一个(最长那档 192 宽)缩到底线 14 还超宽 → 压字距
+			nodes.push(n);
+		}
+		flushSvgTextFits();
+		// 同一批节点再画一次(React 沿用旧节点):从原字号起量,要复位
+		nodes.forEach((n, i)=>{ append(); fitSvgTextWidth(n, 100, i % 8 === 3 ? 14 : 8); });
+		const first = st.layouts;
+		flushSvgTextFits();
+		return { first, second: st.layouts - first, nodes };
+	};
+	test('一次绘制登记 N 个标签,强制排版次数与 N 无关(≤ 3 趟读)', () => {
+		const small = drawLayouts(5);
+		const big = drawLayouts(60);
+		expect(small.first).toBeLessThanOrEqual(3);
+		expect(big.first).toBe(small.first);
+		expect(small.second).toBeLessThanOrEqual(3);
+		expect(big.second).toBe(small.second);
+		// 真缩了、真压了字距
+		expect(big.nodes.some((n)=>Number(n.attrs['font-size']) < 16)).toBe(true);
+		expect(big.nodes.some((n)=>n.attrs.textLength === '100')).toBe(true);
+	});
+
+	// 逐个量逐个改的旧做法(批量化之前的原样),作为对照
+	const oldFit = (()=>{
+		const note = (n)=>n.setAttribute('data-fit-last', n.getAttribute('font-size') || '');
+		const adopt = (n)=>{ if(n.hasAttribute('data-fit-last') && (n.getAttribute('font-size') || '') !== n.getAttribute('data-fit-last')){ n.setAttribute('data-fit-size0', n.getAttribute('font-size') || ''); } };
+		const measurable = (n)=>{ try{ return n.getComputedTextLength() > 0; }catch(e){ return false; } };
+		const reset = (n)=>{ const s0 = n.getAttribute('data-fit-size0'); if(s0){ n.setAttribute('font-size', s0); }else{ n.removeAttribute('font-size'); } n.removeAttribute('textLength'); n.removeAttribute('lengthAdjust'); };
+		const once = (n, maxW, min)=>{
+			let len = 0; try{ len = n.getComputedTextLength(); }catch(e){ return; }
+			if(!(len > maxW)){ return; }
+			const size = parseFloat(n.getAttribute('font-size')) || 16;
+			const next = Math.max(min, Math.floor(size * maxW / len * 100) / 100);
+			n.setAttribute('font-size', next);
+			let len2 = len * next / size; try{ len2 = n.getComputedTextLength(); }catch(e){ /* 估算 */ }
+			if(len2 > maxW){ n.setAttribute('textLength', maxW); n.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+		};
+		return {
+			draw: (n, maxW, min)=>{
+				const seen = n.hasAttribute('data-fit-size0');
+				if(!seen){ n.setAttribute('data-fit-size0', n.getAttribute('font-size') || ''); }else{ adopt(n); }
+				n.setAttribute('data-fit-w', maxW); n.setAttribute('data-fit-min', min);
+				if(!measurable(n)){ note(n); return; }
+				if(seen){ reset(n); }
+				n.setAttribute('data-fit-text', n.textContent || '');
+				once(n, maxW, min); note(n);
+			},
+			refit: (n)=>{
+				if(!n.isConnected || !n.hasAttribute('data-fit-w')){ return; }
+				const text = n.textContent || '';
+				if(text === n.getAttribute('data-fit-text') || !measurable(n)){ return; }
+				adopt(n); reset(n); n.setAttribute('data-fit-text', text);
+				once(n, Number(n.getAttribute('data-fit-w')), Number(n.getAttribute('data-fit-min')) || 8); note(n);
+			},
+		};
+	})();
+	test('不手动 flush:本轮同步代码结束后的微任务里自动量完(不等下一帧)', async () => {
+		const { mk } = engine();
+		const n = mk('真太阳时真太阳时真太阳时', 10, 16);   // 120 宽
+		fitSvgTextWidth(n, 100, 8);
+		expect(n.attrs['font-size']).toBe('16');
+		await Promise.resolve();
+		expect(Number(n.attrs['font-size'])).toBeLessThan(16);
+	});
+	test('同步读字号的地方先量完:runChartTextFloor 一进来就把登记了还没量的单行字量完', () => {
+		const { runChartTextFloor } = require('../chartTextFloor');
+		const { mk } = engine();
+		const n = mk('真太阳时真太阳时真太阳时', 10, 16);   // 120 宽
+		fitSvgTextWidth(n, 100, 8);
+		expect(n.attrs['font-size']).toBe('16');
+		runChartTextFloor();
+		expect(Number(n.attrs['font-size'])).toBeLessThan(16);
+	});
+	test('与逐个量逐个改结果逐属性相同(首画 / 再画 / 画的一方改字号 / 继承字号 / 量不到 / 换语言后重量 / 同一次绘制画两次)', async () => {
+		await new Promise((r)=>setTimeout(r, 60));
+		const cbs = [];
+		const spy = jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb)=>{ cbs.push(cb); return cbs.length; });
+		try{
+			let seed = 7;
+			const rnd = ()=>{ seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x80000000; };
+			const specs = Array.from({ length: 200 }, ()=>({
+				text: '天机'.repeat(1 + Math.floor(rnd() * 6)), perChar: 6 + rnd() * 10,
+				size: rnd() < 0.15 ? null : 9 + Math.floor(rnd() * 12), maxW: 30 + rnd() * 120, min: rnd() < 0.2 ? 13 : 7 + Math.floor(rnd() * 3),
+				hidden: rnd() < 0.1, redraw: rnd() < 0.5, ownerSize: rnd() < 0.2 ? 11 : null, en: rnd() < 0.4 ? 'Tian Ji Palace of Wealth'.slice(0, 6 + Math.floor(rnd() * 18)) : null,
+			}));
+			const A = engine(); const B = engine();
+			const a = specs.map((sp)=>{ const n = A.mk(sp.text, sp.perChar, sp.size); n.hidden = sp.hidden; return n; });
+			const b = specs.map((sp)=>{ const n = B.mk(sp.text, sp.perChar, sp.size); n.hidden = sp.hidden; return n; });
+			const nextFrame = ()=>{ while(cbs.length){ cbs.shift()(0); } };
+			const same = (step)=>specs.forEach((sp, i)=>{ expect([step, i, b[i].attrs]).toEqual([step, i, a[i].attrs]); });
+			// 首画:旧做法逐个量改;新做法登记 → 微任务统一量改
+			specs.forEach((sp, i)=>oldFit.draw(a[i], sp.maxW, sp.min));
+			specs.forEach((sp, i)=>fitSvgTextWidth(b[i], sp.maxW, sp.min));
+			flushSvgTextFits();
+			same('首画');
+			// 界面就地改写文字(英文更长),下一帧重量
+			specs.forEach((sp, i)=>{ if(sp.en){ a[i].textContent = sp.en; b[i].textContent = sp.en; } });
+			a.forEach((n)=>oldFit.refit(n));
+			nextFrame();
+			same('换语言后重量');
+			// 再画一部分:有的由画的一方改了字号,有的这回量不到 / 又量得到
+			const redrawn = [];
+			specs.forEach((sp, i)=>{
+				if(!sp.redraw){ return; }
+				[a[i], b[i]].forEach((n)=>{ if(sp.ownerSize){ n.attrs['font-size'] = String(sp.ownerSize); } n.hidden = !sp.hidden && i % 3 === 0; });
+				oldFit.draw(a[i], sp.maxW, sp.min);
+				fitSvgTextWidth(b[i], sp.maxW, sp.min);
+				redrawn.push(i);
+			});
+			flushSvgTextFits();
+			redrawn.forEach((i)=>oldFit.refit(a[i]));
+			nextFrame();
+			same('再画');
+			expect(redrawn.length).toBeGreaterThan(50);
+			expect(specs.filter((sp, i)=>Number(b[i].attrs['font-size']) < (sp.ownerSize || sp.size || 16)).length).toBeGreaterThan(20);
+			expect(b.filter((n)=>n.attrs.textLength).length).toBeGreaterThan(5);
+			// 同一段同步代码里同一节点画两次(重画级联 / 换档帧):两次之间画的一方改了字号,第二次要认新字号
+			// (x.5 字号:不会碰巧等于上一回量出来的字号 —— 那种巧合下旧做法认不出画的一方改过字号)
+			// 新节点(从没量过)与已量过的节点各一批
+			const twice = [];
+			specs.forEach((sp, i)=>{
+				if(i % 5 !== 1){ return; }
+				const x = `${9.5 + (i % 7)}`;
+				const fresh = i % 10 === 1;
+				const na = fresh ? A.mk(sp.text, sp.perChar, sp.size) : a[i];
+				const nb = fresh ? B.mk(sp.text, sp.perChar, sp.size) : b[i];
+				oldFit.draw(na, sp.maxW, sp.min); na.attrs['font-size'] = x; oldFit.draw(na, sp.maxW, sp.min);
+				fitSvgTextWidth(nb, sp.maxW, sp.min); nb.attrs['font-size'] = x; fitSvgTextWidth(nb, sp.maxW, sp.min);
+				twice.push([na, nb, fresh]);
+			});
+			flushSvgTextFits();
+			twice.forEach(([na])=>oldFit.refit(na));
+			nextFrame();
+			twice.forEach(([na, nb, fresh], k)=>{ expect(['同一次绘制里画两次、中间改了字号', fresh, k, nb.attrs]).toEqual(['同一次绘制里画两次、中间改了字号', fresh, k, na.attrs]); });
+			expect(twice.filter((t)=>t[2]).length).toBeGreaterThan(15);
+			expect(twice.filter((t)=>!t[2]).length).toBeGreaterThan(15);
+		}finally{ spy.mockRestore(); }
 	});
 });
 

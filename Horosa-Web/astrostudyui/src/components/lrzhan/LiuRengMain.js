@@ -395,7 +395,7 @@ class LiuRengMain extends Component{
 								{/* 未起课:盘面是空 svg,提示落在舞台正中(与遁甲 / 三式 / 六爻同款);盘组件照常挂着,起课后原地画 */}
 								{!chart && !this.state.liureng ? (
 									<div className="horosa-liureng-stage-empty">
-										<XQStageEmpty>点击左侧“起课”后显示六壬盘</XQStageEmpty>
+										<XQStageEmpty hint="也可以点下方的「此刻起课」,按当下起课">点击左侧“起课”后显示六壬盘</XQStageEmpty>
 									</div>
 								) : null}
 							</div>

@@ -207,8 +207,8 @@ export const rightPanelMethods = {
 				<Card size='small' style={{ borderRadius: 8 }}>
 					<div style={{ fontWeight: 600, marginBottom: 6 }}>识破人心（日干{ys.dayRole} / 时干{ys.timeRole}）</div>
 					<div style={{ color: soft, lineHeight: '24px' }}>
-						<div>{ys.dayRole}·日干宫（{ys.dayGan.palaceName}{ys.dayGan.palaceNum}）：{renderCellSymbols(ys.dayGan.palaceNum)}</div>
-						<div style={{ marginTop: 4 }}>{ys.timeRole}·时干宫（{ys.timeGan.palaceName}{ys.timeGan.palaceNum}）：{renderCellSymbols(ys.timeGan.palaceNum)}</div>
+						<div>{ys.dayRole}·日干宫（{ys.dayGan.palaceName}{LUOSHU_NUM[ys.dayGan.palaceName]}）：{renderCellSymbols(ys.dayGan.palaceNum)}</div>
+						<div style={{ marginTop: 4 }}>{ys.timeRole}·时干宫（{ys.timeGan.palaceName}{LUOSHU_NUM[ys.timeGan.palaceName]}）：{renderCellSymbols(ys.timeGan.palaceNum)}</div>
 						<div style={{ color: muted, marginTop: 6 }}>悬浮各符号看取象，叠加成性格画像。</div>
 					</div>
 				</Card>
@@ -447,7 +447,7 @@ export const rightPanelMethods = {
 								<div className="horosa-kv-pair-grid">
 									{ws.palaces.map((p)=>(
 										<div key={`ws_${p.palaceNum}`}>
-											<span className="horosa-kv-pair-key">{p.palaceName}{p.palaceNum}</span>
+											<span className="horosa-kv-pair-key">{p.palaceName}{LUOSHU_NUM[p.palaceName]}</span>
 											<span>星{p.star}</span>
 											<strong style={{ color: tone[p.starWangShuai] || 'inherit' }}>{p.starWangShuai || '—'}</strong>
 											<span className="horosa-kv-pair-sep">·</span>

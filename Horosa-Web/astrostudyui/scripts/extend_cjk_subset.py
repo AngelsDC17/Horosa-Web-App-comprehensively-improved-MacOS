@@ -22,6 +22,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 import tempfile
 import unicodedata
@@ -52,6 +53,13 @@ TEXT_EXT = (".js", ".jsx", ".json", ".py", ".txt", ".csv", ".tsv", ".md", ".java
 SKIP_DIR = {"node_modules", "__tests__", "__pycache__", "dist", "dist-file", ".umi", ".umi-production", "target",
             "tests", "test", ".git", "swefiles", "fonts", "build", ".horosa-cache"}
 MAX_FILE_BYTES = 60 * 1024 * 1024
+# 与语料守卫 pdfFontCorpusCoverage.test.js 同口径:英文对照表与繁 → 简逐字表里的汉字只作查表的键(印出来的是英文),
+# 只作正则区间端点出现的码位不是正文用字 —— 两类都不补
+EN_TABLES = re.compile(r"scriptConvert[\\/](?:en[\\/][^\\/]+\.json|enT2s\.js)$")
+RANGE_SENTINELS = {0x4DBF, 0x9FFF}
+# 姓名学的康熙笔画表按用户输入的字查,印出来的是用户自己的姓名;拆字说明会写出部首字,所以这个文件只取部首字那一行
+STROKE_TABLE = re.compile(r"components[\\/]xingming[\\/]data[\\/]kangxiStrokes\.js$")
+RADICAL_LINE = re.compile(r"^export const RADICAL_CHARS = .*$", re.M)
 MAX_ERR = 1.0          # cu2qu 允许误差(与 Bold 子集同)
 
 
@@ -79,15 +87,20 @@ def scan_missing(have, fallback):
                 if not fn.lower().endswith(TEXT_EXT):
                     continue
                 p = os.path.join(dp, fn)
+                if EN_TABLES.search(p):
+                    continue
                 try:
                     if os.path.getsize(p) > MAX_FILE_BYTES:
                         continue
                     text = open(p, encoding="utf-8", errors="ignore").read()
                 except OSError:
                     continue
+                if STROKE_TABLE.search(p):
+                    m = RADICAL_LINE.search(text)
+                    text = m.group(0) if m else ""
                 for ch in set(text):
                     cp = ord(ch)
-                    if not is_bmp_han(cp) or cp in have or ch in fallback:
+                    if not is_bmp_han(cp) or cp in RANGE_SENTINELS or cp in have or ch in fallback:
                         continue
                     nk = unicodedata.normalize("NFKC", ch)
                     if nk != ch and all(ord(c) in have for c in nk):

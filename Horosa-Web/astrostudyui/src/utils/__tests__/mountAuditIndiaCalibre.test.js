@@ -8,7 +8,7 @@ it('🔴 默认印占 fields(西占 zodiacal 0/hsys 1)→ 口径行是 恒星黄
 	expect(line).toContain(AstroConst.ayanamsaLabel(AstroConst.INDIA_AYANAMSA_DEFAULT));
 	expect(line).toContain('整宫制');
 	expect(line).not.toContain('回归黄道');
-	expect(line).not.toContain('Alcabitus');
+	expect(line).not.toMatch(/Alcabiti?us/);   // 西占分宫制名(显示拼法 Alcabitius,后端标识 Alcabitus)都不该出现
 });
 
 it('记录/齿轮带 indiaHsys=3(KP)/indiaAyanamsa 非默认 → 口径行随实参', ()=>{

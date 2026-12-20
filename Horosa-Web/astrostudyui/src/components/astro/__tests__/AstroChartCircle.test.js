@@ -15,7 +15,7 @@ describe('AstroChartCircle display mode', ()=>{
 			hsys: 1,
 		})).toEqual({
 			zodiacal: '回归黄道',
-			hsys: 'Alcabitus',
+			hsys: 'Alcabitius',
 		});
 
 		expect(resolveChartCircleDisplayMode({

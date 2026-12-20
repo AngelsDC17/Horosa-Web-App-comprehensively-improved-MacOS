@@ -6,7 +6,7 @@
 //   · 挂载设置表里登记了的(techniqueMountSettings 的 TAIXUAN / JINGJUE / WUZHAO / SHENYISHU 字段、皇极心易组、
 //     六壬起课组的选时支与演数、奇门阴盘报数、金口诀地分(求测者报出,定课本身)、印度盘问事的问数)
 //     —— 这些键过得了覆盖层的字段过滤,真会改到起卦结果;
-//   · 只存在存档 payload 里、挂载表故意不登的(塔罗牌面与起牌方式 / 地占图形 / 灵棋棋数 / 六爻卦 / 小六壬课 / 小成图卦 / 飞宫局 /
+//   · 只存在存档 payload 里、挂载表故意不登的(塔罗牌面与起牌方式 / 地占图形 / 灵棋棋数 / 灵签签谱与签号 / 六爻卦 / 小六壬课 / 小成图卦 / 飞宫局 /
 //     轨策卦 / 统摄法四卦)—— 覆盖层本来就会剪掉,显式拒是为了给调用方一句明白话,而不是静默无效。
 // 用户自己在挂载卡里设的同类默认不受影响(那是用户亲手的选择)。
 // 只拦「写具体值」:删掉用户自己设的同类默认(挂载面传 null)、或写回「自动 / 留空」那一档(CAST_INPUT_NEUTRAL)不造任何卦象,照常放行。
@@ -33,6 +33,7 @@ export const CAST_INPUT_KEYS = Object.freeze({
 	tarot: Object.freeze(['seed', 'seedMode', 'deckId', 'spreadType', 'question', 'drawn']),
 	geomancy: Object.freeze(['seed', 'seedMode', 'question', 'castNumbers']),
 	lingqi: Object.freeze(['counts', 'seedMode']),
+	lingqian: Object.freeze(['set', 'no', 'seed', 'seedMode', 'jiao', 'rounds']),
 	sixyao: Object.freeze(['gua']),
 	xiaoliuren: Object.freeze(['nums']),
 	xiaochengtu: Object.freeze(['qi', 'qiSource', 'qiguaFa']),

@@ -60,3 +60,17 @@ test('🔴 进卡前焦点每回重记:这回从 body 进来的(来处为空),�
 	old.remove();
 	notification.destroy();
 });
+
+// 提示浮在页头正中,与页头的当前模块钮重叠:提示框本身不接鼠标(点击穿到页头;鼠标停在上面也不让它停住不消失),
+// 提示里的按钮 / 链接(撤销等)照常可点。真 WebKit 实测:改前页头模块钮中心命中提示框,改后命中页头钮、撤销钮仍命中自己
+test('🔴 提示框不挡页头:框本身 pointer-events:none,框里的按钮 / 链接 / 输入照常可点', ()=>{
+	const { readAppSection } = require('./helpers/sourceSet');   // 全站样式外壳区段(02-shell + 02b-shell-portal)按全集读
+	const less = readAppSection('02').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');   // 去块注释与整行 // 注释
+	const rules = [];
+	less.replace(/([^{}]+)\{([^{}]*)\}/g, (m, sel, body)=>{ rules.push({ sels: sel.split(',').map((s)=>s.trim().replace(/\s+/g, ' ')), body }); return m; });
+	const decl = (sel)=>rules.filter((r)=>r.sels.includes(sel)).map((r)=>(/pointer-events:\s*([\w-]+)/.exec(r.body) || [])[1]).filter(Boolean);
+	expect(decl('.ant-message .ant-message-notice-content')).toEqual(['none']);
+	['a', 'button', "[role='button']", 'input', 'select', 'textarea', '.ant-btn'].forEach((t)=>{
+		expect([t, decl(`.ant-message .ant-message-notice-content ${t}`)]).toEqual([t, ['auto']]);
+	});
+});

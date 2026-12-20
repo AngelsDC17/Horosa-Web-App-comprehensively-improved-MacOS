@@ -6,6 +6,7 @@ import * as GraphHelper from '../graph/GraphHelper';
 import D3Arrow from '../graph/D3Arrow';
 import { enFitBadgeText } from './zwEnFit';
 import {randomStr, genHtml, positionFloatingTooltip} from '../../utils/helper';
+import { markChartTipSelection } from '../../utils/chartTipRegistry';
 import { ZWEngineOptions } from './ziweiOptions';           // 亮度源(显示层庙旺覆盖)
 import { starLightOf, HOUSES as HOUSE_NAMES } from './data/ziweiTables';    // 亮度单一取值口 + 活盘重排名表
 import { borrowedStars } from './ziweiOverlays';           // 中州借宫(空宫借对宫十四正曜)
@@ -199,6 +200,12 @@ export default class ZWCommHouse {
 		}
 
 		let lbl = genHtml(tipobj);
+		// 登记同一份说明(导出交互盘面网页用);「显示说明」关着时导出也不带(与下面悬停的判法相同:没存过或存 '1' = 开)
+		markChartTipSelection(titleSvg, ()=>{
+			let v = null;
+			try{ v = localStorage.getItem('ziweiTips'); }catch(_){ v = null; }
+			return (v === undefined || v === null || `${v}` === '1') ? lbl : '';
+		});
 		titleSvg.on('mouseover', (evt)=>{
 			const pointerY = evt.clientY !== undefined ? evt.clientY : evt.pageY;
 			let y = pointerY - 48;

@@ -326,9 +326,12 @@ export function fillRecordPayloadKeys(schema, src){
 	}catch(_e){ po = null; }
 	if(!po){ return src; }
 	const merged = { ...src };
-	schema.recordPayloadKeys.forEach((k)=>{
+	// 一项写成 [平铺键, 存档键] 时两边名字不同(姓名事盘存 options.surnameMode,挂载平铺键是 xingmingSurnameMode)
+	schema.recordPayloadKeys.forEach((entry)=>{
+		const k = Array.isArray(entry) ? entry[0] : entry;
+		const from = Array.isArray(entry) ? entry[1] : entry;
 		const missing = merged[k] === undefined || merged[k] === null || merged[k] === '';
-		if(missing && po[k] !== undefined && po[k] !== null && po[k] !== ''){ merged[k] = po[k]; }
+		if(missing && po[from] !== undefined && po[from] !== null && po[from] !== ''){ merged[k] = po[from]; }
 	});
 	return merged;
 }

@@ -2,6 +2,7 @@ import { parseDateTimeParts } from './dateTimeParse';
 import { createLocalRecordStore, nowStr, normalizeGroup, normalizePayload, TRASH_CAP, recordChangeAffectsCast, recordChangedFields } from './localRecordStore';
 import { emitAutomationEvent } from './aiAgent/automation/events';
 import { isCaseDivTimeText } from './caseDivTime';
+import { caseTypeValueHasCastTime } from './caseCastTime';
 
 const LocalCasesKey = 'horosa.localCases.v1';
 
@@ -27,6 +28,7 @@ export const CASE_TYPE_OPTIONS = [
 	{ value: 'geomancy', label: '天文地占', subTab: 'geomancy', tab: 'cnyibu', module: 'geomancy' },
 	{ value: 'tarot', label: '塔罗', subTab: null, tab: 'tarot', module: 'tarot' },   // 塔罗已是主导航一页(不再在「其他」里):载入事盘直接回塔罗页
 	{ value: 'lingqi', label: '灵棋经', subTab: 'lingqi', tab: 'cnyibu', module: 'lingqi' },
+	{ value: 'lingqian', label: '灵签', subTab: 'lingqian', tab: 'cnyibu', module: 'lingqian' },
 	{ value: 'sanshiunited', label: '三式合一', subTab: null, tab: 'sanshiunited', module: 'sanshiunited' },
 	{ value: 'horary', label: '卜卦', subTab: 'horary', tab: 'auxchart', module: 'horary' },
 	{ value: 'election', label: '择日', subTab: 'election', tab: 'auxchart', module: 'election' },
@@ -41,7 +43,15 @@ export const CASE_TYPE_OPTIONS = [
 	{ value: 'sanshizeri', label: '三式择日', subTab: 'sanshizeri', tab: 'zeri', module: 'sanshizeri' },
 	{ value: 'qizhengzeri', label: '七政择日', subTab: 'qizhengzeri', tab: 'zeri', module: 'qizhengzeri' },
 	{ value: 'indiazeri', label: '印度择日', subTab: 'indiazeri', tab: 'zeri', module: 'indiazeri' },
+	// 姓名(命 · 其他 · 姓名页):测名、起名时存下的姓名与比名候选。没有起课时刻,载入只回到姓名页、不改左栏时间地点(见 CASE_TYPES_WITHOUT_CAST_TIME)
+	{ value: 'xingming', label: '姓名', subTab: 'xingming', tab: 'mingother', module: 'xingming' },
 ];
+
+// 不靠起课时刻的事盘类型(名单与判据在 caseCastTime.js;这里按别名规整后再判)
+export { CASE_TYPES_WITHOUT_CAST_TIME } from './caseCastTime';
+export function caseTypeHasCastTime(type){
+	return caseTypeValueHasCastTime(normalizeCaseType(type));
+}
 
 const CASE_TYPE_ALIASES = {
 	// 精确键查表(非子串匹配);「奇门择日」必须先于裸「奇门」有独立键,免归并成 qimen。
@@ -100,6 +110,19 @@ const CASE_TYPE_ALIASES = {
 	'靈棋經': 'lingqi',
 	'灵棋': 'lingqi',
 	'靈棋': 'lingqi',
+	'灵签': 'lingqian',
+	'靈籤': 'lingqian',
+	'靈簽': 'lingqian',
+	'求签': 'lingqian',
+	'求籤': 'lingqian',
+	'关帝灵签': 'lingqian',
+	'關帝靈籤': 'lingqian',
+	'姓名': 'xingming',
+	'姓名学': 'xingming',
+	'姓名學': 'xingming',
+	'测名': 'xingming',
+	'測名': 'xingming',
+	'起名': 'xingming',
 };
 
 function normalizeCaseType(type){

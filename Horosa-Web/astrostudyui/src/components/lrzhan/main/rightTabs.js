@@ -158,8 +158,9 @@ export const rightTabMethods = {
 				))}
 			</div>
 		);
+		// 这几张参考卡都是六壬用语:择日页内嵌本页时分区是「六壬 + 择日」,英文档会先按择日条件的拼法译(「旬空戌亥」「行年寅」成了拼音),这里固定按六壬页查
 		return (
-			<>
+			<div data-horosa-i18n='liureng' style={{ display: 'contents' }}>
 				{jc ? (
 					<Card size='small' style={{ marginBottom: 8 }}>
 						<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
@@ -175,7 +176,8 @@ export const rightTabMethods = {
 							<span style={{ fontWeight: 600 }}>三传旺衰</span>
 							<Tag color='gold'>以月令</Tag>
 						</div>
-						<div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+						{/* 三传旺衰格:每格有宽度下限,栏窄放不下三格时两格一行(英文旺衰词比单字宽,下限另放宽,见 21b-english) */}
+						<div className="horosa-lr-ws-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--lr-ws-min, 64px), 1fr))', gap: 6 }}>
 							{wsList.map((w) => (
 								<div key={w.pos} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '5px 2px', borderRadius: 8, background: 'var(--horosa-panel-soft, rgba(255,255,255,0.03))', border: '1px solid var(--horosa-border, rgba(255,255,255,0.08))' }}>
 									<span style={{ fontSize: 11, color: 'var(--horosa-muted, #8c8c8c)' }}>{w.pos}·{w.zhi}{w.wx}</span>
@@ -282,7 +284,7 @@ export const rightTabMethods = {
 						<div style={{ color: 'var(--horosa-muted, #8c8c8c)', fontSize: 12, marginTop: 6 }}>年神＝四利三元序（左栏可切太岁排轮）；月神＝以月建起。天德值或为天干。</div>
 					</Card>
 				) : null}
-			</>
+			</div>
 		);
 	},
 

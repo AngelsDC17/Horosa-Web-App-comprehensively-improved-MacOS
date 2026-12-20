@@ -26,6 +26,7 @@ import { ZIWEI_TEMP_OVERRIDE_RESTORED_EVENT } from './ziweiTempOverrideScope';
 import DateTime from '../comp/DateTime';
 import { saveModuleAISnapshotLazy, saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
 import { ziweirulesCached } from '../../services/rules';
+import { loadPlainGlossWithin } from '../../utils/plainGlossLazy';
 import { calcZiwei, deriveSanPan, applyLifeMasterOption } from './ZiweiCalc';
 import { detectPatterns } from './ziweiPatterns';
 import { ZWEngineOptions, ziweiNeedsLocalEngine, collectEngineOpts, sanPanLifeMasterOf } from './ziweiOptions';
@@ -257,6 +258,7 @@ class ZiWeiMain extends Component{
 				silent: silentTechniquePanelsEnabled(),
 			}),
 			ziweirulesCached({}),
+			loadPlainGlossWithin(1500),   // 星曜悬停的白话一句,与判语一起到齐再画(慢了 / 失败都不挡排盘)
 		]);
 		if(this.unmounted || seq !== this._zwReqSeq){
 			return;

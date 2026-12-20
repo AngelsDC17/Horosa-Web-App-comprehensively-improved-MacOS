@@ -194,6 +194,9 @@ const SEED_PAYLOAD = {
 };
 function seedOf(key, idx){ const s = SEED_PAYLOAD[key]; if(!s){ return {}; } return Array.isArray(s) ? s[idx % s.length] : s; }
 function chartSrc(v){ return { id: `chart-${v.cid}`, sourceType: 'chart', record: { ...v } }; }
+// 命盘档案里按技法补的字段:姓名学只读档案姓名,种子命盘名「差分」是单姓单名、复姓识别两档同果;
+// 给一个《百家姓》复姓的名字,「自动 / 只按单姓」才分得出(只增可观测性,判定口径不变)
+const CHART_RECORD_PATCH = { xingming: { name: '欧阳修文' } };
 function caseSrc(key, v, idx){ return { id: `case-${key}-${idx}`, sourceType: 'case', record: { cid: `case-${key}-${idx}`, event: '差分', caseType: key, sourceModule: key, ...v, ad: 1, payload: JSON.stringify({ module: key, ...seedOf(key, idx) }) } }; }
 
 // 显式父条件/联合条件(单拨该齿轮=现状是设计语义,不是死开关;须带上下文才可观测)
@@ -371,7 +374,7 @@ describe(`🔴 全技法齿轮差分闸(表驱动;后端在线时正文/请求/�
 		// 双栖技法(同时是命盘类与事盘类:宿占 / 皇极)按事盘源跑时缺省路径恒 missing、正文面不可观测(AM-09 仪器盲区)
 		// → 事盘变体之后追加命盘源变体,正文面才有基线可比(只增证据,判定口径不变)
 		const isDual = ANALYSIS_CHART_TECHNIQUES.includes(key) && ANALYSIS_CASE_TECHNIQUES.includes(key);
-		const variants = chartLike ? CHART_VARIANTS.map((v)=>chartSrc(v)) : CASE_VARIANTS.map((v, i)=>caseSrc(key, v, i)).concat(isDual ? CHART_VARIANTS.map((v)=>chartSrc(v)) : []);
+		const variants = chartLike ? CHART_VARIANTS.map((v)=>chartSrc({ ...v, ...(CHART_RECORD_PATCH[key] || {}) })) : CASE_VARIANTS.map((v, i)=>caseSrc(key, v, i)).concat(isDual ? CHART_VARIANTS.map((v)=>chartSrc(v)) : []);
 		it(`${key}(${schema.kind},${schema.fields.length} 齿轮;本片 ${mineFields.length})`, async ()=>{
 			const baseCache = {};
 			const leaks = [];

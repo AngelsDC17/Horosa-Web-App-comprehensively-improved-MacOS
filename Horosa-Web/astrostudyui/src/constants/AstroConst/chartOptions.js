@@ -4,7 +4,7 @@ import { SIDEREAL } from './bodies';
 
 export const HOUSE_SYSTEM_OPTIONS = [
     { value: 0, label: '整宫制' },
-    { value: 1, label: 'Alcabitus' },
+    { value: 1, label: 'Alcabitius' },
     { value: 2, label: 'Regiomontanus' },
     { value: 3, label: 'Placidus' },
     { value: 4, label: 'Koch' },
@@ -109,7 +109,7 @@ export const INDIA_HOUSE_SYSTEM_OPTIONS = [
     { value: 4, label: 'Koch', group: '其他象限/等分制' },
     { value: 10, label: 'Campanus', group: '其他象限/等分制' },
     { value: 2, label: 'Regiomontanus', group: '其他象限/等分制' },
-    { value: 8, label: 'Alcabitus', group: '其他象限/等分制' },
+    { value: 8, label: 'Alcabitius', group: '其他象限/等分制' },
     { value: 11, label: 'Morinus', group: '其他象限/等分制' },
     { value: 12, label: 'Meridian / Axial', group: '其他象限/等分制' },
     { value: 13, label: 'Polich-Page / Topocentric', group: '其他象限/等分制' },

@@ -179,6 +179,7 @@ No GPL-licensed source from Stellarium is incorporated; this notice is provided 
 - Reading layer structure: for texts transcribed with the original page layout, headings, paragraphs, interlinear notes and page numbers are restored from the source line layout; text characters are never changed (punctuation is only inserted).
 - Facsimile pages: some books (and collation copies of some transcribed books) are offered as page images of public-domain scans hosted on Wikimedia Commons (https://commons.wikimedia.org/), from the holding libraries named on each book. Horosa does not bundle these images; it records each file name and page count, fetches a page from Wikimedia Commons only when the reader opens it, and keeps a local cache on the user's computer.
 - Figure plates (optional): the original illustrations in some books — mostly the Qing-dynasty plates of the 《古今圖書集成》 (Gujin Tushu Jicheng) compilations, which are in the public domain — are not bundled with the app. They are offered as a separate, optional figure pack whose image files come from the Chinese Wikisource exports of the same pages (credited as above). When the user installs the pack, Horosa stores the images on the user's computer and shows each figure at its place in the reading layer; every image is identified by the SHA-256 prefix of its content and is installed only if it matches the library's record.
+- Temple lot texts (灵签): the data file `Horosa-Web/astrostudyui/src/components/lingqian/data/lingqianSets.js` is extracted from four of these library texts — 《關聖帝君靈籤》 (Chinese Wikisource) and 《護國嘉濟江東王靈籤》, 《洪恩靈濟真君靈籤》, 《靈濟真君注生堂靈籤》 (Kanseki Repository KR5g0114, KR5g0110, KR5g0111) — by `Horosa-Web/astropy/tools/export_lingqian_data.py`, which splits each text into lots and labelled sections (lot grades and section labels are normalised; the wording of verses and commentaries is kept as transcribed, and the transcribers' collation notes are kept apart from the text). It is an adaptation of those texts under the same CC BY-SA 4.0 license; each lot set carries its source address and license, shown on the 灵签 page.
 
 ## pdf-lib
 
@@ -193,6 +194,63 @@ No GPL-licensed source from Stellarium is incorporated; this notice is provided 
 - Projects: `opencc-js` (https://github.com/nk2028/opencc-js, MIT License, Copyright (c) 2020-2021 The nk2028 Project); its dictionary data comes from `opencc-data` / OpenCC (https://github.com/BYVoid/OpenCC, Apache License 2.0); `opencc-python-reimplemented` (Apache License 2.0)
 - License: MIT License (opencc-js code); Apache License 2.0 (OpenCC dictionary data and the Python reimplementation)
 - Use in Horosa: Simplified / Traditional Chinese conversion of the interface and of search terms. The single-character Traditional → Simplified lookup table in `Horosa-Web/astrostudyui/src/utils/scriptConvert/enT2s.js` was generated from OpenCC's dictionary data (a derived work under Apache License 2.0). The Python search helper for the history module uses `opencc-python-reimplemented` when it is installed.
+
+## lunar-javascript
+
+- Project: lunar-javascript
+- Repository: https://github.com/6tail/lunar-javascript
+- Copyright: Copyright (c) 2018 6tail
+- License: MIT License
+- Use in Horosa: the frontend's Chinese lunar calendar library (lunar dates, Four Pillars and almanac fields for the years it covers). The month table `Horosa-Web/astropy/astrostudy/jieqi/data/official_lunar_months.json` is exported from this library (`Horosa-Web/astrostudyui/scripts/export-official-lunar-months.js`) so that the backend dates lunar months exactly as the frontend does for 1–9999 CE (a derived work under the MIT License).
+
+## Unicode Han Database (Unihan)
+
+- Project: Unicode Character Database — Unihan database, version 18.0.0
+- Website: https://www.unicode.org/charts/unihan.html (documentation: https://www.unicode.org/reports/tr38/)
+- License: Unicode License v3 (reproduced below)
+- Use in Horosa: the stroke table `Horosa-Web/astrostudyui/src/components/xingming/data/kangxiStrokes.js` used by the name analysis page (姓名) is derived from the Unihan fields kRSUnicode (radical and residual strokes), kTraditionalVariant (simplified → traditional) and the source-standard fields that define which characters are covered, by `Horosa-Web/astropy/tools/export_xingming_data.py` (a derived work under the Unicode License v3). The surname lists in the same file (single and compound surnames of 《百家姓》 Bai Jia Xing) come from the Chinese Wikisource transcription of that public-domain classic (https://zh.wikisource.org/, CC BY-SA 4.0, credited as in the classical-texts entry above).
+
+```
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2026 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+```
 
 ## TypeSafe SDK for JavaScript (type definitions only)
 

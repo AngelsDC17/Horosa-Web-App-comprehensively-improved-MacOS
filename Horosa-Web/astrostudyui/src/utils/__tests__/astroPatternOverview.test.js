@@ -273,4 +273,21 @@ describe('astroPatternOverview', () => {
 		expect(rows.find((r)=> r.key === 'dragon')).toBeTruthy();
 		expect(rows.find((r)=> r.key === 'jupiter')).toBeTruthy();
 	});
+	test('接纳「拒绝」看供方在受方所在处的尊贵含陷 / 弱,不是邪接纳一律拒绝', () => {
+		// 金星在白羊(自身落陷 → 邪接纳)被火星(白羊之主)接纳:火星以庙接纳,不拒绝。
+		// 月亮在天秤被火星以界接纳、火星在天秤又是陷:供方带陷 → 拒绝(即使是正接纳)。
+		const objs = [
+			O('Venus', 10, 'Aries', 9), O('Mars', 200, 'Libra', 3), O('Moon', 195, 'Libra', 3),
+			O('Sun', 40, 'Taurus', 10), O('Mercury', 70, 'Gemini', 11), O('Jupiter', 110, 'Leo', 1), O('Saturn', 150, 'Virgo', 2),
+		];
+		const receptions = {
+			normal: [{ beneficiary: 'Moon', supplier: 'Mars', supplierRulerShip: ['term', 'exile'], beneficiaryDignity: ['peregrine'] }],
+			abnormal: [{ beneficiary: 'Venus', supplier: 'Mars', supplierRulerShip: ['ruler'], beneficiaryDignity: ['exile'] }],
+		};
+		const rc = buildPatternOverview(chartWith(objs), wrap(chartWith(objs), { receptions })).connections.reception;
+		expect(rc.find((c)=> c.beneficiary === 'Venus').refuse).toBe(false);
+		expect(rc.find((c)=> c.beneficiary === 'Moon').refuse).toBe(true);
+		const notes = toOverviewRows(buildPatternOverview(chartWith(objs), wrap(chartWith(objs), { receptions }))).find((r)=> r.key === 'reception').items.map((it)=> it.note);
+		expect(notes.some((n)=> /^庙·拒绝/.test(n))).toBe(false);
+	});
 });

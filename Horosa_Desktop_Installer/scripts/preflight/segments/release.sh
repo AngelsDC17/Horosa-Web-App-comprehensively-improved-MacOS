@@ -102,7 +102,14 @@ seg_28() {
 #     用户点了拿不到新版)。[1] 只校验 package.json/Cargo/tauri 等,不含 README,故漏网。这里补门禁。
 echo "[28] 主 README 版本一致性(徽章 + 下载链接随 app 版本 lockstep)"
 README_BAD=0
-for rf in README.md README_EN.md README_ZH.md; do
+# 三份主 README 缺了要报;仓根另有的各语言版(README_*.md,如繁体 / 日文)在就一并查,同样不许指向旧版下载
+README_SET="README.md README_EN.md README_ZH.md"
+for S28_X in "${REPO_ROOT}"/README_*.md; do
+  [ -f "${S28_X}" ] || continue
+  S28_B="${S28_X##*/}"
+  case " ${README_SET} " in *" ${S28_B} "*) ;; *) README_SET="${README_SET} ${S28_B}" ;; esac
+done
+for rf in ${README_SET}; do
   rp="${REPO_ROOT}/${rf}"
   if [ ! -f "${rp}" ]; then warn "[28] 缺 ${rf}"; continue; fi
   # 版本徽章两种写法都认:写死版本号的静态徽章(须是本版)、或随最新发布自动显示的动态徽章(img.shields.io/github/v/release/…,
@@ -110,7 +117,7 @@ for rf in README.md README_EN.md README_ZH.md; do
   if ! grep -q "version-${VERSION}-" "${rp}" && ! grep -q "img.shields.io/github/v/release/" "${rp}"; then bad "[28] ${rf} 版本徽章不是 ${VERSION}(README 漏跟随 app 版本)"; README_BAD=1; fi
   if grep -oE "releases/download/v[0-9]+\.[0-9]+\.[0-9]+/" "${rp}" 2>/dev/null | pipe_has -v "releases/download/v${VERSION}/"; then bad "[28] ${rf} 有指向非 v${VERSION} 的下载链接(陈旧,用户会下到旧包)"; README_BAD=1; fi
 done
-[ "${README_BAD}" = "0" ] && ok "[28] 三主 README 版本徽章(本版静态徽章或随发布的动态徽章)+ 下载链接均为 v${VERSION}"
+[ "${README_BAD}" = "0" ] && ok "[28] 主 README(${README_SET})版本徽章(本版静态徽章或随发布的动态徽章)+ 下载链接均为 v${VERSION}"
 }
 
 seg_42() {
@@ -140,7 +147,17 @@ grep -q -- "--distribution" "${REPO_ROOT}/Horosa_Desktop_Installer/scripts/build
 grep -q 'uname -m' "${REPO_ROOT}/Horosa_Desktop_Installer/installer-scripts/postinstall.template" || { bad "[50] postinstall 缺 arch 兜底守卫"; S50_BAD=1; }
 [ -f "${REPO_ROOT}/Horosa_Desktop_Installer/installer-scripts/horosa.entitlements" ] || { bad "[50] entitlements 文件缺失"; S50_BAD=1; }
 grep -q "horosa.entitlements" "${REPO_ROOT}/Horosa_Desktop_Installer/scripts/build_desktop_release.sh" || { bad "[50] build 脚本未默认挂 entitlements"; S50_BAD=1; }
-[ "${S50_BAD}" = "0" ] && ok "[50] arm64+12.0 gate / postinstall 兜底 / entitlements 全在位"
+# 多语言安装界面(成熟安装包做法):标题 / 欢迎页 / 许可页 / 结束页 / 拒绝提示按系统语言出 en / zh-Hans / zh-Hant,
+# 其他语言退英文。模板要按键取标题并挂三页、build 脚本要交 resources;再用空壳包真跑 productbuild + installer 按语言读标题。
+grep -q '<title>INSTALLER_TITLE</title>' "${S50_DIST}" 2>/dev/null || { bad "[50] Distribution 标题没按语言取(应为 INSTALLER_TITLE 键)"; S50_BAD=1; }
+for S50_PANE in welcome license conclusion; do
+  grep -q "<${S50_PANE} file=\"${S50_PANE}.html\"" "${S50_DIST}" 2>/dev/null || { bad "[50] Distribution 缺 ${S50_PANE} 页"; S50_BAD=1; }
+done
+grep -q -- '--resources' "${REPO_ROOT}/Horosa_Desktop_Installer/scripts/build_desktop_release.sh" || { bad "[50] build 脚本没把多语言资源交给 productbuild"; S50_BAD=1; }
+if ! S50_L10N="$(bash "${REPO_ROOT}/Horosa_Desktop_Installer/scripts/verify_installer_localization.sh" 2>&1)"; then
+  bad "[50] 安装器多语言核验失败:$(printf '%s' "${S50_L10N}" | tail -3 | tr '\n' ' ')"; S50_BAD=1
+fi
+[ "${S50_BAD}" = "0" ] && ok "[50] arm64+12.0 gate / postinstall 兜底 / entitlements / 多语言安装界面全在位"
 }
 
 seg_74() {

@@ -297,6 +297,9 @@ async function regenerateAstroChartSnapshot(record){
 // options 非空 → 强制按新设置重算该技法快照（绕过 payload/cache 命中），返回 status='regenerated' 的技法上下文；
 // options 为空 → 直接走原 buildTechniqueContext（默认即现状，一行不改默认路径，守「默认即现状」铁律）。
 
+// 命盘技法里同时有一类同名事盘、事盘内容住 payload 的(姓名):事盘源上的覆盖重算走事盘管道
+const CASE_PAYLOAD_CHART_TECHNIQUES = ['xingming'];
+
 export async function getAnalysisTechniqueContextWithOptions(source, techniqueKey, options, baseSourceContext){
 	const key = normalizeTechniqueKey(techniqueKey);
 	if(!source || !key){
@@ -327,6 +330,11 @@ export async function getAnalysisTechniqueContextWithOptions(source, techniqueKe
 			// 现 localStorage 全程不写,覆盖只活在内存作用域里,刷新即失、零残留。
 			text = await withGuolaoStoredOverrides(localStorageOverrideMap(key, opts, record),
 				() => regenerateChartTechniqueSnapshot(mergeOptionsIntoRecord(record, key, opts), key));
+		}else if(source.sourceType === 'case' && CASE_PAYLOAD_CHART_TECHNIQUES.indexOf(key) >= 0){
+			// 命盘技法里也有同名事盘(姓名):事盘没有命盘的姓名 / 出生资料,内容全在 payload —— 覆盖照 A 类并进记录平铺键,
+			// 内容照事盘管道从 payload 取(走命盘管道会按 record.name 取姓名,事盘上恒为空)
+			const payload = record ? parseRecordPayload(record.payload) : null;
+			text = await regenerateCaseTechniqueSnapshot(mergeOptionsIntoRecord(record, key, opts), key, payload || {});
 		}else if(isChartTechnique(key)){
 			// A 类:把 options merge 进 record.*(buildFieldObject 读)，强制重算。
 			// 本分支只查 isChartTechnique、不看 source 类型:事盘源 + 双栖技法(suzhan/huangji)

@@ -1,0 +1,128 @@
+{
+	"_note": "macOS 安装器(.pkg)界面文案单源(id → 简体 / 繁体 / 英文)。scripts/render_installer_resources.py 据此生成 en / zh-Hans / zh-Hant 三套 .lproj(欢迎页 / 许可页 / 结束页 / Localizable.strings),安装器按系统语言挑一套,其他语言用英文。繁体一栏须与页面显示层转换器的结果逐字一致(前端 jest installerStrings.test.js 比对;改了简体后跑一次 UPDATE_INSTALLER_STRINGS=1 重写繁体一栏,人看一眼再提交)。{app} 一类是占位符,三栏必须相同(英文里次序可换):app 应用名 / version 版本 / shared 本机组件目录名 / releases 官方发布页 / issues 问题反馈页 / lang 界面语言选项的语言名(English / 简体中文 / 繁體中文,不翻译,只用在 choice.ui.title)。",
+	"check.arch.title": {
+		"hans": "需要 Apple Silicon 芯片",
+		"hant": "需要 Apple Silicon 芯片",
+		"en": "Apple Silicon Required"
+	},
+	"check.arch.message": {
+		"hans": "{app}只支持 Apple Silicon 芯片(M1 及更新)的 Mac,不能装在 Intel 处理器的电脑上。",
+		"hant": "{app}只支持 Apple Silicon 芯片(M1 及更新)的 Mac,不能裝在 Intel 處理器的電腦上。",
+		"en": "{app} runs only on Macs with Apple Silicon (M1 or later) and can't be installed on Intel-based Macs."
+	},
+	"check.os.title": {
+		"hans": "需要 macOS 12 或更高版本",
+		"hant": "需要 macOS 12 或更高版本",
+		"en": "macOS 12 or Later Required"
+	},
+	"check.os.message": {
+		"hans": "{app}需要 macOS 12 (Monterey) 或更高版本。请先升级系统,再运行本安装器。",
+		"hant": "{app}需要 macOS 12 (Monterey) 或更高版本。請先升級系統,再運行本安裝器。",
+		"en": "{app} needs macOS 12 (Monterey) or later. Update macOS, then run this installer again."
+	},
+	"welcome.heading": {
+		"hans": "欢迎安装{app}",
+		"hant": "歡迎安裝{app}",
+		"en": "Welcome to {app}"
+	},
+	"welcome.intro": {
+		"hans": "本安装器会把{app} {version} 装到这台 Mac 上。{app}是一套中西术数桌面工作站:紫微斗数、八字、西洋占星、印度占星、七政四余、奇门遁甲、六壬、太乙、六爻、风水等,并内置 AI 分析。",
+		"hant": "本安裝器會把{app} {version} 裝到這臺 Mac 上。{app}是一套中西術數桌面工作站:紫微斗數、八字、西洋占星、印度占星、七政四餘、奇門遁甲、六壬、太乙、六爻、風水等,並內置 AI 分析。",
+		"en": "This installer puts {app} {version} on your Mac. {app} is a desktop workstation for Chinese and Western divination arts: Zi Wei Dou Shu, BaZi, Western and Vedic astrology, Qi Zheng Si Yu, Qi Men Dun Jia, Liu Ren, Tai Yi, Liu Yao, Feng Shui and more, with built-in AI analysis."
+	},
+	"welcome.req.heading": {
+		"hans": "系统要求",
+		"hant": "系統要求",
+		"en": "System requirements"
+	},
+	"welcome.req.chip": {
+		"hans": "Apple Silicon 芯片(M1 及更新)的 Mac",
+		"hant": "Apple Silicon 芯片(M1 及更新)的 Mac",
+		"en": "A Mac with Apple Silicon (M1 or later)"
+	},
+	"welcome.req.os": {
+		"hans": "macOS 12 或更高版本",
+		"hant": "macOS 12 或更高版本",
+		"en": "macOS 12 or later"
+	},
+	"welcome.req.disk": {
+		"hans": "装好后约占 2 GB 磁盘空间;安装过程中请多留一些余量",
+		"hant": "裝好後約佔 2 GB 磁盤空間;安裝過程中請多留一些餘量",
+		"en": "About 2 GB of disk space once installed; keep some extra space free while installing"
+	},
+	"welcome.what.heading": {
+		"hans": "会装哪些东西",
+		"hant": "會裝哪些東西",
+		"en": "What gets installed"
+	},
+	"welcome.what.app": {
+		"hans": "应用本身,放进「应用程序」文件夹。",
+		"hant": "應用本身,放進「應用程序」文件夾。",
+		"en": "The app itself, in the Applications folder."
+	},
+	"welcome.what.runtime": {
+		"hans": "本机组件(排盘引擎与本地服务),放在 /Users/Shared/{shared}。",
+		"hant": "本機組件(排盤引擎與本地服務),放在 /Users/Shared/{shared}。",
+		"en": "Local components (the calculation engines and local services), in /Users/Shared/{shared}."
+	},
+	"welcome.what.data": {
+		"hans": "你的命盘、事盘与设置只存在这台 Mac 上。装过旧版的会直接升级,原有资料保留。",
+		"hant": "你的命盤、事盤與設置只存在這臺 Mac 上。裝過舊版的會直接升級,原有資料保留。",
+		"en": "Your charts and settings stay on this Mac. If an earlier version is installed, it is upgraded and your data is kept."
+	},
+	"welcome.lang": {
+		"hans": "应用界面语言:在「安装类型」一步选英文、简体中文或繁体中文,装好后第一次打开就用它。",
+		"hant": "應用界面語言:在「安裝類型」一步選英文、簡體中文或繁體中文,裝好後第一次打開就用它。",
+		"en": "App language: choose English, Simplified Chinese or Traditional Chinese in the Installation Type step; the app opens in it from the first launch."
+	},
+	"welcome.official": {
+		"hans": "请只从官方发布页下载{app}:{releases}",
+		"hant": "請只從官方發佈頁下載{app}:{releases}",
+		"en": "Download {app} only from the official release page: {releases}"
+	},
+	"choice.ui.title": {
+		"hans": "应用界面语言:{lang}",
+		"hant": "應用界面語言:{lang}",
+		"en": "App language: {lang}"
+	},
+	"choice.ui.desc": {
+		"hans": "装好后第一次打开,{app}的菜单、窗口和所有页面都用这种语言(只对正在安装的这个账户)。只能选一种,点另一种就换过去;之后也可随时在顶栏「设置」里切换。",
+		"hant": "裝好後第一次打開,{app}的菜單、窗口和所有頁面都用這種語言(只對正在安裝的這個賬戶)。只能選一種,點另一種就換過去;之後也可隨時在頂欄「設置」裡切換。",
+		"en": "After installation, {app} opens with its menus, windows and every page in this language (for the account doing this installation). Only one language can be chosen: click another to switch. You can change it at any time later from Settings in the top bar."
+	},
+	"choice.ui.keep.title": {
+		"hans": "应用界面语言:保持现在的设置",
+		"hant": "應用界面語言:保持現在的設置",
+		"en": "App language: keep current setting"
+	},
+	"choice.ui.keep.desc": {
+		"hans": "这台 Mac 上装过{app}:装好后界面语言保持原来的设置。想换的话,改选下面的一种语言,装好后下次打开就换过去。",
+		"hant": "這臺 Mac 上裝過{app}:裝好後界面語言保持原來的設置。想換的話,改選下面的一種語言,裝好後下次打開就換過去。",
+		"en": "{app} has been installed on this Mac before: it keeps its current language after this installation. To change it, pick a language below and the app switches on its next launch."
+	},
+	"conclusion.heading": {
+		"hans": "{app}已装好",
+		"hant": "{app}已裝好",
+		"en": "{app} is installed"
+	},
+	"conclusion.open": {
+		"hans": "在「应用程序」文件夹里找到「{finder}」打开,或用聚焦搜索(Spotlight)找它。第一次打开要多等一会儿,本地服务启动后就能用。",
+		"hant": "在「應用程序」文件夾裡找到「{finder}」打開,或用聚焦搜索(Spotlight)找它。第一次打開要多等一會兒,本地服務啟動後就能用。",
+		"en": "Open it from the Applications folder, where it is listed as “{finder}”, or find it with Spotlight. The first launch takes a little longer while the local services start."
+	},
+	"conclusion.lang": {
+		"hans": "{app}按你在「安装类型」一步选的语言打开;选了「保持现在的设置」的更新安装,沿用原来的语言。之后可随时在顶栏「设置」里切换简体、繁体或 English。",
+		"hant": "{app}按你在「安裝類型」一步選的語言打開;選了「保持現在的設置」的更新安裝,沿用原來的語言。之後可隨時在頂欄「設置」裡切換簡體、繁體或 English。",
+		"en": "{app} opens in the language you chose in the Installation Type step; if you kept the current setting, the update keeps your existing language. You can switch between Simplified Chinese, Traditional Chinese and English at any time from Settings in the top bar."
+	},
+	"conclusion.help": {
+		"hans": "使用说明在应用内的「帮助」里。遇到问题请到这里反馈:{issues}",
+		"hant": "使用說明在應用內的「幫助」裡。遇到問題請到這裡反饋:{issues}",
+		"en": "Help is built into the app. To report a problem, go to {issues}"
+	},
+	"conclusion.uninstall": {
+		"hans": "卸载:先退出应用,再把它从「应用程序」文件夹移到废纸篓。本机组件在 /Users/Shared/{shared},要彻底清理时一并删除。",
+		"hant": "卸載:先退出應用,再把它從「應用程序」文件夾移到廢紙簍。本機組件在 /Users/Shared/{shared},要徹底清理時一併刪除。",
+		"en": "To uninstall, quit the app and move it from the Applications folder to the Trash. Its local components are in /Users/Shared/{shared}; delete that folder too for a full removal."
+	}
+}

@@ -50,9 +50,9 @@ const AI_EXPORT_TECHNIQUE_GROUPS = [
 	] },
 	{ title: '星运推运', keys: ['primarydirect', 'primarydirchart', 'zodialrelease', 'firdaria', 'distributions', 'agepoint', 'ephemeris', 'returntimeline', 'prenatalsyzygy', 'profection', 'solararc', 'solarreturn', 'lunarreturn', 'givenyear', 'decennials', 'planetaryages', 'prog', 'vedicprog', 'jaynesprog', 'planetaryarc', 'persiandirected', 'yearsystem129', 'balbillus', 'triplicityrulers', 'keypoints', 'lunationphase', 'extrareturns', 'neroman', 'bezzafigure', 'jayprofection', 'michon', 'timelords',
 	] },
-	{ title: '中式命理', keys: ['bazi', 'ziwei', 'guolao', 'qizhengkin', 'indiachart', 'heluo', 'canping', 'zhengchuan', 'yizhangjing', 'dongya', 'zhufang', 'xianqin', 'cetian', 'shaozi', 'tieban', 'fendjing', 'beiji', 'nanji', 'chunzi', 'suzhan',
+	{ title: '中式命理', keys: ['bazi', 'ziwei', 'guolao', 'qizhengkin', 'indiachart', 'heluo', 'canping', 'zhengchuan', 'yizhangjing', 'dongya', 'zhufang', 'xingming', 'xianqin', 'cetian', 'shaozi', 'tieban', 'fendjing', 'beiji', 'nanji', 'chunzi', 'suzhan',
 	] },
-	{ title: '占卜术数', keys: ['sixyao', 'tongshefa', 'liureng', 'jinkou', 'qimen', 'qimenzeri', 'bazizeri', 'taiyizeri', 'ziweizeri', 'liurengzeri', 'sanshizeri', 'qizhengzeri', 'indiazeri', 'sanshiunited', 'taiyi', 'huangji', 'wuzhao', 'taixuan', 'guice', 'xiaoliuren', 'xiaochengtu', 'feigong', 'jingjue', 'shenyishu', 'geomancy', 'tarot', 'lingqi', 'fengshui',
+	{ title: '占卜术数', keys: ['sixyao', 'tongshefa', 'liureng', 'jinkou', 'qimen', 'qimenzeri', 'bazizeri', 'taiyizeri', 'ziweizeri', 'liurengzeri', 'sanshizeri', 'qizhengzeri', 'indiazeri', 'sanshiunited', 'taiyi', 'huangji', 'wuzhao', 'taixuan', 'guice', 'xiaoliuren', 'xiaochengtu', 'feigong', 'jingjue', 'shenyishu', 'geomancy', 'tarot', 'lingqi', 'lingqian', 'fengshui',
 		'calendar', 'huangli', 'huanglizeri', 'tongshu'] },
 ];
 
@@ -202,13 +202,13 @@ function getExtractorKindByExportKey(key){
 	}
 	if(exportKey === 'guice' || exportKey === 'xiaoliuren' || exportKey === 'xiaochengtu' || exportKey === 'feigong'
 		|| exportKey === 'huangji' || exportKey === 'wuzhao' || exportKey === 'taixuan' || exportKey === 'jingjue'
-		|| exportKey === 'shenyishu' || exportKey === 'geomancy' || exportKey === 'tarot' || exportKey === 'lingqi' || exportKey === 'shaozi' || exportKey === 'tieban' || exportKey === 'fendjing'
+		|| exportKey === 'shenyishu' || exportKey === 'geomancy' || exportKey === 'tarot' || exportKey === 'lingqi' || exportKey === 'lingqian' || exportKey === 'shaozi' || exportKey === 'tieban' || exportKey === 'fendjing'
 		|| exportKey === 'beiji' || exportKey === 'nanji' || exportKey === 'chunzi' || exportKey === 'xianqin'
 		|| exportKey === 'cetian' || exportKey === 'qizhengkin' || exportKey === 'guolao' || exportKey === 'suzhan'
 		|| exportKey === 'bazi' || exportKey === 'ziwei' || exportKey === 'horary' || exportKey === 'election'
 		|| exportKey === 'tianxing' || exportKey === 'qimenzeri'
 		|| exportKey === 'canping' || exportKey === 'heluo' || exportKey === 'zhengchuan'
-		|| exportKey === 'yizhangjing' || exportKey === 'dongya' || exportKey === 'zhufang' || exportKey === 'calendar' || exportKey === 'huangli' || exportKey === 'tongshu' || exportKey === 'huanglizeri' || exportKey === 'bazizeri' || exportKey === 'taiyizeri' || exportKey === 'ziweizeri' || exportKey === 'liurengzeri' || exportKey === 'sanshizeri' || exportKey === 'qizhengzeri' || exportKey === 'indiazeri'){
+		|| exportKey === 'yizhangjing' || exportKey === 'dongya' || exportKey === 'zhufang' || exportKey === 'xingming' || exportKey === 'calendar' || exportKey === 'huangli' || exportKey === 'tongshu' || exportKey === 'huanglizeri' || exportKey === 'bazizeri' || exportKey === 'taiyizeri' || exportKey === 'ziweizeri' || exportKey === 'liurengzeri' || exportKey === 'sanshizeri' || exportKey === 'qizhengzeri' || exportKey === 'indiazeri'){
 		return `module:${snapshotModuleKeyByContextKey(exportKey)}`;
 	}
 	if(exportKey === 'taiyi'){

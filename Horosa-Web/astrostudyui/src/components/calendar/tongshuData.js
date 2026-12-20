@@ -176,4 +176,10 @@ export function yongshiVerdict(day, event) {
 	return { level: 'neutral', hits: [] };
 }
 
+// 二十八宿值禽用字:历法库的禽名表把胃宿写成「彘」、壁宿写成「獝」(与库内拼音键 zhi / xu 同音误字),
+// 古籍一律作「胃土雉」「壁水貐」(《玉匣記》《張果星宗》;《演禽通纂》作「㺄」),本软件演禽页同此。
+// 黄历取值与择日条件(含旧存方案里的旧字)都经这里换成通行字。
+export const XIU_ANIMAL_FIX = { 彘: '雉', 獝: '貐' };
+export const fixXiuAnimal = (a)=>{ const t = `${a || ''}`; return XIU_ANIMAL_FIX[t] || t; };
+
 export default TONGSHU_TERMS;

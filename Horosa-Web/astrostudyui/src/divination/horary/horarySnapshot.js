@@ -310,7 +310,7 @@ export function buildHorarySnapshot(j, chart, opts3){
 		if(recNormal.length || recAbnormal.length){
 			L.push('◆ 接纳关系');
 			recNormal.forEach((it) => L.push(`- 正接纳：${clsPlanetCn(it.beneficiary)} 被 ${clsPlanetCn(it.supplier)} 接纳（${clsDignCn(it.supplierRulerShip)}）${clsHasRefuse(it.supplierRulerShip) ? ' · 拒绝' : ''}`));
-			recAbnormal.forEach((it) => L.push(`- 邪接纳（借次尊贵/弱位）：${clsPlanetCn(it.beneficiary)} 被 ${clsPlanetCn(it.supplier)} 接纳（${clsDignCn(it.supplierRulerShip)}）${clsHasRefuse(it.supplierRulerShip) ? ' · 拒绝' : ''}`));
+			recAbnormal.forEach((it) => L.push(`- 邪接纳（受方自身陷/弱）：${clsPlanetCn(it.beneficiary)} 被 ${clsPlanetCn(it.supplier)} 接纳（${clsDignCn(it.supplierRulerShip)}）${clsHasRefuse(it.supplierRulerShip) ? ' · 拒绝' : ''}`));
 		}
 		if(mutNormal.length || mutAbnormal.length){
 			L.push('◆ 互容');
@@ -318,7 +318,7 @@ export function buildHorarySnapshot(j, chart, opts3){
 			mutAbnormal.forEach((m) => L.push(`- 邪互容：${clsPlanetCn((m.planetA || {}).id)}（${clsDignCn((m.planetA || {}).rulerShip)}） 与 ${clsPlanetCn((m.planetB || {}).id)}（${clsDignCn((m.planetB || {}).rulerShip)}） 互容`));
 		}
 		L.push(`三分制口径：${j.tripSystem === 'dorothean' ? '三主制（含参与主，水象日主取金星）' : '简约制（水象三分主取火星）'}`);
-		L.push('正接纳＝居对方庙旺等强位可化解凶相；互容尤吉；供方落陷弱位标「拒绝」。');
+		L.push('正接纳＝受方自身不在陷/弱，可化解凶相；邪接纳＝受方自身落陷或入弱；互容尤吉；受方所在星座正是供方的陷/弱之地标「拒绝」。');
 	}
 	// +征象力量:各征象星尊贵力量分(征象 tab 已显示:力量分/状态行/逐条证词)此前不入快照;
 	// 取数与 UI 同源(j.conditions 的 score/findings.text_zh + facts.planets 状态)。

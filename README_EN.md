@@ -1,6 +1,6 @@
 <div align="center">
 
-[简体中文](README.md) · **English**
+[简体中文](README.md) · [繁體中文](README_ZH_HANT.md) · **English** · [日本語](README_JA.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-en-dark.png">
@@ -59,6 +59,7 @@ This repository is the macOS delivery of that app: the application source, the s
 
 Horosa runs in Simplified Chinese, Traditional Chinese or English. Pick one under **Settings** in the page header; it applies at once and is remembered.
 
+- **Choose at install time**: the installer's Installation Type step offers English, 简体中文 (Simplified Chinese) or 繁體中文 (Traditional Chinese), and the app opens in that language from the first launch (updates keep your current setting by default). The installer's own pages follow your system language.
 - **The whole app switches**: buttons, explanations, chart labels, the right-hand tabs and the help manual, as well as the system menu bar, system dialogs, and the launch, Preferences and Diagnostics windows.
 - **Terms follow the English literature**: each art uses the names found in its English-language books and scholarship (for example, the eight Gates of Qimen and Taiyi, and the Four Prognostications of Liuren), with one term per concept within an art. The help manual includes a Chinese–English glossary.
 - **Sources stay in the original**: quotations from the classics, historical entries and personal names are shown as written; the seals of named masters keep their characters.
@@ -70,34 +71,34 @@ Horosa runs in Simplified Chinese, Traditional Chinese or English. Pick one unde
 
 <table>
 <tr>
-<td width="50%"><img src="docs/assets/screenshots/horosa-astrology-workspace.png" alt="Astrology workspace" /><br/><sub><b>Astrology (Western natal chart)</b> — chart parameters and school presets on the left, the wheel canvas in the center, and Info / Aspects / Planets / Classical / Patterns tabs on the right.</sub></td>
-<td width="50%"><img src="docs/assets/screenshots/horosa-bazi-workspace.png" alt="Bazi workspace" /><br/><sub><b>Bazi</b> — simple / detailed / classical plates, five-element strength, pattern and useful god, monthly commander, with linked major luck / annual / monthly / daily periods.</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/en/astrology-dark.webp"><img src="docs/assets/screenshots/en/astrology-light.webp" alt="Astrology (Western natal chart)" /></picture><br/><sub><b>Astrology (Western natal chart)</b> — time, place and school presets on the left, the wheel in the centre, and Info / Aspects / Planets / Classical tabs on the right (more under ⋯), with a pattern overview of the chart ruler, mutual receptions and receptions.</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/en/bazi-dark.webp"><img src="docs/assets/screenshots/en/bazi-light.webp" alt="Bazi" /></picture><br/><sub><b>Bazi</b> — simple / detailed / classical plates with ten gods and hidden stems, five-element strength, structure and useful god; major luck, annual, monthly and daily periods linked layer by layer.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/assets/screenshots/horosa-vedic-vargas.png" alt="Vedic divisional charts" /><br/><sub><b>Vedic astrology</b> — D1–D60 divisional charts side by side, South / North / East Indian styles, Chitrapaksha ayanamsa, and Shashtiamsa dignities.</sub></td>
-<td width="50%"><img src="docs/assets/screenshots/horosa-primary-directions-sphere.png" alt="Primary directions sphere" /><br/><sub><b>Primary directions · celestial sphere</b> — ecliptic / equator / horizon / meridian / prime vertical rendered in 3D, with an event timeline that looks up table rows by age.</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/en/ziwei-dark.webp"><img src="docs/assets/screenshots/en/ziwei-light.webp" alt="Ziwei (Purple Star astrology)" /></picture><br/><sub><b>Ziwei (Purple Star astrology)</b> — the twelve-palace chart with Sihua flying lines; basic info, four pillars and major limits on the right, plus Periods, Patterns and Reference tabs.</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/en/vedic-dark.webp"><img src="docs/assets/screenshots/en/vedic-light.webp" alt="Vedic astrology (Jyotish)" /></picture><br/><sub><b>Vedic astrology (Jyotish)</b> — the chart in South Indian style (North and East Indian styles and D1–D60 divisional charts can be chosen), Vimshottari and other dashas level by level, with Varga / Panchanga / Dasha / Planets tabs (more under ⋯).</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/assets/screenshots/horosa-astrocartography.png" alt="Astrocartography" /><br/><sub><b>Astrocartography (ACG)</b> — planetary ASC / MC / DSC / IC lines projected on a world map, equidistant projection and switchable house systems.</sub></td>
-<td width="50%"><img src="docs/assets/screenshots/horosa-planetarium.png" alt="Planetarium" /><br/><sub><b>Planetarium</b> — ground-observer and celestial-sphere modes, real-time stars, obliquity, sidereal time, a Babylon.js 3D sky.</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/en/directions-dark.webp"><img src="docs/assets/screenshots/en/directions-light.webp" alt="Forecasting · primary directions" /></picture><br/><sub><b>Forecasting · primary directions</b> — method, arc, house system, time key and direct / converse in one toolbar; every direction listed with its age and date, and a right-hand column that reaches the 30-plus other timing techniques.</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/en/planetarium-dark.webp"><img src="docs/assets/screenshots/en/planetarium-light.webp" alt="Planetarium" /></picture><br/><sub><b>Planetarium</b> — ground-observer and celestial-sphere modes, a real-time sky with obliquity and sidereal time, and a body list with altitude and azimuth; click a body for its coordinates and rise / transit / set times.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/assets/screenshots/horosa-sanshi-workspace.png" alt="Sanshi United" /><br/><sub><b>Sanshi United</b> — Taiyi / Liuren / Qimen on one screen, the nine-palace plate with Overview / Taiyi / Liuren / Qimen / Ziwei Sihua tabs.</sub></td>
-<td width="50%"><img src="docs/assets/screenshots/horosa-qimen-workspace.png" alt="Qimen Dunjia" /><br/><sub><b>Qimen Dunjia</b> — hour-based rotating plate with intercalation, stars / doors / deities / stems in nine palaces, Overview / Shensha / Eight Palaces / Remedies / Useful-god tabs.</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/en/sanshi-dark.webp"><img src="docs/assets/screenshots/en/sanshi-light.webp" alt="San Shi United" /></picture><br/><sub><b>San Shi United</b> — Taiyi, Liuren and Qimen on one screen: the four lessons and three transmissions set inside the nine-palace plate, with Overview / Taiyi / Liuren / Qimen / Ziwei Sihua tabs.</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/en/qimen-dark.webp"><img src="docs/assets/screenshots/en/qimen-light.webp" alt="Qimen Dunjia" /></picture><br/><sub><b>Qimen Dunjia</b> — the hour-based rotating plate with intercalation; stars, doors, deities and stems in nine palaces; Overview / Shen Sha / Eight Palaces tabs on the right (more under ⋯).</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/assets/screenshots/horosa-liuren-workspace.png" alt="Da Liuren" /><br/><sub><b>Da Liuren</b> — three transmissions, four lessons and the twelve generals, with pattern / Bifa / judgement / imagery / Qizheng readings across schools.</sub></td>
-<td width="50%"><img src="docs/assets/screenshots/horosa-liuyao-workspace.png" alt="Liuyao Najia" /><br/><sub><b>Liuyao (Najia)</b> — original / changed / hidden / nuclear hexagrams, dynamic intervening lines by Shi-Ying position, with casting / verdicts / question types / hexagram texts.</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/en/liuren-dark.webp"><img src="docs/assets/screenshots/en/liuren-light.webp" alt="Da Liuren" /></picture><br/><sub><b>Da Liuren</b> — heaven and earth plates, four lessons, three transmissions and the twelve generals; Patterns / Info / Bi Fa / Reference tabs on the right (more under ⋯).</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/en/liuyao-dark.webp"><img src="docs/assets/screenshots/en/liuyao-light.webp" alt="Liuyao (Najia)" /></picture><br/><sub><b>Liuyao (Najia)</b> — cast by time, yarrow stalks, at random or by hand, among other methods; original / changed / hidden hexagrams with Shi-Ying, six relations and six beasts line by line; Overview / Hexagram Setup / Judgment tabs (more under ⋯).</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="docs/assets/screenshots/horosa-geomancy-workspace.png" alt="Astrological geomancy" /><br/><sub><b>Astrological geomancy</b> — the sixteen figures in a shield chart: mothers / daughters / nieces / judge / reconciler, with planet-in-house readings.</sub></td>
-<td width="50%"><img src="docs/assets/screenshots/horosa-almanac-workspace.png" alt="Almanac" /><br/><sub><b>Almanac (Huangli / Tongshu)</b> — traditional suitable / unsuitable activities, duty deity and mansion, Pengzu taboos, auspicious and inauspicious spirits, clash directions, fetal-god position, and date selection.</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/en/classics-dark.webp"><img src="docs/assets/screenshots/en/classics-light.webp" alt="Classics" /></picture><br/><sub><b>Classics</b> — an offline library of 186 classical works on the arts, browsed by discipline, each with its period, author, completeness and base edition, shown as covers or a catalogue; search by title or full text.</sub></td>
+<td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/en/almanac-dark.webp"><img src="docs/assets/screenshots/en/almanac-light.webp" alt="Almanac" /></picture><br/><sub><b>Almanac</b> — a month grid with lunar dates, solar terms and day pillars, with Lunar Calendar, Traditional Almanac, Tong Shu date selection and Date Studio tabs.</sub></td>
 </tr>
 </table>
 
 <div align="center">
-<img src="docs/assets/screenshots/horosa-navigation-overlay.png" alt="Navigation overlay" width="900" />
-<p><em>Navigation overlay — charts & timing, Yi & Sanshi, and tool workbenches grouped together, with search and recents.</em></p>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/en/navigation-dark.webp"><img src="docs/assets/screenshots/en/navigation-light.webp" alt="Navigation overlay" width="900" /></picture>
+<p><em>Navigation overlay — Charts & Forecasting, Yi & San Shi, and Tools grouped together, with search and recents.</em></p>
 </div>
 
 ---
@@ -131,7 +132,7 @@ Horosa runs in Simplified Chinese, Traditional Chinese or English. Pick one unde
 
 - **From source to update**: the three source trees first pass the release gate (tests + preflight checks), then ship as a signed, notarized `.pkg` installer plus 8 update parts identified by content hash (SHA-256), all on GitHub Releases. The in-app updater downloads only parts whose hash changed, verifies and stages them, then swaps them in atomically; if any step fails, the installed version stays untouched and a full update takes over.
 
-Both diagrams are generated by [`docs/assets/src/architecture.py`](docs/assets/src/architecture.py) (Chinese and English, light and dark, with a built-in layout check); edit and re-run it to update them.
+Both diagrams are generated by [`docs/assets/src/architecture.py`](docs/assets/src/architecture.py) (Simplified Chinese, Traditional Chinese and English, light and dark, with a built-in layout check); edit and re-run it to update them.
 
 ---
 
@@ -141,7 +142,7 @@ Both diagrams are generated by [`docs/assets/src/architecture.py`](docs/assets/s
 
 The navigation groups every module under three headings: **Fate (命)** — charts and timing, **Divination (卜)** — the Yi and the Three Formulae, and **Tools (工具)**. Module names map one-to-one onto the tabs inside the app.
 
-### Fate (命) · Charts and Timing
+### Fate (命) · Charts & Forecasting
 
 The strength of this layer is continuity: read a natal chart, walk it forward through time, then bring in a second person — all on the same surface.
 
@@ -156,7 +157,7 @@ The strength of this layer is continuity: read a natal chart, walk it forward th
 - **3D chart** (Babylon.js, same data source as the 2D wheel), **astro-map / astrocartography (ACG)** with map point picking.
 - **AI / storage**: the bottom quick dock jumps to each timing technique; multiple snapshot types; save as a chart record, add notes.
 
-#### Timing (the directions hub)
+#### Forecasting (the directions hub)
 - **Primary directions**:
   - **Methods (arc algorithms)**: Ptolemy (semi-arc proportion, default) / Alcabitius / Meridian / Porphyry / Equal (ecliptic) / Equal (hour circle) / Placidus / Regiomontanus / Campanus / Topocentric / Morinus / Horizontal / Koch / Along-Ecliptic / Edmund Jones and more, each implemented from its geometric definition; where the two readings really differ, a method is offered as "(improved)" (strict spherical geometry, default) and "(classic)" (the traditional program convention).
   - **Direction types**: in zodiaco (default) / in mundo (each method's own mundane position, with mundane meridian / horizon parallels and rapt parallels) / field plane.
@@ -183,7 +184,7 @@ The strength of this layer is continuity: read a natal chart, walk it forward th
 #### Qizheng (Qizheng Siyu / Guolao)
 - The 28-mansion degree system + the seven governors (Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn) + the four remainders (Rahu / Ketu / Ziqi / Yuebei).
 - **Two engines**: Horosa's own / Kinastro (Qizheng). **Mansion degree systems**: true sidereal / classical tables / equatorial tropical.
-- Dignities, transformations, true / mean nodes, Yuebei true / mean apogee, exaltation degrees, time-telling star in true / mean / apparent solar time.
+- Dignities, transformations, true / mean nodes, Yuebei true / mean apogee, exaltation degrees, time-telling star by true solar time, mean solar time or clock time.
 - **Major limits**: Dongwei (co-rotation) / Yumao (classical progressive). Natal and annual Shensha. Three plate views (ring major-limit plate / curated plate / Qizheng diagram).
 
 #### Vedic astrology (Jyotish)
@@ -208,9 +209,9 @@ The strength of this layer is continuity: read a natal chart, walk it forward th
 
 ### Divination (卜) · The Yi and the Three Formulae
 
-The Yi and the Three Formulae are more than independent tabs: Sanshi United is a genuinely working integrated surface.
+The Yi and the Three Formulae are more than independent tabs: San Shi United is a genuinely working integrated surface.
 
-#### Sanshi United (the Three Formulae together)
+#### San Shi United (the Three Formulae together)
 - Qimen + Taiyi + Liuren presented on one surface, **same input, same result and same rich display** as each standalone page.
 - Quick tabs: Overview / Taiyi / Liuren / Qimen (right-hand rich display aligned with the standalone pages); every school option matches the standalone page (local Qimen plate methods of each lineage, monthly-formula plate setting, Taiyi time basis).
 
@@ -384,7 +385,7 @@ Special thanks to [kentang2017](https://github.com/kentang2017) for the long-run
 - Legal & privacy: [docs/legal](docs/legal/) (Terms of Service · Privacy Policy · Security · Network · Open-source notices)
 - Third-party licensing: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 - Application source: `Horosa-Web/` — frontend in `astrostudyui`, backends in `astrostudysrv` and `astropy`, vendored engines in `vendor`
-- Language editions: [README.md](README.md) (Chinese portal) · [README_ZH.md](README_ZH.md) (Chinese guide)
+- Language editions: [README.md](README.md) (Chinese portal) · [README_ZH.md](README_ZH.md) (Chinese guide) · [README_ZH_HANT.md](README_ZH_HANT.md) (Traditional Chinese) · [README_JA.md](README_JA.md) (Japanese)
 
 ---
 
@@ -395,6 +396,7 @@ Special thanks to [kentang2017](https://github.com/kentang2017) for the long-run
 - **[Horosa for Windows](https://github.com/Horace-Maxwell/Horosa-Windows)**: the same workstation for Windows
 - **[Horosa for Linux (beta)](https://github.com/Horace-Maxwell/Horosa-Linux)**: the same workstation for Linux, currently in beta (x64 AppImage and .deb)
 - **[Horosa for Apple Watch](https://apps.apple.com/app/id6812405168)**: almanac, Bazi, Da Liuren, Qimen and Liuyao, all computed offline on the watch with no iPhone needed; free on the App Store (not yet available in mainland China)
+- **[Horosa 3D for Meta Quest](https://github.com/Horace-Maxwell/Horosa-3D)**: the planetarium, 3D chart and primary-direction sphere in a Meta Quest headset, opening with you standing at the centre of the sky; everything is computed on the headset and works offline; now on the Meta Horizon Store
 - **[Horosa mobile app for Mac](https://github.com/Horace-Maxwell/Horosa-PhoneAPP-Mac)**: a Mac port of the Horosa phone app released by Xun Shuang; credit to him and the original team
 - **[UI-Studio](https://github.com/Horace-Maxwell/UI-Studio)**: the whole UI and UX process for coding agents, with checks you can verify
 

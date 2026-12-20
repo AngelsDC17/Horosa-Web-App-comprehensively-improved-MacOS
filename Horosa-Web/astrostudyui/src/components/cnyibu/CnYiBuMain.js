@@ -22,6 +22,7 @@ const XiaoLiuRenMain = React.lazy(() => import(/* webpackChunkName: "xiaoliuren-
 const XiaoChengTuMain = React.lazy(() => import(/* webpackChunkName: "xiaochengtu-main" */ '../xiaochengtu/XiaoChengTuMain'));
 const FeiGongMain = React.lazy(() => import(/* webpackChunkName: "feigong-main" */ '../feigong/FeiGongMain'));
 const LingQiMain = React.lazy(() => import(/* webpackChunkName: "lingqi-main" */ '../lingqi/LingQiMain'));
+const LingQianMain = React.lazy(() => import(/* webpackChunkName: "lingqian-main" */ '../lingqian/LingQianMain'));
 import QuickDockBar from '../common/QuickDockBar';
 import { CNYIBU_SUBTABS } from '../../constants/SubTabRegistry';
 
@@ -106,6 +107,9 @@ class CnYiBuMain extends Component{
 				},
 				lingqi:{
 					fun: null
+				},
+				lingqian:{
+					fun: null
 				}
 			},
 		};
@@ -125,6 +129,7 @@ class CnYiBuMain extends Component{
 			shenyishu: createRef(),
 			geomancy: createRef(),
 			lingqi: createRef(),
+			lingqian: createRef(),
 		};
 
 		this.changeTab = this.changeTab.bind(this);
@@ -480,6 +485,21 @@ class CnYiBuMain extends Component{
 								height={contentHeight}
 								fields={this.props.fields}
 								hook={this.state.hook.lingqi}
+								dispatch={this.props.dispatch}
+								onResultChange={this.refreshDock}
+								hideQuickDock
+							/>
+						</Suspense>
+					</TabPane>
+
+					<TabPane tab="灵签" key="lingqian">
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<LingQianMain
+								ref={this.attachChildRef('lingqian')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.lingqian}
 								dispatch={this.props.dispatch}
 								onResultChange={this.refreshDock}
 								hideQuickDock

@@ -68,3 +68,10 @@ describe('位义细节', () => {
 		expect(v.note).toContain(r.draws[3].card.name_cn);
 	});
 });
+
+describe('月相牌阵八相次序', () => {
+	test('与全站月相同序:新月 → 娥眉月 → 上弦 → 盈凸 → 满月 → 亏凸 → 下弦 → 残月(曾把 2 位写成盈凸、4 位写成「盈」)', () => {
+		expect(SPREADS.moon8.positions.map((p) => p.label)).toEqual(['新月', '娥眉月', '上弦', '盈凸', '满月', '亏凸', '下弦', '残月']);
+		SPREADS.moon8.positions.forEach((p) => expect(p.meaning).toBe(p.label));
+	});
+});

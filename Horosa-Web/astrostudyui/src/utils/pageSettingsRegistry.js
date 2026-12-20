@@ -147,6 +147,16 @@ export const PAGE_SETTINGS_REGISTRY = [
 		},
 	},
 	{
+		page: 'lingqian', storageKey: 'horosa.lingqian.settings.v1', file: 'components/lingqian/LingQianMain.js', exportName: 'LINGQIAN_PAGE_SETTINGS', changeVia: 'stateKey', stateAlias: 's',
+		fields: ['set', 'jiao', 'seedMode', 'display', 'category', 'visible'],
+		exempt: {
+			manualSeed: '手动种子是每一签的输入',
+			manualPick: '手动查签是这一签的求法(逐签操作)',
+			pickNo: '签号是每一签的输入',
+			question: '所问之事是每一签的输入',
+		},
+	},
+	{
 		page: 'xiaoliuren', storageKey: 'horosa.xiaoliuren.settings.v1', file: 'components/xiaoliuren/XiaoLiuRenMain.js', exportName: 'XIAOLIUREN_PAGE_SETTINGS', changeVia: 'stateKey', stateAlias: 'settings',
 		fields: ['school', 'showOneThree'],
 		exempt: {},
@@ -293,6 +303,18 @@ export const PAGE_SETTINGS_REGISTRY = [
 		fields: ['tab', 'mayanCorrelation', 'hdTrueNode', 'spiritQuadrant'],
 		exempt: {
 			remote: '人类图 / 灵名字母是接口返回,不是设置', remoteKey: '已取结果对应的请求键,不是设置', loading: '加载中状态', loadError: '加载失败提示',
+		},
+	},
+	{
+		page: 'xingming', storageKey: 'horosa.xingming.settings.v1', file: 'components/xingming/xingmingSnapshot.js', exportName: 'XINGMING_PAGE_SETTINGS', changeVia: 'stateKey', stateAlias: 's',
+		consumers: ['components/xingming/XingMingMain.js'],
+		fields: ['tab', 'surnameMode', 'detail', 'pickLen', 'pickSancai'],
+		exempt: {
+			source: '来源(当前命盘 / 自己填)是每次查看的输入', free: '自己填的姓名与逐字选择是输入(要留就存成事盘,不进页面设置)',
+			chartX: '当前命盘的逐字选择与候选随该命盘记录存,不进页面设置', chartKey: '读逐字选择时对应的命盘(记录号或未存档盘的姓名),不是设置',
+			candidateDraft: '比名输入框里正在打的字', pickRow: '起名表点中的一行(逐次操作)', pickA: '起名点中的第一字(逐次操作)', pickB: '起名点中的第二字(逐次操作)',
+			pickSig: '起名点选所对应的姓笔画 / 性别 / 选项(换了就作废),不是设置', preview: '中栏正在预览的名(逐次操作)',
+			linkedCid: '连在页面上的那条姓名事盘(随改随存回那一条),不是设置', caseMsg: '存回事盘失败的提示',
 		},
 	},
 	{

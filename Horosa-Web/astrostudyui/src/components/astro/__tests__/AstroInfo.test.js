@@ -22,7 +22,7 @@ describe('AstroInfo display mode', ()=>{
 			hsys: 'Alcabitus',
 		}, {})).toEqual({
 			zodiacal: '恒星黄道',
-			hsys: 'Alcabitus',
+			hsys: 'Alcabitius',   // 后端回显标识 Alcabitus,显示用通行拼法
 		});
 		// 派生盘:宫位实为「变换后上升整宫」→ 标注只认实算口径,不报请求分宫制。
 		expect(resolveAstroDisplayMode({

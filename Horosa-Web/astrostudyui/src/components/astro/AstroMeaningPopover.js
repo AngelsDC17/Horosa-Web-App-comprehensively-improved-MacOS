@@ -126,8 +126,11 @@ export function renderMeaningContent(tip){
 	if(lines.length === 0){
 		return null;
 	}
+	// 释义自带英文对照分区的(奇门象意说明框),根节点标上;其余照所在页取
+	const i18nScope = typeof rawTip.i18n === 'string' && rawTip.i18n ? rawTip.i18n : undefined;
 	return (
 		<div
+			data-horosa-i18n={i18nScope}
 			style={{
 				width: 560,
 				maxWidth: 'min(560px, calc(100 * var(--horosa-lvw, 1vw) - 28px))',

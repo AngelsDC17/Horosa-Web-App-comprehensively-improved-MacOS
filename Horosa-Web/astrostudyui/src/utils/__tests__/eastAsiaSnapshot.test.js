@@ -45,6 +45,52 @@ describe('东亚诸术快照', ()=>{
 		expect(b[1].ruler).toBe('己');
 		expect(JSON.stringify(a)).not.toBe(JSON.stringify(b));
 	});
+	it('五运六气:1975-02-10 属乙卯运气年(金运不及、阳明司天 = 天符,不及得司天之助为平气),出生落初运初之气', ()=>{
+		const w = buildEastAsiaModel(PARAMS, null, {}, NOW).wuyun;
+		expect(w.birth.gz).toBe('乙卯');
+		expect(w.birth.info.zhongyun.label).toBe('少商');
+		expect(w.birth.info.tonghua).toEqual(['天符']);
+		expect(w.birth.info.pingqi).toBe('不及得司天之助');
+		expect([w.birth.yunIndex, w.birth.qiIndex]).toEqual([0, 0]);
+		const text = buildEastAsiaSnapshotText(PARAMS, null, {}, NOW);
+		expect(text).toContain('出生运气年:乙卯 年');
+		expect(text).toContain('初之气(主气 厥阴风木 / 客气 太阴湿土,不相得·主胜客(逆))');
+		// 流年:2026 丙午,水运太过、少阴君火司天;2026-11-07 在五之气、四运
+		expect(w.flow.gz).toBe('丙午');
+		expect(w.flow.info.yunqi.label).toBe('不和(运克气)');
+		expect([w.flow.yunIndex, w.flow.qiIndex]).toEqual([3, 4]);
+		expect(text).toContain('今日所在:四运');
+	});
+	it('五运六气按大寒换年:大寒后立春前出生,运气年已换、干支年(立春)未换', ()=>{
+		const m = buildEastAsiaModel({ ...PARAMS, date: '1975/01/30', zone: '+08:00' }, null, {}, NOW);
+		expect(m.wuyun.birth.gz).toBe('乙卯');
+		expect(m.zurkhai.yearZhi).toBe('寅');
+		const before = buildEastAsiaModel({ ...PARAMS, date: '1975/01/15', zone: '+08:00' }, null, {}, NOW);
+		expect(before.wuyun.birth.gz).toBe('甲寅');
+	});
+	it('流年运气跟流年设置走', ()=>{
+		const w = buildEastAsiaModel(PARAMS, null, { flowYear: 2024 }, NOW).wuyun.flow;
+		expect(w.gz).toBe('甲辰');
+		expect(w.qiIndex).toBe(-1);   // 今天(2026)不在 2024 运气年里,不标所在步
+	});
+	it('流年没手填:元旦到大寒之间取今天所在的(上一个)运气年,照样写今日所在', ()=>{
+		const m = buildEastAsiaModel(PARAMS, null, {}, Date.UTC(2027, 0, 5, 4));
+		expect([m.wuyun.flow.year, m.wuyun.flow.gz]).toEqual([2026, '丙午']);
+		expect([m.wuyun.flow.yunIndex, m.wuyun.flow.qiIndex]).toEqual([4, 5]);
+		expect(buildEastAsiaSnapshotText(PARAMS, null, {}, Date.UTC(2027, 0, 5, 4))).toContain('今日所在:终运');
+	});
+	it('公元 1–999 年的交运交气日期也是四位年份(按位截月日不错位)', ()=>{
+		const b = buildEastAsiaModel({ ...PARAMS, date: '0500/12/01', zone: '+08:00' }, null, {}, NOW).wuyun.birth;
+		expect(b.timeline.yun.every((s)=>/^0500-\d\d-\d\d \d\d:\d\d$/.test(s.at))).toBe(true);
+		expect(b.timeline.yun[4].at.slice(5, 7)).toBe('11');
+		const b5 = buildEastAsiaModel({ ...PARAMS, date: '0005/06/01', zone: '+08:00' }, null, {}, NOW).wuyun.birth;
+		expect(b5.timeline.start.at.slice(0, 5)).toBe('0005-');
+	});
+	it('流年 9999 出了节气表:不出流年卡,快照写明未排', ()=>{
+		const m = buildEastAsiaModel(PARAMS, null, { flowYear: 9999 }, NOW);
+		expect(m.wuyun.flow).toBe(null);
+		expect(buildEastAsiaSnapshotText(PARAMS, null, { flowYear: 9999 }, NOW)).toContain('流年 9999 年运气不在节气表覆盖范围内');
+	});
 	it('流年可指定', ()=>{
 		const m = buildEastAsiaModel(PARAMS, null, { flowYear: 2030 }, NOW);
 		expect(m.flowYear).toBe(2030);

@@ -59,11 +59,15 @@ class AstroPrimaryDirection extends Component{
 			pdOrbYears: readPdOrbYears(),
 			// 工具栏实测真高(换行后随之增大;表格高度按它扣减 → 永不被工具栏遮挡)
 			toolbarH: 48,
+			// 表头实测真高(列名折行时变高;缺省按单行 35px)
+			tableHeaderH: 0,
 		}
 
 		this.searchInput = null;
 		this.toolbarRef = null;
 		this.bindToolbarRef = this.bindToolbarRef.bind(this);
+		this.tableWrapRef = null;
+		this.bindTableWrapRef = this.bindTableWrapRef.bind(this);
 
 		this.convertToDataSource = this.convertToDataSource.bind(this);
 		this.convertText = this.convertText.bind(this);
@@ -128,6 +132,10 @@ class AstroPrimaryDirection extends Component{
 		if(this._toolbarRO){
 			try{ this._toolbarRO.disconnect(); }catch(e){ /* noop */ }
 			this._toolbarRO = null;
+		}
+		if(this._tableHeadRO){
+			try{ this._tableHeadRO.disconnect(); }catch(e){ /* noop */ }
+			this._tableHeadRO = null;
 		}
 	}
 
@@ -239,12 +247,16 @@ class AstroPrimaryDirection extends Component{
 		// scroll.y 只管表体;容器(overflow hidden)内实际还有 工具栏(48+10mb=58)、表头(size=small ~35px)、
 		// 分页行(24px 控件 + margin-top 10 = 34px)。旧值 表头39/分页56(误按 16×2 margin)总超 ~42px →
 		// 页底残留 ~40px 空条(此前被「容器偏矮」的页底空白掩盖,测真高填满后暴露)。据实测校准至贴合。
-		const tableHeaderReserve = 35;
+		// 表头按实测真高扣(列名折成两行时比单行高 20px 上下;未量到时按单行 35)
+		const tableHeaderReserve = this.state.tableHeaderH || 35;
 		const paginationReserve = 34;
 		const bottomSafeReserve = 6;
 		const tableReserve = controlHeight + controlBottom + tableHeaderReserve + paginationReserve + bottomSafeReserve;
 		let tblY = height - tableReserve;
-		if(tblY < 200){
+		// 表体高下限 200:页面太矮(放大档 + 工具栏折成多行 + 表头两行)时按下限排,整页总高超出容器 ——
+		// 此时整页改为可纵向滚动、表格区不随容器收缩,分页行滚得到(此前容器 overflow:hidden,分页整行被裁、点不到)
+		const tableAtFloor = tblY < 200;
+		if(tableAtFloor){
 			tblY = 200;
 		}
 
@@ -258,6 +270,10 @@ class AstroPrimaryDirection extends Component{
 			flex: '1 1 auto',
 			minHeight: 0,
 		};
+		if(tableAtFloor){
+			style.overflowY = 'auto';
+			tableWrapStyle.flex = '0 0 auto';
+		}
 
 		let dsres = this.convertToDataSource(pds);
 		let ds = dsres.ds;
@@ -697,7 +713,7 @@ class AstroPrimaryDirection extends Component{
 						释放框架：应星＝hyleg（五释放位置×昼夜自动选定），迫星＝anareta。释放框架（hyleg-anareta）为古典寿限技术的还原：仅展示定向弧与对应年龄。寿命计算是历史技术，各家规则分歧极大，不应据以预测真实寿命。
 					</div>
 				) : null}
-				<div style={tableWrapStyle}>
+				<div style={tableWrapStyle} ref={this.bindTableWrapRef}>
 					<Table
 						className='horosa-primary-direction-table'
 						key={tableKey}

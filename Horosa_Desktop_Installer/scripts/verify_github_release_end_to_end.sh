@@ -151,7 +151,8 @@ cleanup() {
 trap 'hx_on_exit cleanup' EXIT
 
 pkgutil --expand-full "${DOWNLOAD_ROOT}/${DESKTOP_OFFLINE_PKG}" "${TMP_INSTALL}/expanded-offline" >/dev/null
-OFFLINE_COMPONENT_SCRIPT="$(find "${TMP_INSTALL}/expanded-offline" -path '*/Scripts/postinstall' | head -n 1)"
+# 只认主组件包的 postinstall(界面语言的 ui-language-*.pkg 小包另带 postinstall)
+OFFLINE_COMPONENT_SCRIPT="$(find "${TMP_INSTALL}/expanded-offline" -path '*/Scripts/postinstall' -not -path '*/ui-language-*' | head -n 1)"
 
 mkdir -p "${TMP_INSTALL}/offline-target/Applications"
 rsync -a "${APP_BUNDLE_PATH}/" "${TMP_INSTALL}/offline-target/Applications/${APP_NAME}.app/"

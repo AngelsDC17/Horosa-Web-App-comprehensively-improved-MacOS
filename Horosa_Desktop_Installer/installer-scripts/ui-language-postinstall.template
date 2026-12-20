@@ -1,0 +1,24 @@
+#!/bin/bash
+# 安装器「安装类型」一步选了某种界面语言时才跑(无载荷小包:英文 / 简体 / 繁体各一个,同一时刻只会选中一个;
+# 选「保持现在的设置」时一个都不跑)。由 scripts/build_ui_language_pkgs.sh 渲染(__占位符__)。
+# 记下所选语言与一个一次性编号,文件交给此刻坐在屏幕前装的那个账户:该账户下次打开 App 时,桌面壳(菜单与自带窗口)
+# 和页面各采用一次,之后在应用里切换的语言照常保留;再装一次并另选,会换成新选的那种。别的账户不受影响。
+# 不写的情形(一切照旧:新装跟系统语言,更新保持原设置):命令行安装(installer 命令 / 脚本部署 —— 默认项按安装进程的
+# 语言取,未必是哪个账户想要的)、没人登录在屏幕前。无论如何都不让安装失败。
+# HOROSA_RUNTIME_SHARED_ROOT / HOROSA_UI_LANGUAGE_OWNER_UID 只给核验脚本在临时目录里真跑用。
+TARGET_VOLUME="${3:-/}"
+SHARED_ROOT="${HOROSA_RUNTIME_SHARED_ROOT:-${TARGET_VOLUME%/}/Users/Shared/__SHARED_ROOT_NAME__}"
+MARKER="${SHARED_ROOT}/installer-ui-language.txt"
+[ -z "${COMMAND_LINE_INSTALL:-}" ] || exit 0
+console_uid="${HOROSA_UI_LANGUAGE_OWNER_UID:-$(/usr/bin/stat -f%u /dev/console 2>/dev/null || true)}"
+case "${console_uid}" in
+  ''|0|*[!0-9]*) exit 0 ;;
+esac
+{
+  /bin/mkdir -p "${SHARED_ROOT}" &&
+    printf '%s\n%s-%s\n' "__UI_SCRIPT__" "$(/bin/date +%s)" "$$" > "${MARKER}.tmp" &&
+    /bin/chmod 644 "${MARKER}.tmp" &&
+    /usr/sbin/chown "${console_uid}" "${MARKER}.tmp" &&
+    /bin/mv -f "${MARKER}.tmp" "${MARKER}"
+} >/dev/null 2>&1 || /bin/rm -f "${MARKER}.tmp" >/dev/null 2>&1 || true
+exit 0

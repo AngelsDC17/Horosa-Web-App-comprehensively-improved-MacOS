@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- README 横幅(1280×330,2 倍渲染;标语用 README 原有的那句)。地址后缀:#theme=light|dark&lang=zh|en&platform=win|mac。改完跑 render.sh。
+<!-- README 横幅(1280×330,2 倍渲染;标语用 README 原有的那句)。地址后缀:#theme=light|dark&lang=zh|hant|en|ja&platform=win|mac。改完跑 render.sh。
      「26 门技法 · 60+ 流派」与 README 全功能清单同一数字;数字一变,改这里并重渲。卡片里是虚构盘例的真实截图。 -->
 <meta charset="utf-8"><link rel="stylesheet" href="common.css">
 <style>
@@ -18,6 +18,11 @@
           box-shadow: 0 18px 40px -24px rgba(0,0,0,.45); }
   .card img { display: block; width: 100%; height: auto; border-radius: 12px; background: #fff; }
   .cap { margin-top: 8px; display: flex; justify-content: space-between; font: 600 12px var(--mono); color: var(--ink-3); }
+  html[lang="zh-Hant"] body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Segoe UI", sans-serif; }
+  html[lang="zh-Hant"] h1 .zh { font-family: "Songti TC", "Songti SC", serif; }
+  html[lang="ja"] body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Segoe UI", sans-serif; }
+  html[lang="ja"] h1 .zh { font-family: "Hiragino Mincho ProN", "Songti SC", serif; }
+  html[lang="ja"] .tag { font-size: 30px; }
 </style>
 <div class="brand">
   <div class="logo"><img src="horosa-icon-256.png" alt=""><h1 id="name"></h1></div>
@@ -29,9 +34,10 @@
 <script>
   const q = new URLSearchParams(location.hash.slice(1));
   const theme = q.get('theme') === 'dark' ? 'dark' : 'light';
-  const lang = q.get('lang') === 'en' ? 'en' : 'zh';
+  const lang = ['en', 'hant', 'ja'].includes(q.get('lang')) ? q.get('lang') : 'zh';
   const mac = q.get('platform') === 'mac';
   document.documentElement.dataset.theme = theme;
+  document.documentElement.lang = { zh: 'zh-Hans', hant: 'zh-Hant', en: 'en', ja: 'ja' }[lang];
   const T = {
     zh: {
       name: '<span class="zh">星阙</span> Horosa',
@@ -40,12 +46,26 @@
       chips: [mac ? 'macOS 12+ · Apple Silicon' : 'Windows 10 / 11 · x64', '<b>26</b> 门技法 · <b>60+</b> 流派', 'AI · MCP', 'AGPL-3.0'],
       cap: ['占星 · 本命盘', '虚构盘例'],
     },
+    hant: {
+      name: '<span class="zh">星闕</span> Horosa',
+      tag: `把所有玄學放進一個原生 ${mac ? 'Mac' : 'Windows'} 軟體裡`,
+      sub: '命 · 卜 · 工具三區 · 26 門主技法 · 60+ 子技法流派 · 離線排盤與 AI 解讀',
+      chips: [mac ? 'macOS 12+ · Apple Silicon' : 'Windows 10 / 11 · x64', '<b>26</b> 門技法 · <b>60+</b> 流派', 'AI · MCP', 'AGPL-3.0'],
+      cap: ['占星 · 本命盤', '虛構盤例'],
+    },
     en: {
       name: 'Horosa <span class="zh">星阙</span>',
       tag: `Every kind of metaphysics, in one native ${mac ? 'Mac' : 'Windows'} app`,
       sub: 'Astrology, Bazi, Zi Wei, Qimen, Liu Ren and more: 26 core techniques, 60+ schools, offline, with AI analysis.',
       chips: [mac ? 'macOS 12+ · Apple Silicon' : 'Windows 10 / 11 · x64', '<b>26</b> techniques · <b>60+</b> schools', 'AI · MCP', 'AGPL-3.0'],
       cap: ['Natal chart', 'fictional example'],
+    },
+    ja: {
+      name: 'Horosa <span class="zh">星闕</span>',
+      tag: `あらゆる占術を、ひとつのネイティブ ${mac ? 'Mac' : 'Windows'} アプリに`,
+      sub: '西洋占星術・四柱推命・紫微斗数・奇門遁甲・六壬など 26 の主要技法、60 以上の流派。オフラインで動作し、AI 解析にも対応。',
+      chips: [mac ? 'macOS 12+ · Apple Silicon' : 'Windows 10 / 11 · x64', '<b>26</b> 技法 · <b>60+</b> 流派', 'AI · MCP', 'AGPL-3.0'],
+      cap: ['ネイタルチャート', '架空の例'],
     },
   }[lang];
   document.getElementById('name').innerHTML = T.name;

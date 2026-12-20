@@ -1,4 +1,4 @@
-// 命 · 其他 · 东亚:藏历藏占 / 蒙古 Zurkhai / 算命学 / 九星气学 / 洛书流年 / 易卦星盘。
+// 命 · 其他 · 东亚:藏历藏占 / 蒙古 Zurkhai / 算命学 / 九星气学 / 洛书流年 / 五运六气 / 易卦星盘。
 // 全部在前端按出生资料算(易卦星盘另读本命盘的星位与宫位),与「其他」页其余技法同一版式:
 // 左栏时间地点与选项,中栏图,右栏表,最右是技法切换。
 import { Component } from 'react';
@@ -12,8 +12,10 @@ import { normBinaryGender } from '../../utils/kinAstroFieldsSync';
 import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
 import {
 	EAST_ASIA_TABS, EAST_ASIA_PAGE_SETTINGS, buildEastAsiaModel, eastAsiaSnapshotLines, eastAsiaParamsFromFields, geoChangeFieldsPatch,
-	tibetanDateText,
+	tibetanDateText, wuyunYearSummary,
 } from '../../utils/eastAsiaSnapshot';
+import { LIUQI, YUN_STEP_NAMES, QI_STEP_NAMES } from '../../utils/wuyunLiuqi';
+import { monthDayLabel } from '../../utils/dateStrSafe';
 import { MEWA_COLOR, hexName, trigramName, rabjungText, ZURKHAI_RELATION, EAST_ASIA_ANIMALS, EAST_ASIA_BRANCHES } from '../../utils/eastAsiaArts';
 import EastAsiaBoard from './EastAsiaBoard';
 import QuickDockBar from '../common/QuickDockBar';
@@ -111,7 +113,7 @@ export default class EastAsiaMain extends Component{
 			<div className="horosa-huangji-input-stack horosa-kinastro-input-stack">
 				<div>
 					<div className="horosa-side-panel-title">东亚诸术设置</div>
-					<div className="horosa-side-panel-subtitle">藏、蒙、日诸术与易卦星盘</div>
+					<div className="horosa-side-panel-subtitle">藏、蒙、日诸术,五运六气与易卦星盘</div>
 				</div>
 				<XQSideSection iconName={sideSectionIcon('time')} title="时间与地点" collapsible={false}>
 					<SpaceTimePanel
@@ -229,6 +231,7 @@ export default class EastAsiaMain extends Component{
 						? { year: r.year, age: '—', center: '—', active: '—', cell: '早于出生' }
 						: { year: r.year, age: r.age, center: r.center, active: r.active, cell: (r.cells.find((c)=>c.active) || {}).label || '' }))} />
 			),
+			wuyun: this.renderWuyun(model, kv),
 			iching: model.iching.rows.length ? (
 				<div style={FILL}>
 					<SmallTable columns={[{ key: 'p', title: '星' }, { key: 'deg', title: '度卦 → 合后' }, { key: 'sign', title: '座卦 → 合后' }, { key: 'house', title: '宫卦 → 合后' }]}
@@ -245,11 +248,49 @@ export default class EastAsiaMain extends Component{
 		return (
 			<Tabs activeKey={this.state.tab} onChange={(key)=>this.setOpt({ tab: key })} tabPosition="top" className="horosa-huangji-tabs horosa-kinastro-tabs">
 				{EAST_ASIA_TABS.map((item)=>(
-					<TabPane tab={<span title={item.full || item.label}>{item.label}</span>} key={item.key}>
+					<TabPane tab={<span title={item.full || item.label} data-horosa-i18n={item.key === 'wuyun' ? 'wuyun mingother' : undefined}>{item.label}</span>} key={item.key}>
 						<div style={{ ...FILL, height: '100%' }}>{panes[item.key]}</div>
 					</TabPane>
 				))}
 			</Tabs>
+		);
+	}
+
+	// 五运六气:出生运气年的五运五步、六气六步(出生所落那一步标 ★),末尾流年运气与今日所在
+	renderWuyun(model, kv){
+		const b = model.wuyun && model.wuyun.birth;
+		const f = model.wuyun && model.wuyun.flow;
+		if(!b){ return <div style={cardStyle} data-horosa-i18n="wuyun mingother">出生时刻不在节气表覆盖范围内(公元 1 年大寒至 9999 年大寒),五运六气未排。</div>; }
+		const info = b.info;
+		// 日期整段不断;运名 / 气名 / 表头中文整段不断、英文可折(类名规则在 14-page-fixes / 21b-english);
+		// 加临一格按普通折行(作纯文本时按「短标签」只在间隔号处断,「不相得·客胜主(从)」一段就把窄栏撑出两像素)
+		const day = (v)=><span style={{ whiteSpace: 'nowrap' }}>{v}</span>;
+		const nm = (v)=><span className="horosa-wuyun-name">{v}</span>;
+		// 三张表 + 一张卡按自然高度排,整页签内容区一条滚动条(不各自压扁成小滚动框)
+		return (
+			<div className="horosa-dongya-wuyun" data-horosa-i18n="wuyun mingother" style={{ display: 'block', width: '100%', flex: '0 0 auto' }}>
+				{kv([
+					['出生运气年', `${b.gz}(${b.timeline.start.at} 大寒起)`],
+					['中运', `${info.zhongyun.label} · ${info.zhongyun.text}`],
+					['司天 / 在泉', `${LIUQI[info.sitian].full} / ${LIUQI[info.zaiquan].full}`],
+					['运气格局', info.yunqi.label],
+					['运气同化', info.tonghua.length ? info.tonghua.join('、') : '无'],
+					['平气', info.pingqi || '否'],
+				])}
+				{/* 出生所落那一步在步名后标 ★(不另占一列,窄栏里少一列就少折行) */}
+				<SmallTable columns={[{ key: 'n', title: nm('五运'), render: nm }, { key: 'at', title: nm('交运日'), render: day }, { key: 'zhu', title: nm('主运'), render: nm }, { key: 'ke', title: nm('客运'), render: nm }]}
+					rows={YUN_STEP_NAMES.map((n, i)=>({ n: i === b.yunIndex ? `${n} ★` : n, at: monthDayLabel(b.timeline.yun[i].at), zhu: info.zhuyun[i].label, ke: info.keyun[i].label }))} />
+				<SmallTable columns={[{ key: 'n', title: nm('六气'), render: nm }, { key: 'at', title: nm('交气日'), render: day }, { key: 'zhu', title: nm('主气'), render: nm }, { key: 'ke', title: nm('客气'), render: nm }, { key: 'rel', title: nm('加临'), render: (v)=><span>{v}</span> }]}
+					rows={QI_STEP_NAMES.map((n, i)=>({ n: i === b.qiIndex ? `${n} ★` : n, at: monthDayLabel(b.timeline.qi[i].at), zhu: LIUQI[info.zhuqi[i]].full, ke: LIUQI[info.keqi[i]].full, rel: info.jialin[i].label }))} />
+				{f ? (
+					<div style={{ ...cardStyle, marginTop: 8 }}>
+						<div>流年 {f.year} 年运气({f.gz}):{wuyunYearSummary(f.info)}</div>
+						{f.qiIndex >= 0 && f.yunIndex >= 0 ? <div style={{ marginTop: 6 }}>今日所在:{YUN_STEP_NAMES[f.yunIndex]}(客运 {f.info.keyun[f.yunIndex].label})· {QI_STEP_NAMES[f.qiIndex]}(客气 {LIUQI[f.info.keqi[f.qiIndex]].full},{f.info.jialin[f.qiIndex].label})</div> : null}
+					</div>
+				) : (model.wuyun && model.wuyun.flowYear ? (
+					<div style={{ ...cardStyle, marginTop: 8 }}>流年 {model.wuyun.flowYear} 年运气不在节气表覆盖范围内(公元 1 年大寒至 9999 年大寒),未排。</div>
+				) : null)}
+			</div>
 		);
 	}
 
@@ -311,7 +352,7 @@ export default class EastAsiaMain extends Component{
 							<div className="horosa-side-panel-heading horosa-huangji-info-heading-main">
 								<div>
 									<div className="horosa-side-panel-title">东亚诸术</div>
-									<div className="horosa-side-panel-subtitle">藏历 · 藏占 · 蒙古 · 算命学 · 九星 · 洛书 · 易卦</div>
+									<div className="horosa-side-panel-subtitle">藏历 · 藏占 · 蒙古 · 算命学 · 九星 · 洛书 · 运气 · 易卦</div>
 								</div>
 							</div>
 							{this.renderTables(model)}

@@ -16,5 +16,7 @@
   "releaseMakeLatest": true,
   "releaseTagPrefix": "v",
   "appName": "星阙",
+  "appNameHant": "星闕",
+  "appNameEn": "Horosa",
   "sharedRootName": "Horosa"
 }

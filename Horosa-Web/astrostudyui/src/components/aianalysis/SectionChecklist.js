@@ -3,9 +3,11 @@
 //   · groups 有值(getSectionGroupsForTechnique 命中厚技法)→ 组标题 + 组内勾选两级渲染;
 //   · groups 空/null → 维持现状扁平单列勾选。
 //   · onSelectAll/onClear/onReset 任一缺省 → 该按钮不渲染;三者全缺 → 无工具条(父自带工具条时用)。
+//   · techKey:段名所属技法(英文档按那一技法页的用语译段名,见 utils/aiSectionI18nScope)。
 // 依赖极简:只依赖通用 UI 套件 xq-ui,不引任何技法组件。
 import React from 'react';
 import { XQButton, XQCheckItem, XQCheckList, XQToolbar } from '../xq-ui';
+import { aiSectionI18nScope } from '../../utils/aiSectionI18nScope';
 
 export default function SectionChecklist({
 	options,
@@ -19,7 +21,9 @@ export default function SectionChecklist({
 	toolbarClassName = '',
 	checklistClassName = '',
 	groupTitleClassName = '',
+	techKey = '',
 }){
+	const i18nScope = aiSectionI18nScope(techKey);
 	const opts = Array.isArray(options) ? options : [];
 	const sel = Array.isArray(selected) ? selected : [];
 	const validGroups = Array.isArray(groups) && groups.length ? groups : null;
@@ -34,7 +38,7 @@ export default function SectionChecklist({
 					checked={sel.indexOf(sec) >= 0}
 					onClick={onToggle ? ()=>onToggle(sec) : undefined}
 				>
-					{sec}
+					<span data-horosa-i18n={i18nScope}>{sec}</span>
 				</XQCheckItem>
 			))}
 		</XQCheckList>

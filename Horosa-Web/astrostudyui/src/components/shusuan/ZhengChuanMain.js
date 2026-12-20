@@ -25,6 +25,7 @@ import { saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
 import { SCHOOL_LABEL } from './zhengchuanSchools';
 import { ownedBoxSizeRef, narrowBoardVars } from '../../utils/boxSizeVars';
 import { chartDayBoundary } from '../../utils/dayBoundaryResolve';
+import { EN_KEEP_CLASS } from '../../utils/scriptMode';
 
 const { TabPane } = Tabs;
 
@@ -327,6 +328,11 @@ class ZhengChuanMain extends Component {
 		return v[String(n)] || '';
 	}
 
+	/** 条文正文(古籍原文):英文档照样显示原文,不按句拆译。 */
+	verseNode(n) {
+		return <span className={EN_KEEP_CLASS}>{this.verse(n)}</span>;
+	}
+
 	/**
 	 * 右栏子tab —— 样式照本页诸兄弟（horosa-huangji-tabs）。
 	 * 🔴 此前右栏是一长列卡直吐：条文动辄上百条(流年 108 年)，全平铺则要滚很久才见底，
@@ -363,7 +369,7 @@ class ZhengChuanMain extends Component {
 			Object.keys(b.items || {}).forEach((k) => {
 				const it = b.items[k];
 				if (it.skipped) rows.push([k, it.reason]);
-				else (it.nums || []).forEach((n) => rows.push([`${k} ${n}`, this.verse(n)]));
+				else (it.nums || []).forEach((n) => rows.push([`${k} ${n}`, this.verseNode(n)]));
 			});
 			// 🔴 流年【列全】——此前只出前 24 岁(slice(0,24))，而本支覆盖 108 年，
 			//    中栏又明写「覆盖 108 年」，两处自相矛盾：说了有 108 年却只给 24 年。
@@ -381,7 +387,7 @@ class ZhengChuanMain extends Component {
 								['覆盖', `${ln.rows.length} 年（1~${ln.rows.length}）`],
 							])}
 							{this.card(`流年条文（${ln.rows.length} 年全）`, ln.rows.map((x) => [
-								`${x.age}岁 ${x.gz}`, x.missing ? '古籍原缺此格' : `${x.num} ${this.verse(x.num)}`,
+								`${x.age}岁 ${x.gz}`, x.missing ? '古籍原缺此格' : <>{`${x.num} `}{this.verseNode(x.num)}</>,
 							]))}
 						</>
 					),
@@ -411,7 +417,7 @@ class ZhengChuanMain extends Component {
 			['性情', '祖业', '财运', '职业'].forEach((k) => {
 				const v = m.benming && m.benming[k];
 				if (!v) return;
-				rows.push([`${k} ${v.num || '—'}`, v.num ? this.verse(v.num) : '（不可得）']);
+				rows.push([`${k} ${v.num || '—'}`, v.num ? this.verseNode(v.num) : '（不可得）']);
 			});
 			return this.auxTabs([
 				{ key: 'benming', label: '断本命', node: this.card('断本命', rows.length ? rows : [['—', '暂无']]) },

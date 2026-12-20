@@ -556,7 +556,7 @@ export const prashnaPanelMethods = {
 								<div className="horosa-info-row"><span>出生须臾</span><strong>{isUiEnglish() ? `${muhurta.birthMuhurta.nameEn} ` : <>{muhurta.birthMuhurta.name}（{muhurta.birthMuhurta.nameEn}）</>}· {muhurta.birthMuhurta.nature === 'auspicious' ? '吉' : (muhurta.birthMuhurta.nature === 'inauspicious' ? '凶' : '中')}{muhurta.birthMuhurta.isAbhijit ? (muhurta.birthMuhurta.abhijitAuspicious === false ? ' · Abhijit(周三不取)' : ' · Abhijit 吉') : ''}</strong></div>
 							) : null}
 							{muhurta.panchaka ? (
-								<div className="horosa-info-row"><span>Panchaka</span><strong className={muhurta.panchaka.isPanchaka ? 'is-warn' : 'is-good'}>{muhurta.panchaka.typeLabel}（余{muhurta.panchaka.remainder}）</strong></div>
+								<div className="horosa-info-row"><span>Panchaka</span><strong className={muhurta.panchaka.isPanchaka ? 'is-warn' : 'is-good'}>{muhurta.panchaka.typeLabel}{isUiEnglish() ? ` (remainder ${muhurta.panchaka.remainder})` : `（余${muhurta.panchaka.remainder}）`}</strong></div>
 							) : (muhurtaFailed('panchaka') ? (
 								<div className="horosa-info-row"><span>Panchaka</span><strong className="is-warn">未能计算</strong></div>
 							) : null)}

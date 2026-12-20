@@ -16,6 +16,10 @@ const NOTE_PAGE_ONLY_DEFAULT = '内容来自技法页里的操作,只能读用�
 export function pageOnlyTechniqueNote(key){
 	return (Array.isArray(PAGE_SNAPSHOT_ONLY_TECHNIQUES) && PAGE_SNAPSHOT_ONLY_TECHNIQUES.indexOf(key) >= 0) ? (NOTE_PAGE_ONLY[key] || NOTE_PAGE_ONLY_DEFAULT) : '';
 }
+// 命盘类里起盘所需另有讲究的(不只看出生时间)
+const NOTE_CHART_EXTRA = {
+	xingming: '按姓名的康熙笔画算五格:已存命盘读档案里的中文姓名与性别;临时出生资料须在 source.name 给中文姓名',
+};
 const NOTE_STORED_CASE = '只能读已存事盘里的起卦结果;要按用户报出的结果新建事盘见 list_divination_casts / cast_divination_case';
 
 function settingCount(key){
@@ -45,7 +49,7 @@ export function buildTechniqueRows(){
 			// 只读已存结果的:临时出生资料(natal)没有可读的那一份,只标已存档案
 			sources: pageOnly ? ['record'] : ['record', 'natal'].concat(timepoint.has(key) ? ['timepoint'] : []),
 			compute: pageOnly ? 'stored' : 'compute', settings: settingCount(key),
-			...(pageOnly ? { note: pageOnlyTechniqueNote(key) } : {}),
+			...(pageOnly ? { note: pageOnlyTechniqueNote(key) } : (NOTE_CHART_EXTRA[key] ? { note: NOTE_CHART_EXTRA[key] } : {})),
 		});
 	});
 	ANALYSIS_CASE_TECHNIQUES.forEach((key)=>{

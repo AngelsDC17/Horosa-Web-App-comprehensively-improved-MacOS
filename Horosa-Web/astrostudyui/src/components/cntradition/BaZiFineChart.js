@@ -5,6 +5,15 @@ import { getSelfZuo, hiddenStemsOf, xunKongOf, baziFlowYearOfDate, ZHI_LIUHE_PAI
 import { filterShenShaByGroups } from '../../utils/baziShenShaLocal';
 import { addDisplayYears, displayYearDiff } from '../../utils/dateStrSafe';
 import DateTime from '../comp/DateTime';
+// 盘上名词的白话一句(鼠标停在字上看):十神 / 藏干十神 / 神煞 / 纳音 / 星运自坐;白话表按需加载,到了重画一次
+import { plainGlossReady, refreshWhenPlainGlossLoads } from '../../utils/plainGlossLazy';
+const gloss = (fn)=>(v)=>{ const m = plainGlossReady(); return m ? m[fn](v) : ''; };
+const baziTenGodPlain = gloss('baziTenGodPlain');
+const baziHiddenStemPlain = gloss('baziHiddenStemPlain');
+const baziShenshaPlain = gloss('baziShenshaPlain');
+const nayinPlain = gloss('nayinPlain');
+const changshengPlain = gloss('changshengPlain');
+const tipAttr = (s)=>(s ? s : undefined);
 
 const GAN_HE = [
 	['甲', '己', '土'], ['乙', '庚', '金'], ['丙', '辛', '水'], ['丁', '壬', '木'], ['戊', '癸', '火'],
@@ -371,6 +380,10 @@ export function baziFineDesignWidth(colCount, isSimple){
 }
 
 class BaZiFineChart extends Component{
+	// 白话表按需加载:到了重画一次(悬停提示补上)
+	componentDidMount(){ this._detachPlainGloss = refreshWhenPlainGlossLoads(this); }
+	componentWillUnmount(){ if(this._detachPlainGloss){ this._detachPlainGloss(); } }
+
 	hasDirection(rec){
 		return !!(rec && Array.isArray(rec.direction) && rec.direction.length);
 	}
@@ -631,7 +644,7 @@ class BaZiFineChart extends Component{
 					<div className={`horosa-bazi-fine-cell ${this.isNatalStart(idx, cols) ? 'horosa-bazi-fine-natal-start' : ''}`} key={`hidden-${idx}`}>
 						{item.hidden.map((txt, subIdx)=>{
 							const isSiling = siling && item.title === '月柱' && `${txt}`.charAt(0) === siling;
-							return <span key={`${txt}-${subIdx}`} className={isSiling ? 'horosa-bazi-fine-siling' : ''}>{txt}</span>;
+							return <span key={`${txt}-${subIdx}`} className={isSiling ? 'horosa-bazi-fine-siling' : ''} title={tipAttr(baziHiddenStemPlain(txt))}>{txt}</span>;
 						})}
 					</div>
 				))}
@@ -649,7 +662,7 @@ class BaZiFineChart extends Component{
 					return (
 						<div className={`horosa-bazi-fine-cell ${this.isNatalStart(idx, cols) ? 'horosa-bazi-fine-natal-start' : ''}`} key={`shensha-${idx}`}>
 							{names.length ? names.slice(0, 6).map((txt)=>(
-								<span key={txt}>{txt}</span>
+								<span key={txt} title={tipAttr(baziShenshaPlain(txt))}>{txt}</span>
 							)) : <span className="horosa-bazi-fine-empty">—</span>}
 						</div>
 					);
@@ -669,10 +682,10 @@ class BaZiFineChart extends Component{
 		// 字形不再互贴、连线不再穿字、表头不再两字竖排、右缘不再被裁
 		return (
 			<XQDesignScaleBox designWidth={baziFineDesignWidth(cols.length, isSimple)}>
-			<div className={`horosa-bazi-fine-chart ${cols.length === 4 ? 'horosa-bazi-fine-chart-core' : ''} ${isSimple ? 'horosa-bazi-fine-chart-simple' : ''}`}>
+			<div data-horosa-export-root="bazi" className={`horosa-bazi-fine-chart ${cols.length === 4 ? 'horosa-bazi-fine-chart-core' : ''} ${isSimple ? 'horosa-bazi-fine-chart-simple' : ''}`}>
 				{schoolMark ? this.renderSchoolBar(schoolMark) : null}
 				{this.renderHeader(cols, schoolMark)}
-				{this.renderSimpleRow('主星', cols, (item)=><strong>{item.stemRel}</strong>, 'horosa-bazi-fine-main-star-row')}
+				{this.renderSimpleRow('主星', cols, (item)=><strong title={tipAttr(baziTenGodPlain(item.stemRel))}>{item.stemRel}</strong>, 'horosa-bazi-fine-main-star-row')}
 				{this.renderRelationLayer(stemRelations, 'horosa-bazi-fine-stem-relations', cols.length)}
 				<div className="horosa-bazi-fine-row-wrap">
 					{this.renderSimpleRow('天干', cols, (item)=>(
@@ -689,14 +702,14 @@ class BaZiFineChart extends Component{
 				</div>
 				{this.renderRelationLayer(branchRelations, 'horosa-bazi-fine-branch-relations', cols.length)}
 				{/* 副星=地支本气十神;仅在「只显示地支藏干十神」取消勾选时另立一行(默认勾选=不显=字节不变)。 */}
-				{this.props.onlyZiGanShen === false ? this.renderSimpleRow('副星', cols, (item)=><strong>{item.branchRel}</strong>, 'horosa-bazi-fine-main-star-row') : null}
+				{this.props.onlyZiGanShen === false ? this.renderSimpleRow('副星', cols, (item)=><strong title={tipAttr(baziTenGodPlain(item.branchRel))}>{item.branchRel}</strong>, 'horosa-bazi-fine-main-star-row') : null}
 				{this.renderHiddenRow(cols)}
 				{/* 「显示·神煞」此前只关右栏卡片,中栏盘照旧列出 —— 关了却还在显示,开关名不符实。 */}
 				{isSimple && this.props.showShenSha !== false ? this.renderShenShaRow(cols) : null}
-				{!isSimple ? this.renderSimpleRow('纳音', cols, (item)=><strong>{item.naying}</strong>, 'horosa-bazi-fine-info-row') : null}
+				{!isSimple ? this.renderSimpleRow('纳音', cols, (item)=><strong title={tipAttr(nayinPlain(item.naying))}>{item.naying}</strong>, 'horosa-bazi-fine-info-row') : null}
 				{/* [B 三档接活] 星运/自坐随「长生」档(fields.phaseType):曾恒阳顺阴逆(不吃档)=档0↔2 死档对+与主盘 diShi 两口径。 */}
-				{!isSimple ? this.renderSimpleRow('星运', cols, (item)=><strong>{getSelfZuo(dayGan, item.branch, this.props.fields && this.props.fields.phaseType ? this.props.fields.phaseType.value : undefined)}</strong>, 'horosa-bazi-fine-info-row') : null}
-				{!isSimple ? this.renderSimpleRow('自坐', cols, (item)=><strong>{getSelfZuo(item.stem, item.branch, this.props.fields && this.props.fields.phaseType ? this.props.fields.phaseType.value : undefined)}</strong>, 'horosa-bazi-fine-info-row') : null}
+				{!isSimple ? this.renderSimpleRow('星运', cols, (item)=>{ const v = getSelfZuo(dayGan, item.branch, this.props.fields && this.props.fields.phaseType ? this.props.fields.phaseType.value : undefined); return <strong title={tipAttr(changshengPlain(v))}>{v}</strong>; }, 'horosa-bazi-fine-info-row') : null}
+				{!isSimple ? this.renderSimpleRow('自坐', cols, (item)=>{ const v = getSelfZuo(item.stem, item.branch, this.props.fields && this.props.fields.phaseType ? this.props.fields.phaseType.value : undefined); return <strong title={tipAttr(changshengPlain(v))}>{v}</strong>; }, 'horosa-bazi-fine-info-row') : null}
 				{!isSimple ? this.renderSimpleRow('空亡', cols, (item)=><strong>{item.xunEmpty}</strong>, 'horosa-bazi-fine-info-row') : null}
 			</div>
 			</XQDesignScaleBox>

@@ -435,6 +435,11 @@
         scroll-padding-bottom: 8px;
     }
 
+    // 东亚 · 五运六气表里的运名 / 气名 / 表头整段不折(「厥阴风木」不被窄栏拆成两行;英文档在 21b-english 放开)
+    .horosa-workspace-shell .horosa-dongya-wuyun .horosa-wuyun-name {
+        white-space: nowrap;
+    }
+
     // 右栏页签里各面板自带的「定高 + 内滚」一律摊平,只留页签内容区一条滚动条(不出现框套框的双滚动)。
     // 印占:真要在框内滚的长表(穿界时刻)带类名 horosa-india-scroll-box,不在摊平之列(用 SmallTable 的 scrollClassName 给)。
     .horosa-workspace-shell .horosa-bazi-tabs [style*="overflow-y: auto"],

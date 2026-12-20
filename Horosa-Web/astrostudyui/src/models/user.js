@@ -12,6 +12,7 @@ import { captureNonDefaultTechniqueFields, markFieldsCaptured } from '../utils/r
 import { captureZiweiRecordSettings } from '../utils/ziweiRecordSettings';
 import { withNewChartDefaults, captureNewChartDefaults } from '../utils/newChartCapture';
 import { getPagedLocalCases, upsertLocalCase, removeLocalCase, getCaseTypeMeta, getLocalCase, touchLocalCase } from '../utils/localcases';
+import { caseTypeValueHasCastTime } from '../utils/caseCastTime';
 import { caseRecordFieldsPatch, parseCaseRecordDivTime, parseCaseDivTimeInto, caseLoadNotices, casePlaceGroup } from '../utils/kentangCaseSave';
 import { warnIfSessionOnly, noticeDeleteResult, clearCurrentCaseIn, reloadCurrentCaseFromStore, detachCurrentChartIn } from './user/recordHelpers';
 import { newEmptyChartFields, newEmptyCaseFields } from './user/emptyFields';
@@ -563,6 +564,11 @@ export default {
 						caze.divTime.value = parseCaseDivTimeInto(tcase, values.divTime) || tcase.parse(values.divTime, 'YYYY-MM-DD HH:mm:ss');
 					}
 				}
+				// 不靠起课时刻的事盘(姓名):记录时间是存下的这一刻,不带左栏的地点(那是当前命盘的,与这条无关)
+				if(!caseTypeValueHasCastTime(getCaseTypeMeta(values.caseType || values.sourceModule).value)){
+					if(!values.divTime){ caze.divTime.value = new DateTime(); }
+					['lat', 'lon', 'gpsLat', 'gpsLon', 'pos'].forEach((k)=>{ if(caze[k]){ caze[k].value = null; } });
+				}
 			}
 
 			yield put({
@@ -818,6 +824,15 @@ export default {
 				type: 'astro/closeDrawer',
 				payload: {},
 			});
+			// 不靠起课时刻的事盘(姓名):只回到它那一页,由页面按载入代次还原;左栏时间地点性别与当前盘都不动
+			// (这类记录的时间是存下的那一刻,写进左栏会把当前命盘的出生时间换掉)
+			const caseKind = values && (values.caseType || values.sourceModule);
+			const kindMeta = caseKind ? getCaseTypeMeta(caseKind) : null;
+			if(kindMeta && !caseTypeValueHasCastTime(kindMeta.value)){
+				const meta = kindMeta;
+				yield put({ type: 'astro/save', payload: { currentTab: meta.tab || 'cnyibu', currentSubTab: meta.subTab || null } });
+				return;
+			}
 			const astrostate = yield select((s)=>s.astro);
 			// 记录 → 左栏字段:与六爻补取 / 择日宿主覆盖层同一份映射(kentangCaseSave.caseRecordFieldsPatch)。
 			// 与 astro/fetchByChartData 同款不可变写：命中键写「新 entry」，绝不就地改共享 entry

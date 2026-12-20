@@ -12,12 +12,12 @@ import { caseDefaultEvent } from '../../caseDefaultTitle';
 import { castDivinationCaseTool } from './castDivinationCase';
 import { GUIDE, aiOriginOf } from './_shared';
 
-export const RANDOM_CAST_TYPES = ['liuyao', 'lingqi', 'taixuan', 'jingjue', 'tarot', 'geomancy'];
-const LABELS = { liuyao: '六爻', lingqi: '灵棋经', taixuan: '太玄', jingjue: '荆诀', tarot: '塔罗', geomancy: '天文地占' };
+export const RANDOM_CAST_TYPES = ['liuyao', 'lingqi', 'lingqian', 'taixuan', 'jingjue', 'tarot', 'geomancy'];
+const LABELS = { liuyao: '六爻', lingqi: '灵棋经', lingqian: '灵签', taixuan: '太玄', jingjue: '荆诀', tarot: '塔罗', geomancy: '天文地占' };
 
 // 代摇用的随机数一律取自系统真随机源(utils/trueRandom.js);要按种子重开的几类,种子是一段真随机记录
 const coin = ()=>randomBit();
-const SEEDED_ENTROPY_BYTES = 32;   // 太玄 / 荆诀:与各自页面「重起」同长
+const SEEDED_ENTROPY_BYTES = 32;   // 太玄 / 荆诀 / 灵签:与各自页面「重起 / 求签」同长
 const GEOMANCY_ENTROPY_BYTES = 192;   // 地占:与页面随机起盘同长
 
 // 各类的随机起卦结果(与页面同一随机源 / 同一规则)
@@ -29,7 +29,7 @@ export function randomInputsOf(type, method){
 		return { inputs: { yao }, method: 'yarrow' };
 	}
 	if(type === 'lingqi'){ return { inputs: { counts: [0, 1, 2].map(()=>coin() + coin() + coin() + coin()) }, method: 'cast' }; }   // 每层四子掷字面
-	if(type === 'taixuan' || type === 'jingjue'){ return { inputs: { seed: newEntropySeed(SEEDED_ENTROPY_BYTES) }, method: 'seed' }; }
+	if(type === 'taixuan' || type === 'jingjue' || type === 'lingqian'){ return { inputs: { seed: newEntropySeed(SEEDED_ENTROPY_BYTES) }, method: 'seed' }; }   // 灵签:签谱与掷筊确认跟灵签页设置
 	return null;
 }
 
@@ -53,7 +53,7 @@ export const castRandomCaseTool = {
 	alwaysConfirm: true,
 	timeoutMs: 120000,
 	outputSchema: { type: 'object', required: ['cid', 'created'], properties: { cid: { type: 'string' }, created: { type: 'boolean' }, cast: { type: 'string' }, record: { type: 'object' } } },
-	description: `让软件代摇 / 代抽建一条事盘(六爻蓍草或掷钱 / 灵棋 / 太玄 / 荆诀 / 塔罗 / 天文地占),用各技法页自己的随机源;随机结果随事盘存下可复现。每次都要用户审批;同一问题只代摇一次(用户明说重摇才 recast:true)。用户自己摇好 / 报出的结果请用 cast_divination_case。${GUIDE}:用户明说「你帮我摇一卦 / 帮我抽牌」时调用。`,
+	description: `让软件代摇 / 代抽建一条事盘(六爻蓍草或掷钱 / 灵棋 / 灵签 / 太玄 / 荆诀 / 塔罗 / 天文地占),用各技法页自己的随机源;随机结果随事盘存下可复现。每次都要用户审批;同一问题只代摇一次(用户明说重摇才 recast:true)。用户自己摇好 / 报出的结果请用 cast_divination_case。${GUIDE}:用户明说「你帮我摇一卦 / 帮我抽牌」时调用。`,
 	inputSchema: { type: 'object', additionalProperties: false, required: ['caseType', 'question'], properties: {
 		caseType: { type: 'string', enum: RANDOM_CAST_TYPES },
 		question: { type: 'string', minLength: 1, maxLength: 2000, description: '所问(必填:一问一次按它去重)' },

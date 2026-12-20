@@ -17,7 +17,7 @@ const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$
 const EXPECTED_EXPORTS = [
 	'whichTerm', 'splitDegree', 'convertLatToStr', 'convertLonToStr', 'formatLonDms', 'formatLatDms',
 	'convertLatStrToDegree', 'convertLonStrToDegree', 'getDignityText', 'getObjectsText', 'getStars', 'getObject',
-	'signDegMin', 'astroMsgText', 'astroMsgPlainText',
+	'signDegMin', 'sabianDegree', 'astroMsgText', 'astroMsgPlainText',
 ].sort();
 
 describe('AstroHelper 只留在用的工具', () => {

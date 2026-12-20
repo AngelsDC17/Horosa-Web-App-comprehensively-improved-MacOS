@@ -62,6 +62,8 @@ const LOCAL = {
 	dongya: { via: 'chart' },
 	// 诸方杂术:玛雅历 / 十三月亮历本地算;人类图 / 灵名后端取不到时写「未算出」(段头照出)
 	zhufang: { via: 'chart' },
+	// 姓名学:纯前端按命盘姓名重算;样本给中文姓名与一个比名候选,六段齐出
+	xingming: { via: 'chart', record: { name: '欧阳修', xingming: { candidates: ['修文'] } } },
 	huangji: { payload: { options: {} } },
 	huangli: {},
 	tongshu: {},
@@ -70,6 +72,8 @@ const LOCAL = {
 	feigong: {},
 	// 灵棋经:纯前端引擎;卦=冻结棋数必须随 payload(headless 恒不重掷,无 counts 即空,故供样本)。
 	lingqi: { payload: { counts: [1, 1, 1], options: {} } },
+	// 灵签:纯前端;签=冻结签谱 + 签号必须随 payload(headless 恒不重求,缺即空,故供样本)。
+	lingqian: { payload: { set: 'guandi', no: 23, rounds: [], options: {} } },
 };
 
 // SOFT=依赖后端盘/外部服务(有产出才断言;产空提示不红)
@@ -153,9 +157,10 @@ describe('[制度化] 全技法段登记双向哨兵(总闸)', ()=>{
 	Object.keys(LOCAL).forEach((key)=>{
 		test(`🔴 LOCAL·${key}:真跑产文本+快照段⊆preset(漏登记红)`, async ()=>{
 			const entry = LOCAL[key];
+			const rec = entry.record ? { ...RECORD, ...entry.record } : RECORD;
 			const txt = entry.via === 'chart'
-				? await regenerateChartTechniqueSnapshot(RECORD, key)
-				: await regenerateCaseTechniqueSnapshot(RECORD, key, entry.payload || {});
+				? await regenerateChartTechniqueSnapshot(rec, key)
+				: await regenerateCaseTechniqueSnapshot(rec, key, entry.payload || {});
 			dumpParity(key, txt);
 			expect(`${txt || ''}`.trim().length).toBeGreaterThan(0);
 			const secs = extractSections(txt);

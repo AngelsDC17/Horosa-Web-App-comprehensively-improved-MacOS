@@ -697,6 +697,7 @@ describe('aiAnalysisContext', ()=>{
 			yearsystem129: '',   // 本地引擎读本命七星(同 Balbillus),不再依赖随盘 predictives
 			bazi: '八字结构化快照',
 			dongya: '[藏历]',
+			xingming: '[五格]',   // 姓名学:按命盘档案的姓名重算(本例命盘名「测试命盘」四个汉字,照姓名算)
 			zhufang: '[玛雅历]',   // 诸方杂术:玛雅历本地算,命盘挂载即产出   // 东亚诸术:纯前端按出生资料重算,命盘挂载即产出
 			ziwei: '紫微斗数结构化快照',
 			suzhan: '宿占结构化快照',

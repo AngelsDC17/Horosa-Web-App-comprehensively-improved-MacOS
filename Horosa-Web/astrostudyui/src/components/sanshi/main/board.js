@@ -72,7 +72,7 @@ export const boardMethods = {
 
 	renderLeftBoard(height){
 		if(!this.state.hasPlotted){
-			return <XQStageEmpty>点击左侧“起盘”后显示三式合一盘</XQStageEmpty>;
+			return <XQStageEmpty hint="也可以点下方的「此刻起盘」,按当下起盘">点击左侧“起盘”后显示三式合一盘</XQStageEmpty>;
 		}
 		if(!this.state.dunjia){
 			return <XQStageEmpty>暂无三式合一数据</XQStageEmpty>;

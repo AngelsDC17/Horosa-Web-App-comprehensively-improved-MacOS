@@ -5,7 +5,7 @@
 // summary,evaluate(day,params,ctx)→{pass,actual}};ctx=makeHuangliZeriEvalCtx(day)。
 // 一键一行 Tab 缩进(preflight 键集契约)。
 import { LunarUtil } from 'lunar-javascript';
-import { TONGSHU_TERMS, YONGSHI_YIJI_SYN, yongshiVerdict, yongshiSelectable } from '../../components/calendar/tongshuData';
+import { TONGSHU_TERMS, YONGSHI_YIJI_SYN, yongshiVerdict, yongshiSelectable, fixXiuAnimal } from '../../components/calendar/tongshuData';
 // 通书五流派判定=通书页同函数(直调,主表修正择日自动跟);玄空 mingYear 缺省=天地判。
 import donggongDay from '../../components/calendar/tongshu/donggong';
 import { wutuForDate } from '../../components/calendar/tongshu/wutu';
@@ -544,14 +544,15 @@ export const HUANGLI_CONDITION_TYPES = {
 		defaults: { dim: 'xiang', values: ['东青龙'] },
 		fields: [
 			{ key: 'dim', kind: 'select', label: '判面', options: [{ value: 'xiang', label: '四象方' }, { value: 'zheng', label: '七政值日' }, { value: 'animal', label: '值禽' }] },
-			{ key: 'values', kind: 'multiselect', label: '取值(任一;含判)', options: [...opt(['东青龙', '北玄武', '西白虎', '南朱雀']), ...opt(['日', '月', '火', '水', '木', '金', '土']), ...opt(['蛟', '龙', '貉', '兔', '狐', '虎', '豹', '獬', '牛', '蝠', '鼠', '燕', '猪', '獝', '狼', '狗', '彘', '鸡', '乌', '猴', '猿', '犴', '羊', '獐', '马', '鹿', '蛇', '蚓'])], hint: 'xiu.xiang/zheng/animal(黄历页宿卡同源;四象实值形「南朱雀」dump 实抓);跨面选值不命中即判否' },
+			{ key: 'values', kind: 'multiselect', label: '取值(任一;含判)', options: [...opt(['东青龙', '北玄武', '西白虎', '南朱雀']), ...opt(['日', '月', '火', '水', '木', '金', '土']), ...opt(['蛟', '龙', '貉', '兔', '狐', '虎', '豹', '獬', '牛', '蝠', '鼠', '燕', '猪', '貐', '狼', '狗', '雉', '鸡', '乌', '猴', '猿', '犴', '羊', '獐', '马', '鹿', '蛇', '蚓'])], hint: 'xiu.xiang/zheng/animal(黄历页宿卡同源;四象实值形「南朱雀」dump 实抓);跨面选值不命中即判否' },
 		],
 		validate: (p)=>(!p.values || !p.values.length) ? '至少选择一项' : '',
-		summary(p){ return `宿${({ xiang: '四象', zheng: '七政', animal: '值禽' })[p.dim] || '四象'}:${(p.values || []).join('/')}`; },
+		summary(p){ return `宿${({ xiang: '四象', zheng: '七政', animal: '值禽' })[p.dim] || '四象'}:${(p.values || []).map((w)=>(p.dim === 'animal' ? fixXiuAnimal(w) : `${w}`)).join('/')}`; },
 		evaluate(day, p){
 			const x = day.xiu || {};
 			const v = `${x[p.dim || 'xiang'] || ''}`;
-			const pass = !!v && (p.values || []).some((w)=>v.indexOf(w) >= 0 || `${w}`.indexOf(v) >= 0);
+			// 值禽:旧存方案里可能还是历法库误字(彘 / 獝),先换通行字再比
+			const pass = !!v && (p.values || []).map((w)=>(p.dim === 'animal' ? fixXiuAnimal(w) : `${w}`)).some((w)=>v.indexOf(w) >= 0 || w.indexOf(v) >= 0);
 			return { pass, actual: `${x.name || '?'}宿·${x.xiang || '—'}·${x.zheng || '—'}值·禽${x.animal || '—'}` };
 		},
 	},

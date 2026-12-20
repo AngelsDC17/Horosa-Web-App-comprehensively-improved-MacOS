@@ -1,6 +1,7 @@
+import math
 import os
 
-from flatlib.datetime import Datetime
+from flatlib.datetime import Datetime, Time
 from flatlib.geopos import GeoPos
 from flatlib.chart import Chart
 from flatlib import const
@@ -9,6 +10,7 @@ from flatlib.ephem import swe
 from astrostudy.helper import distance
 from . import jieqiconst
 from astrostudy.jieqi.YearJieQi import YearJieQi
+from astrostudy.jieqi import officialcalendar
 
 # v3.0.1 perf ROUND-5 (HOROSA_JIEQI_FAST_APPROACH,与 BirthJieQi/YearJieQi 同一开关): NongLi.approach
 # (新月牛顿求解,×16/年,/chart 首用某年份时算 本年+次年 两张月表)原每次迭代重建整张 flatlib Chart
@@ -16,6 +18,12 @@ from astrostudy.jieqi.YearJieQi import YearJieQi
 # 收敛判据/公式/Datetime.fromJD 链一字不动 → 输出逐字节相同(实测 1985/2024/2033/公元前500 四年
 # jsonpickle 全等;单年 1.66-2.8s → 0.13-0.23s)。kill-switch 同 HOROSA_JIEQI_FAST_APPROACH=0。
 _JIEQI_FAST_APPROACH = os.environ.get('HOROSA_JIEQI_FAST_APPROACH', '1').lower() not in ('0', 'false', 'no', 'off')
+
+# 北京时间口径的农历月首照官方表(与前端 lunar-javascript 同一份,见 officialcalendar.py):初一的日期、月名、闰月、
+# 农历年号都取表;合朔时刻(time / jdn / tm)仍是天文实算,另记它自己的日期 moonDate(古历与实朔可以不在同一天)。
+# 表外年份(公元前 2 年冬月以前、一万年以后)与非东八区照旧纯天文推算;表头接缝见 officialcalendar.py。kill-switch:HOROSA_LUNAR_OFFICIAL_TABLE=0 回到纯天文推算。
+_OFFICIAL_TABLE = os.environ.get('HOROSA_LUNAR_OFFICIAL_TABLE', '1').lower() not in ('0', 'false', 'no', 'off')
+_BEIJING_HOURS = 8.0
 
 
 MonthNames = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月']
@@ -278,7 +286,8 @@ class NongLi:
         self.setupMonth(nongliMoon)
         self.computeYearGanZi(nongliMoon)
 
-        nongliMoon = self.filterMonths(nongliMoon)
+        official = self.officialMonths(nongliMoon)
+        nongliMoon = official if official is not None else self.filterMonths(nongliMoon)
         res = {
             'months': nongliMoon,
             'prevDongzi': self.prevDongZi,
@@ -286,6 +295,51 @@ class NongLi:
         }
         return res
 
+
+    def officialMonths(self, astro):
+        """北京时间口径且整年都在官方表内时,按官方表给出本年月表;否则返回 None(调用方照旧用天文推算)。"""
+        if not _OFFICIAL_TABLE:
+            return None
+        try:
+            hours = Time(self.zone).value
+        except Exception:
+            return None
+        if abs(hours - _BEIJING_HOURS) > 1e-9:
+            return None
+        def local_jdn(jd):
+            return int(math.floor(jd + hours / 24.0 + 0.5))
+
+        def day_start(jdn):
+            # 当地该日 0 点过 1 秒:避开整点上 round 的半数取舍
+            return Datetime.fromJD(jdn - 0.5 - hours / 24.0 + 1.0 / 86400.0, self.zone)
+
+        try:
+            spec = officialcalendar.months_for_year(self.year)
+        except (OSError, ValueError):
+            return None
+        if not spec:
+            return None
+
+        res = []
+        for jdn, lunar_year, month, leap in spec:
+            moon = None
+            best = None
+            for cand in astro:
+                gap = abs(local_jdn(cand['jdn']) - jdn)
+                if gap <= 3 and (best is None or gap < best):
+                    moon, best = cand, gap
+            if moon is None:
+                moon = self.computeNewMoon(day_start(jdn - 2).toCNString().split(' ')[0])
+            day = day_start(jdn)
+            entry = dict(moon)
+            entry['moonDate'] = moon['date']
+            entry['date'] = day.toCNString().split(' ')[0]
+            entry['ad'] = day.ad()
+            entry['name'] = MonthNames[month - 1]
+            entry['leap'] = leap
+            entry['year'] = jieqiconst.getYearGanZi(officialcalendar.historical_year(lunar_year))
+            res.append(entry)
+        return res
 
     def filterMonths(self, months):
         res = []

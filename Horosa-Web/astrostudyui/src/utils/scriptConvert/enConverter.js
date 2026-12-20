@@ -39,10 +39,10 @@ export function setHelpTable(t){
 	HELP = t && typeof t === 'object' ? t : {};
 }
 const ONLY_CJK_PUNCT = /^\s*[：、，；／（）【】「」《》〈〉。！？]+\s*$/;
-const SEP = /(\s*[：:、，,；;／/|·•（）()【】[\]「」《》〈〉。！？]\s*|\s+)/;
+const SEP = /(\s*[：:、，,；;／/|·•．（）()【】[\]「」《》〈〉。！？]\s*|\s+)/;
 // 只换全角标点;半角标点(时刻 12:30、千分位 1,234、日期 2026/12/11、时区 +8:00 里的)原样保留
 const PUNCT = { '：': ': ', '、': ', ', '，': ', ', '；': '; ', '／': ' / ',
-	'·': ' · ', '•': ' • ', '（': ' (', '）': ')', '【': '[', '】': ']', '「': '"', '」': '"',
+	'·': ' · ', '•': ' • ', '．': ' · ', '（': ' (', '）': ')', '【': '[', '】': ']', '「': '"', '」': '"',
 	'《': '“', '》': '”', '〈': '‹', '〉': '›', '。': '. ', '！': '! ', '？': '? ' };
 
 const FW_PUNCT = /[：、，；（）。]/;
@@ -55,12 +55,24 @@ const partials = new Map(); // 译后仍带中文的整段原文 → 页面分�
 const MISS_MAX = 20000;
 const MISS_KEY_MAX = 120;   // 长文(流式 AI 回答每次增长都是新串)只按开头记一条,清单占用有上限
 let curScope;
+// 一次 toEn 里先试的路子(切段、句式的槽)对不上记下的片段,后面的路子(换分区、繁体折简体、单字表)把整段译全了就不算缺译:
+// 先记进本次的暂存,整段最后仍带中文才并入清单(否则补译清单里全是界面上并不显示的片段)
+let missBuf = null;
+const HEXAGRAM_SYMBOLS = /[\u4dc0-\u4dff]/g;   // 易经卦符(䷀…䷿)落在 CJK 区段里,是符号不是字,不记缺译
 function noteMiss(raw){
-	if(!raw || !CJK.test(raw)){ return; }
+	if(!raw || !CJK.test(raw.replace(HEXAGRAM_SYMBOLS, ''))){ return; }
 	const s = raw.length > MISS_KEY_MAX ? `${raw.slice(0, 60)}…(长文)` : raw;
+	if(missBuf){ missBuf.push([s, curScope]); return; }   // 连同当时的页面分区一起暂存(并入清单时分区已复位)
+	recordMiss(s, curScope);
+}
+function dropMiss(s){
+	misses.delete(s);
+	if(missBuf){ missBuf = missBuf.filter((x)=>x[0] !== s); }
+}
+function recordMiss(s, scope){
 	const hit = misses.get(s);
 	if(hit){ hit.count += 1; return; }
-	if(misses.size < MISS_MAX){ misses.set(s, { count: 1, scope: curScope }); }
+	if(misses.size < MISS_MAX){ misses.set(s, { count: 1, scope }); }
 }
 
 // 当前这段字所在的页面分区(toEn 进出时设;转换是同步的,不会交错)。
@@ -71,15 +83,37 @@ let curScopes = [];
 const ZERI_PLAIN = new Set(['占时地支', '日落', '月落', '日速', '月速', '日柱说明', '月将换将', '水土同宫（默认）', '水土同宫(默认)', '水平']);
 const STAR_STATE = /^[金木水火土][庙旺平落陷弱]$/;
 const ZERI_COND_FIRST = new Set(['利主', '利客']);
+// 对照的键是繁体(后端原文本来就是繁体)、页面上同一段字却是简体时,原样对不上:按「键折成简体」再查一次。
+// 每张表各建一份「折简体的键 → 译文」索引(只收键里有繁体字、且同表没有简体键的条目;首次用到时建),同一张表里原样命中仍优先。
+// 典籍页的书名、作者留原字,不走这一步(同 toEn 的繁体重查)
+const foldIndex = new WeakMap();
+function foldedOf(tbl){
+	let m = foldIndex.get(tbl);
+	if(!m){
+		m = new Map();
+		Object.keys(tbl).forEach((k)=>{ const f = enT2s(k); if(f !== k && !HAS.call(tbl, f) && !m.has(f)){ m.set(f, tbl[k]); } });
+		foldIndex.set(tbl, m);
+	}
+	return m;
+}
 function exact(core){
 	if(curHelp && HAS.call(HELP_JOINERS, core)){ return HELP_JOINERS[core]; }
-	for(let i = 0; i < scopeTables.length; i += 1){
-		if(HAS.call(scopeTables[i], core)){ return scopeTables[i][core]; }
+	// 先整轮原样查(各分区 → 全站 → 手册,与原先同一先后),都没有才整轮按「键折成简体」再查一遍:
+	// 不让某一页的繁体键(灵棋「太陽 = Greater Yang」)抢在全站简体原样键(太阳 = Sun)前面
+	const tables = scopeTables.concat([PHRASES, GEN_PHRASES, EXTRA_PHRASES]);
+	for(let i = 0; i < tables.length; i += 1){
+		if(HAS.call(tables[i], core)){ return tables[i][core]; }
 	}
-	if(HAS.call(PHRASES, core)){ return PHRASES[core]; }
-	if(HAS.call(GEN_PHRASES, core)){ return GEN_PHRASES[core]; }
-	if(HAS.call(EXTRA_PHRASES, core)){ return EXTRA_PHRASES[core]; }
-	return HAS.call(HELP, core) ? HELP[core] : undefined;
+	if(HAS.call(HELP, core)){ return HELP[core]; }
+	if(curScopes.indexOf('dianji') >= 0 || !CJK.test(core)){ return undefined; }
+	let folded;
+	for(let i = 0; i < tables.length; i += 1){
+		const m = foldedOf(tables[i]);
+		if(!m.size){ continue; }
+		if(folded === undefined){ folded = enT2s(core); }
+		if(m.has(folded)){ return m.get(folded); }
+	}
+	return undefined;
 }
 
 // 最后一道:本页没有、但别的页面分区里有、而且各页译法一致的词(「夫妻」「小运」):照那个译法用,不留中文。
@@ -289,6 +323,11 @@ const inFlight = new Set();
 function translatePiece(core){
 	const e = exact(core);
 	if(e !== undefined){ return e; }
+	// 对照里的整句带句号、页面上显示时去了句号(「…其煞可制」):补上句号再对一次,译文也去掉句点
+	if(core.length >= 6 && /[㐀-鿿]$/.test(core)){
+		const p = exact(`${core}。`);
+		if(typeof p === 'string'){ return p.replace(/\.$/, ''); }
+	}
 	const span = yearSpanEn(core);   // 先于整句模板:「前{0}」会把跨元年的年段整段当成公元前
 	if(span !== undefined){ return span; }
 	if(inFlight.has(core)){ return undefined; }
@@ -515,12 +554,25 @@ function toEnOnce(text, scope, inHelp){
 	if(!CJK.test(s)){ return FW_PUNCT.test(s) ? s.replace(FW_PUNCT_G, (c)=>PUNCT[c]).replace(/\)(?=[—–])/g, ') ').replace(/ {2,}/g, ' ') : s; }
 	const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
 	const lead = m[1]; const core = m[2]; const trail = m[3];
+	// 破折号开头的补注(塔罗「——同为第 N 度——此牌为…」):破折号后面整段照常译,译全了在前面补一个英文破折号;
+	// 没译全的照旧走下面整串的路(漏译只记整串那一条)
 	const scopes = scope ? `${scope}`.split(/\s+/).filter(Boolean) : [];
-	scopeTables = [];
-	scopes.forEach((sc)=>[SCOPED, GEN_SCOPED, EXTRA_SCOPED].forEach((t)=>{ if(HAS.call(t, sc)){ scopeTables.push(t[sc]); } }));
-	curScope = scopes[0];
-	curScopes = scopes;
-	curHelp = !!inHelp;
+	const enterScope = ()=>{
+		scopeTables = [];
+		scopes.forEach((sc)=>[SCOPED, GEN_SCOPED, EXTRA_SCOPED].forEach((t)=>{ if(HAS.call(t, sc)){ scopeTables.push(t[sc]); } }));
+		curScope = scopes[0];
+		curScopes = scopes;
+		curHelp = !!inHelp;
+	};
+	enterScope();
+	// 整条(连破折号)已有现成译文的照现成的,只有整条对不上才拆掉破折号译后半段
+	const dash = core.match(/^(?:——|—)\s*(?=[㐀-鿿])([\s\S]+)$/);
+	if(dash && exact(core) === undefined){
+		const r = toEnOnce(dash[1], scope, inHelp);   // 递归出来时分区状态已复位
+		if(typeof r === 'string' && !CJK.test(r)){ return `${lead}— ${r.trim()}${trail}`; }
+		dropMiss(dash[1].trim());
+		enterScope();
+	}
 	const inQimen = scopes.indexOf('dunjia') >= 0 || scopes.indexOf('sanshiunited') >= 0;
 	const zeriCond = scopes.indexOf('zeri') >= 0 && !(scopes.indexOf(BOARD_SCOPE) >= 0 && [...core].length === 1);
 	try{
@@ -582,24 +634,33 @@ function toEnScoped(text, scope, inHelp){
 	for(const p of SCOPE_PARENTS[host]){
 		if(scopes.indexOf(p) >= 0){ continue; }
 		const r = toEnOnce(text, `${scopes.join(' ')} ${p}`, inHelp);
-		if(!CJK.test(r)){ misses.delete(core); partials.delete(core); return r; }
+		if(!CJK.test(r)){ dropMiss(core); partials.delete(core); return r; }
 	}
 	return out;
 }
 
 // 后端有些字段直接出繁体(河洛理数的「澤地萃」「含艮為天元」),对照与句式按简体写:原样译不全时按简体再查一次,
 // 整段译全了才用,否则仍给原文。典籍页的书名、作者本来就留原字,不走这一步。
-export function toEn(text, scope, inHelp){
+function toEnFolded(text, scope, inHelp){
 	const out = toEnScoped(text, scope, inHelp);
 	if(typeof out !== 'string' || !CJK.test(out) || /(^|\s)dianji(\s|$)/.test(`${scope || ''}`)){ return out; }
 	const src = `${text}`;
 	const plain = enT2s(src);
 	if(plain === src){ return out; }
 	const again = toEnScoped(plain, scope, inHelp);
-	misses.delete(plain.trim()); partials.delete(plain.trim());
+	dropMiss(plain.trim()); partials.delete(plain.trim());
 	if(CJK.test(again)){ return out; }
-	misses.delete(src.trim()); partials.delete(src.trim());
+	dropMiss(src.trim()); partials.delete(src.trim());
 	return again;
+}
+export function toEn(text, scope, inHelp){
+	if(missBuf){ return toEnFolded(text, scope, inHelp); }
+	missBuf = [];
+	try{
+		const out = toEnFolded(text, scope, inHelp);
+		if(typeof out === 'string' && CJK.test(out)){ missBuf.forEach(([s, sc])=>recordMiss(s, sc)); }
+		return out;
+	}finally{ missBuf = null; }
 }
 
 // 未翻译清单(按出现次数排;scope = 首次出现所在的页面分区,补译时据此归页);reset 清零。只读本次运行的统计,不碰任何存储。

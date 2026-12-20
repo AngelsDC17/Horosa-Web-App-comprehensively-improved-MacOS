@@ -461,7 +461,7 @@ class HoraryJudgment extends Component{
 
 				<TabPane tab="古典" key="reception">
 						<div className="horosa-divi-judge">
-							<div className="horosa-divi-legend">接纳＝一星「作客」于另一星的尊贵处（庙/旺/三分/界/面）→ 后者以礼相待、愿助其事。<b>正接纳</b>（居对方庙旺等强位）能化解凶相、助成；<b>互容</b>（彼此接纳）尤吉；供方落陷弱位时标「拒绝」。卜卦判断中，征象星间有无接纳，往往决定成败与意愿。</div>
+							<div className="horosa-divi-legend">接纳＝一星「作客」于另一星的尊贵处（庙/旺/三分/界/面）→ 后者以礼相待、愿助其事。<b>正接纳</b>（受方自身不在陷 / 弱）能化解凶相、助成；<b>互容</b>（彼此接纳）尤吉；受方所在星座正是供方的陷 / 弱之地时标「拒绝」。卜卦判断中，征象星间有无接纳，往往决定成败与意愿。</div>
 							<div className="horosa-divi-card">
 								<div className="horosa-divi-card-head">接纳关系</div>
 								{(cls.recNormal.length || cls.recAbnormal.length) ? [
@@ -472,7 +472,7 @@ class HoraryJudgment extends Component{
 											<span>{gly(it.beneficiary)}<span data-horosa-i18n="asprec"> 被 </span>{gly(it.supplier)}<span data-horosa-i18n="aspattail"> 接纳</span><span>{`（${dignCn(it.supplierRulerShip)}）`}</span>{hasRefuse(it.supplierRulerShip) ? <span data-horosa-i18n="aspnote" style={{ color: 'var(--horosa-cinnabar, #b71c1c)' }}> · 拒绝</span> : null}</span>
 										</div>
 									)),
-									(cls.recAbnormal.length ? <div key="rah" className="horosa-divi-line" style={{ fontWeight: 600, marginTop: 4 }}>邪接纳（借次尊贵 / 弱位）</div> : null),
+									(cls.recAbnormal.length ? <div key="rah" className="horosa-divi-line" style={{ fontWeight: 600, marginTop: 4 }}>邪接纳（受方自身陷 / 弱）</div> : null),
 									...cls.recAbnormal.map((it, i) => (
 										<div key={'ra' + i} className="horosa-divi-testi">
 											<span className="dot">◦</span>
@@ -540,7 +540,7 @@ class HoraryJudgment extends Component{
 									})}
 								</div>
 							) : null}
-							<div className="horosa-divi-muted">接纳/互容由排盘引擎按庙旺三分界面尊贵自动判定（与「占星·古典」同源）；正接纳＝居对方庙旺等强位，邪接纳＝借次尊贵或弱位，供方落陷则标「拒绝」。</div>
+							<div className="horosa-divi-muted">接纳/互容由排盘引擎按庙旺三分界面尊贵自动判定（与「占星·古典」同源）；正接纳＝受方自身不在陷 / 弱，邪接纳＝受方自身落陷或入弱；受方所在星座正是供方的陷 / 弱之地则标「拒绝」。</div>
 							<div className="horosa-divi-muted" style={{ marginTop: 4 }}>本档三分制口径：<b>{j.tripSystem === 'dorothean' ? '三主制（含参与主，水象日主取金星）' : '简约制（水象三分主取火星）'}</b>。三分尊贵按此判力量强弱。</div>
 						</div>
 					</TabPane>

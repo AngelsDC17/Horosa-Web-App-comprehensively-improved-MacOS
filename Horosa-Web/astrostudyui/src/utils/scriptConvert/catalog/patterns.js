@@ -3,6 +3,10 @@
 import { need, yearSpanEn, surnamePy, JIANCHU_EN, YAO11_EN, MEWA_EN, GEO_EL, GEO_BODY, DIR_EN, GEO_T3, lcGeo, GEO_HK, GEO_GRADE, cnNum, SPEED, DIR, DIGNITY_TAIL, pointName, LUNAR_M_RE, LUNAR_D_RE, cnYear, ordinal, lunarMonth, lunarDay, STEM_PY, BRANCH_PY, ZODIAC_EN, XIU_PY, TRAD_XIU, ok, ELEM4_EN, MODE3_EN, GRAHA_EN, ORD, GUA8_PY, ELEM5_EN, TAROT_UNIT, TAROT_PLANET, WEEK_EN, tarotGaze, tarotSum, LR_PAGES, lrFact, QM_PAGES, gz2, QM_GAN_XIANG, lcFirst, QM_SUBST, QM_KIN, FN_CLASS, FN_NATURE, wordList, BODY_EN, REGION_EN, HEX_PY, HEX_SIMP, STAGE12_EN, XCT_XUN, xctNum, XCT_FORM, XCT_LUCK, QM_VOID, GEO_TONE, SY_EN, YAO_NO, TRI_DIR, XIU_POS, xiuPos, topSplit, DIR_KV, SIGN, LQ6_EN, CN_DIGIT, WXQ_EN, gzList, PIP_EN, tySituation, tyDeploy, TY_GOD12, ty2s, JK_KIN, LQ_RE, lyStates, lyLines, LY_SKY, lrGen, HAS_OWN, LR_LABEL, LY_CHECK, SHAO_MARK, TAROT_SIGN_BRIEF, TAROT_PLANET_THEME, DIR_EN8, isoDate, LUNAR_MON, pad2, MONTH_DAYS, MON, SUIT, COURT, PAIR_HEAD_VERB, PAIR_TAIL_PARTICLE, orLead, both, GZ_PY, TAIYI_T2S, TAROT_RANK, POINT } from './common';
 import { YI_PATTERNS } from './patternsYi';
 
+const TAIYI_DOOR = { 休: 'Rest', 生: 'Life', 傷: 'Harm', 伤: 'Harm', 杜: 'Block', 景: 'Scenery', 死: 'Death', 驚: 'Fear', 惊: 'Fear', 開: 'Open', 开: 'Open' };
+// 太乙八宫旺衰(旺相胎没死囚休废):与中式诸页盘图外单字的叫法一致(enGlyphText 的 STRENGTH)
+const TAIYI_STATE = { 旺: 'Prosperous', 相: 'Supported', 胎: 'Fetal', 没: 'Sinking', 沒: 'Sinking', 死: 'Dead', 囚: 'Confined', 休: 'Resting', 废: 'Spent', 廢: 'Spent' };
+
 function geoCardPatterns(){
 	const G = ['geomancy'];
 	const fig = (t, tr)=>need(tr, t);
@@ -105,6 +109,11 @@ const DIANJI_PATTERNS = [
 		return x.replace(/\(修订号 (\d+)(?: 等 (\d+) 页)?\)$/, (all, rev, n)=>` (revision ${rev}${n ? ` and others, ${n} pages` : ''})`);
 	}).filter((x, i, l)=>l.indexOf(x) === i).join(' · '), ['dianji']],
 ];
+// 奇门用神分论:宫位短串「离9宫」「中5宫」;六害标签串「空亡/庚」(庚在这里是六害之一,按干名拼音;单独一个「庚」照单字规矩不动)
+const QM_HZ_RE = '(?:击刑|入墓|庚|白虎|门迫|空亡)';
+const qmPal = (g, n)=>`${g === '中' ? 'Center' : GUA8_PY[g]} ${n} Palace`;
+const qmHz = (s, tr)=>s.split('/').map((x)=>(x === '庚' ? 'Geng' : need(tr, x))).join('/');
+const QM_STAFF = { 大老板: 'Big Boss', 同事: 'Colleagues', 下属: 'Subordinates' };
 export const PATTERNS = [
 	...YI_PATTERNS,
 	...DIANJI_PATTERNS,
@@ -193,8 +202,12 @@ export const PATTERNS = [
 	[/^([阴陰阳陽])遁第?([一二三四五六七八九十]{1,4}|\d{1,3})局$/, (m)=>{ const n = /^\d/.test(m[2]) ? Number(m[2]) : cnNum(m[2]); return n === undefined ? undefined : `${/[阴陰]/.test(m[1]) ? 'Yin' : 'Yang'} Dun Ju ${n}`; }],
 	// 太乙诸将落格「客参将掩」
 	[/^(主大将|主参将|客大将|客参将|定大将|定参将|文昌|始击)([掩迫击囚关格])$/, (m, tr)=>{ const n = tr(m[1]); return n ? `${n}: ${({ 掩: 'Yan', 迫: 'Po', 击: 'Ji', 囚: 'Qiu', 关: 'Guan', 格: 'Ge' })[m[2]]}` : undefined; }],
-	// 六壬空亡「本命上神丑空」「行年上神丑空」
-	[/^(本命上神|行年上神)([子丑寅卯辰巳午未申酉戌亥])空$/, (m, tr)=>{ const n = tr(m[1]); return n ? `${n}: ${BRANCH_PY[m[2]]}, Void` : undefined; }],
+	// 六壬空亡「本命上神丑空」「行年上神丑空」;参考卡落空处另有「干上神亥空」「初传戌空」(位名 + 支 + 空,同一口径)
+	[/^(本命上神|行年上神|干上神|支上神|初传|中传|末传)([子丑寅卯辰巳午未申酉戌亥])空$/, (m, tr)=>{ const n = tr(m[1]); return n ? `${n}: ${BRANCH_PY[m[2]]}, Void` : undefined; }],
+	// 六壬参考卡:空亡真假卡头「旬空戌亥」(同「旬空：戌、亥」的译法)、逐支「戌土·真空」、年命行「行年寅」「本命午」
+	[/^旬空([子丑寅卯辰巳午未申酉戌亥])([子丑寅卯辰巳午未申酉戌亥])$/, (m)=>`Void branches: ${BRANCH_PY[m[1]]}, ${BRANCH_PY[m[2]]}`, LR_PAGES],
+	[/^([子丑寅卯辰巳午未申酉戌亥])([木火土金水])·(真空|假空)$/, (m)=>`${BRANCH_PY[m[1]]} ${ELEM5_EN[m[2]]} · ${m[3] === '真空' ? 'True Void' : 'False Void'}`, LR_PAGES],
+	[/^(行年|本命)([子丑寅卯辰巳午未申酉戌亥])$/, (m)=>`${m[1] === '行年' ? 'Moving Year' : 'Natal'} ${BRANCH_PY[m[2]]}`, LR_PAGES],
 	// 三式合一某柱值虚「虚日时」
 	[/^虚([年月日时]{2,4})$/, (m)=>`Empty: ${[...m[1]].map((c)=>({ 年: 'Year', 月: 'Month', 日: 'Day', 时: 'Hour' })[c]).join(', ')}`],
 	// 奇门克应「人休」= 人盘八门
@@ -276,6 +289,19 @@ export const PATTERNS = [
 	[/^[^;；。]{2,14}(?:;[^;；。]{2,14})+$/, (m, tr)=>m[0].split(';').map((x)=>need(tr, x)).join('; '), ['xuanshi']],
 	// 神数类:南极(建除 + 宿 · 宫部)、北极(宫 · 码 · 姓)、蠢子数(宿 + 曜 + 度 + 支)
 	[/^([子丑寅卯辰巳午未申酉戌亥])部$/, (m)=>`${BRANCH_PY[m[1]]} Section`, ['shusuan']],
+	// 太乙「八门与宿曜」段(引擎出的是繁体):「離休」= 宫卦 + 门;值使门「生门」
+	[/^([乾坎艮震巽離离坤兌兑])([休生傷伤杜景死驚惊開开])$/, (m)=>`${GUA8_PY[{ 離: '离', 兌: '兑' }[m[1]] || m[1]]} ${TAIYI_DOOR[m[2]]}`, ['taiyi', 'sanshiunited']],
+	[/^([休生傷伤杜景死驚惊開开])[门門]$/, (m)=>`${TAIYI_DOOR[m[1]]} Gate`, ['taiyi', 'sanshiunited']],
+	// 「八门分布」「八宫旺衰」:引擎把「宫数 + 门 / 旺衰」用顿号连成一串(「4死、7休、6生…」「6旺、1相、8胎…」);
+	// 死 / 休两套都有,按整串用到的字判是门还是旺衰(门串必有生伤杜景惊开,旺衰串必有旺相胎没囚废)
+	[/^[1-9][休生傷伤杜景死驚惊開开](?:、[1-9][休生傷伤杜景死驚惊開开])+$/, (m)=>(/[生傷伤杜景驚惊開开]/.test(m[0]) ? m[0].split('、').map((x)=>`${x[0]} ${TAIYI_DOOR[x[1]]}`).join(', ') : undefined), ['taiyi', 'sanshiunited']],
+	[/^[1-9][旺相胎没沒死囚休废廢](?:、[1-9][旺相胎没沒死囚休废廢])+$/, (m)=>(/[旺相胎没沒囚废廢]/.test(m[0]) ? m[0].split('、').map((x)=>`${x[0]} ${TAIYI_STATE[x[1]]}`).join(', ') : undefined), ['taiyi', 'sanshiunited']],
+	// 七政星点表「宫/宿度」格的宿度(「12尾火53」= 宫内度 + 宿 + 宿曜 + 分),同盘图外的单字连写译法(12 Wei-Fire 53)
+	[/^(\d{1,2})([角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸])([金木水火土日月])(\d{1,2})$/, (m)=>`${m[1]} ${XIU_PY[m[2]]}-${{ 金: 'Metal', 木: 'Wood', 水: 'Water', 火: 'Fire', 土: 'Earth', 日: 'Sun', 月: 'Moon' }[m[3]]} ${m[4]}`, ['guolao']],
+	// 九宫简称「坤2宫」「中5宫」(奇门择日条件的落宫);写法同「中五宫」→ Center 5 Palace
+	[/^([乾坎艮震巽离坤兑中])([1-9一二三四五六七八九])宫$/, (m)=>`${m[1] === '中' ? 'Center' : GUA8_PY[m[1]]} ${/\d/.test(m[2]) ? m[2] : cnNum(m[2])} Palace`],
+	// 通书日标签「满寅日」= 建除十二神 + 日支
+	[/^([建除满平定执破危成收开闭])([子丑寅卯辰巳午未申酉戌亥])日$/, (m)=>`${JIANCHU_EN[m[1]]} Day (${BRANCH_PY[m[2]]})`, ['calendar', 'zeri']],
 	[/^([建除满平定执破危成收开闭])([角亢氐房心尾箕斗牛女虚危室壁奎娄胃昴毕觜参井鬼柳星张翼轸])(?: · ([子丑寅卯辰巳午未申酉戌亥])部)?$/, (m)=>`${JIANCHU_EN[m[1]]} · ${XIU_PY[m[2]]}${m[3] ? ` · ${BRANCH_PY[m[3]]} Section` : ''}`, ['shusuan']],
 	[/^([乾坎艮震巽离坤兑])宫 · 码 (\d+)(?: · 姓 ([㐀-鿿]{1,2}))?$/, (m)=>`${GUA8_PY[m[1]]} Palace · Code ${m[2]}${m[3] ? ` · Surname ${need(surnamePy, m[3])}` : ''}`, ['shusuan']],
 	[/^· 姓([㐀-鿿]{1,2})$/, (m)=>`· Surname ${need(surnamePy, m[1])}`, ['shusuan']],
@@ -354,8 +380,15 @@ export const PATTERNS = [
 	[/^本宫（或对宫 ([乾兑离震巽坎艮坤])·(.+)）$/, (m, tr)=>{ const d = tr(m[2]); return ok(d) ? `Same Palace (or Opposite: ${GUA8_PY[m[1]]} · ${d})` : undefined; }, ['dunjia']],
 	[/^(※ ?)?龙\/蛇\/虎之象普通人把握不住，可用替代物：(.+)。$/, (m)=>{ const l = m[2].split('、').map((x)=>QM_SUBST[x]); return l.every(Boolean) ? `${m[1] ? '※ ' : ''}Dragon / Snake / Tiger images are hard for most people to handle; use substitutes: ${l.join(', ')}.` : undefined; }, ['dunjia']],
 	[/^于 ([乾兑离震巽坎艮坤])·(.+) 用「(.)（(.)）」六合住$/, (m, tr)=>{ const d = tr(m[2]); return ok(d) ? `At ${GUA8_PY[m[1]]} · ${d}, bind it with its Six Harmony partner "${BRANCH_PY[m[3]]} (${ZODIAC_EN[m[4]]})"` : undefined; }, ['dunjia']],
-	[/^用神＝日干「(.)」（([阴阳])·(.+)），落 (.+?)；时干为平台（(.+)）。$/, (m, tr)=>{ const r = tr(m[3]); const q = tr(m[5]); const h = m[4].match(/^([乾兑离震巽坎艮坤])(\d)宫$/); return ok(r) && ok(q) ? `Useful God = Day Stem "${STEM_PY[m[1]]}" (${m[2] === '阴' ? 'Yin' : 'Yang'} · ${r}), ${h ? `in ${GUA8_PY[h[1]]} ${h[2]} Palace` : 'not in chart'}; the Hour Stem is the platform (${lcFirst(q)}).` : undefined; }, ['dunjia']],
-	[/^(父母长辈|兄弟同辈|自己|子女晚辈)\((.)(?:([乾兑离震巽坎艮坤])(\d)宫|未现)\)$/, (m)=>`${QM_KIN[m[1]]} (${STEM_PY[m[2]] || m[2]}${m[3] ? `, ${GUA8_PY[m[3]]} ${m[4]} Palace` : ', not in chart'})`, ['dunjia']],
+	// 孤辰 / 寡宿整行「孤辰（寅）：于 艮·东北 用「亥（猪）」六合住」(名、支、解法三段拼在一个块里;整行对不上会逐段译成「Lonely Star（寅）：…」)
+	[/^(孤辰|寡宿)（([子丑寅卯辰巳午未申酉戌亥])）：(.*)$/, (m, tr)=>`${need(tr, m[1])} (${BRANCH_PY[m[2]]}):${m[3] ? ` ${need(tr, m[3])}` : ''}`, QM_PAGES],
+	[/^用神＝日干「(.)」（([阴阳])·(.+)），落 (.+?)；时干为平台（(.+)）。$/, (m, tr)=>{ const r = tr(m[3]); const q = tr(m[5]); const h = m[4].match(/^([乾兑离震巽坎艮坤中])(\d)宫$/); const at = h ? `in ${h[1] === '中' ? 'Center' : GUA8_PY[h[1]]} ${h[2]} Palace` : (m[4] === '—' ? 'not in chart' : ''); return ok(r) && ok(q) && at ? `Useful God = Day Stem "${STEM_PY[m[1]]}" (${m[2] === '阴' ? 'Yin' : 'Yang'} · ${r}), ${at}; the Hour Stem is the platform (${lcFirst(q)}).` : undefined; }, ['dunjia']],
+	[/^(父母长辈|兄弟同辈|自己|子女晚辈)\((.)(?:([乾兑离震巽坎艮坤中])(\d)宫|未现)\)$/, (m)=>`${QM_KIN[m[1]]} (${STEM_PY[m[2]] || m[2]}${m[3] ? `, ${qmPal(m[3], m[4])}` : ', not in chart'})`, ['dunjia']],
+	// 事业「诸干」行「大老板(丙乾6宫)　同事(庚坎1宫)　下属(丁未现)」、财富「干财」行「日干财庚(坎1宫·庚)　生年财辛(未现)」:逐项拼,有一项对不上就整行不动
+	[/^((?:大老板|同事|下属)\((?:.)(?:[乾兑离震巽坎艮坤中]\d宫|未现)\))(?:　(?:大老板|同事|下属)\((?:.)(?:[乾兑离震巽坎艮坤中]\d宫|未现)\))*$/, (m)=>{ const l = m[0].split('　').map((x)=>{ const h = x.match(/^(大老板|同事|下属)\((.)(?:([乾兑离震巽坎艮坤中])(\d)宫|未现)\)$/); return h && STEM_PY[h[2]] ? `${QM_STAFF[h[1]]} (${STEM_PY[h[2]]}${h[3] ? `, ${qmPal(h[3], h[4])}` : ', not in chart'})` : ''; }); return l.every(Boolean) ? l.join(' · ') : undefined; }, ['dunjia']],
+	[new RegExp(`^(?:日干财|生年财).\\((?:[乾兑离震巽坎艮坤中]\\d宫|未现)(?:·${QM_HZ_RE}(?:/${QM_HZ_RE})*)?\\)(?:　(?:日干财|生年财).\\((?:[乾兑离震巽坎艮坤中]\\d宫|未现)(?:·${QM_HZ_RE}(?:/${QM_HZ_RE})*)?\\))*$`), (m, tr)=>{ const l = m[0].split('　').map((x)=>{ const h = x.match(/^(日干财|生年财)(.)\((?:([乾兑离震巽坎艮坤中])(\d)宫|未现)(?:·(.+))?\)$/); return h && STEM_PY[h[2]] ? `${need(tr, h[1])} ${STEM_PY[h[2]]} (${h[3] ? qmPal(h[3], h[4]) : 'not in chart'}${h[5] ? ` · ${qmHz(h[5], tr)}` : ''})` : ''; }); return l.every(Boolean) ? l.join(' · ') : undefined; }, ['dunjia']],
+	// 六害标签「空亡/庚」「击刑/庚/白虎」(两项以上;单项「庚」不动)
+	[new RegExp(`^(${QM_HZ_RE}(?:/${QM_HZ_RE})+)$`), (m, tr)=>qmHz(m[1], tr), QM_PAGES],
 	[/^(六亲[:：] ?)((?:父母长辈|兄弟同辈|自己|子女晚辈)\(.+\))$/, (m, tr)=>{ const l = m[2].split(/[\s　]+/).map((x)=>tr(x)); return l.every(ok) ? `Six Relations: ${l.join(' · ')}` : undefined; }, ['dunjia']],
 	[/^落「([一-鿿]+)」之宫，宜移出该宫或就地化解。$/, (m, tr)=>{ const r = tr(m[1]); return ok(r) ? `Falls in a "${r}" palace: move it out or remedy it there.` : undefined; }, ['dunjia']],
 	[/^人([休生伤杜景死惊开])加地([休生伤杜景死惊开])$/, (m, tr)=>{ const a = tr(`${m[1]}门`); const b = tr(`${m[2]}门`); return ok(a) && ok(b) ? `Human ${a} over Earth ${b}` : undefined; }, ['dunjia']],
@@ -544,6 +577,8 @@ export const PATTERNS = [
 	[/^([〇一二三四])上([〇一二三四])中([〇一二三四])下$/, (m)=>['Upper', 'Center', 'Lower'].map((w, i)=>`${'〇一二三四'.indexOf(m[i + 1])} ${w}`).join(' · '), ['lingqi']],
 	[/^第([一二三四五六七八九十百零]{1,6})$/, (m)=>{ const h = m[1].match(/^一?百(?:零?(.+))?$/); const n = h ? 100 + (h[1] ? cnNum(h[1].replace(/^一十/, '十')) : 0) : cnNum(m[1]); return n > 0 ? `No. ${n}` : undefined; }, ['lingqi']],
 	[/^(\d+) ?枚$/, (m)=>`${m[1]} ${m[1] === '1' ? 'piece' : 'pieces'}`, ['lingqi']],
+	// 灵签签号「第二十三签」(界面生成的序数,签文本身另挂 keep 不译)
+	[/^第([一二三四五六七八九十百零]{1,6})签$/, (m)=>{ const h = m[1].match(/^一?百(?:零?(.+))?$/); const n = h ? 100 + (h[1] ? cnNum(h[1].replace(/^一十/, '十')) : 0) : cnNum(m[1]); return n > 0 ? `Lot ${n}` : undefined; }, ['lingqian']],
 	[/^阳数 ?(\d+) ?层 ?· ?阴数 ?(\d+) ?层$/, (m)=>`Yang layers: ${m[1]} · Yin layers: ${m[2]}`, ['lingqi']],
 	[/^(上中|中下|上下)成$/, (m)=>`${({ 上中: 'Upper and Center', 中下: 'Center and Lower', 上下: 'Upper and Lower' })[m[1]]} form `, ['lingqi']],
 	[/^农历[:：]([〇零一二三四五六七八九]{4})年(闰)?(\d{1,2})月(\d{1,2})日$/, (m)=>`Lunar Calendar: ${cnYear(m[1])}, ${m[2] ? 'Leap ' : ''}${ordinal(+m[3])} Month, Day ${m[4]}`],
@@ -653,7 +688,7 @@ export const PATTERNS = [
 	[/^([休生伤杜景死惊开驚開傷])门$/, (m, tr)=>need(tr, `${m[1]}门`), ['dunjia']],
 	[/^([主客])宫([休生伤杜景死惊开])门$/, (m, tr)=>`${m[1] === '主' ? 'Host' : 'Guest'} palace: ${need(tr, `${m[2]}门`)}`],
 	[/^([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥艮坤乾巽]{1,2})向([甲乙丙丁戊己庚辛壬癸子丑寅卯辰巳午未申酉戌亥艮坤乾巽]{1,2})$/, (m, tr)=>`${need(tr, m[1])} facing ${need(tr, m[2])}`, ['fengshui']],
-	[/^([初中末])传([子丑寅卯辰巳午未申酉戌亥])?$/, (m)=>`${{ 初: 'Initial', 中: 'Middle', 末: 'Final' }[m[1]]} transmission${m[2] ? ` ${BRANCH_PY[m[2]]}` : ''}`],
+	[/^([初中末])传([子丑寅卯辰巳午未申酉戌亥])?$/, (m)=>`${{ 初: 'Initial', 中: 'Middle', 末: 'Final' }[m[1]]} Transmission${m[2] ? ` ${BRANCH_PY[m[2]]}` : ''}`],
 	[/^甥([一二三四])$/, (m)=>`Niece ${cnNum(m[1])}`],
 	[/^(\d+)分(\d+)秒$/, '$1 min $2 s'],
 	[/^（重([一二三四五六七八九1-9])）$/, (m)=>` (double ${cnNum(m[1]) || m[1]})`, ['fengshui']],
@@ -757,6 +792,11 @@ export const PATTERNS = [
 	[/^落\s*(\d{1,2})\s*宫$/, 'in House $1'],
 	[/^(\d+)\s*项$/, (m)=>`${m[1]} ${+m[1] === 1 ? 'item' : 'items'}`],   // 分组标题后的计数「12 项」
 	[/^小限上升落本命第\s*(\d+)\s*宫$/, 'Profected Ascendant in natal House $1'],
+	// 带各点位置的整行(「小限上升落本命第 5 宫;太阳 ♈12°30′;月亮 ♉3°10′」):分号后每段是「点名 位置」
+	[/^小限上升落本命第\s*(\d+)\s*宫\s*[;；]\s*(.+)$/, (m, tr)=>`Profected Ascendant in natal House ${m[1]}; ${m[2].split(/\s*[;；]\s*/).map((x)=>{
+		const q = x.match(/^(\S+?)\s+(\S.*)$/);
+		return q && !/[㐀-鿿]/.test(q[2]) ? `${need(tr, q[1])} ${q[2]}` : need(tr, x);
+	}).join('; ')}`],
 	// 阿拉伯数字的农历日期:2026年冬月4日 / 农历11月4日
 	[/^(-?\d{1,4})年(闰)?(正|冬|腊)月(\d{1,2})日$/, (m)=>(+m[4] >= 1 && +m[4] <= 30 ? `${m[1]}, ${m[2] ? 'Leap ' : ''}${ordinal(LUNAR_MON[m[3]])} Month, Day ${+m[4]}` : undefined)],
 	[/^农历\s*(?:(-?\d{1,4})年)?(闰)?(\d{1,2})月(\d{1,2})日$/, (m)=>(+m[3] >= 1 && +m[3] <= 12 && +m[4] >= 1 && +m[4] <= 30
@@ -790,6 +830,11 @@ export const PATTERNS = [
 	[/^(\d{1,2})月(\d{1,2})日$/, (m)=>(+m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= MONTH_DAYS[+m[1] - 1] ? `${MON[+m[1] - 1]} ${+m[2]}` : undefined)],
 	[/^(-?\d+)度(\d+)分(?:(\d+(?:\.\d+)?)秒)?$/, (m)=>`${m[1]}°${m[2]}′${m[3] ? `${m[3]}″` : ''}`],
 	[/^(白羊|金牛|双子|巨蟹|狮子|处女|天秤|天蝎|射手|摩羯|水瓶|双鱼)\s*(\d+)$/, (m)=>`${SIGN[m[1]]} ${m[2]}`],
+	// 星盘上星体 / 点的悬停标题:「土星：白羊7º59'」「白羊7º59'」(星名、点名按对照译,译不出整句不换)
+	[/^(?:(.+?)[：:])?(白羊|金牛|双子|巨蟹|狮子|处女|天秤|天蝎|射手|摩羯|水瓶|双鱼)(\d{1,2})º(\d{1,2})'$/, (m, tr)=>{
+		const who = m[1] ? tr(m[1]) : '';
+		return ok(who) ? `${who ? `${who}: ` : ''}${SIGN[m[2]]} ${m[3]}º${m[4]}'` : undefined;
+	}],
 	[/^(权杖|圣杯|宝剑|星币|钱币)\s*(\d+)$/, (m)=>`${PIP_EN[+m[2]] || m[2]} of ${SUIT[m[1]]}`],
 	// 塔罗小牌中文数字(权杖一 = Ace of Wands)与宫廷牌
 	[/^(权杖|圣杯|宝剑|星币|钱币)(十|[一二三四五六七八九])$/, (m)=>`${PIP_EN[cnNum(m[2])]} of ${SUIT[m[1]]}`],

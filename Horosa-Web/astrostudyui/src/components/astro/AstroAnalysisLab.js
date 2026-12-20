@@ -221,7 +221,8 @@ class AstroAnalysisLab extends Component{
 						{key: 'label', title: '点', render: (v)=> (
 							<span>{LOT_CN[v] || v}<span className="horosa-en-gloss" style={{color: 'var(--horosa-text-secondary)', fontSize: 'var(--horosa-fs-caption)', marginLeft: 6}}>{`${v}`.replace('Pars ', '')}</span></span>
 						)},
-						{key: 'category', title: '题', render: (v)=> <span data-horosa-i18n="lotcat">{v || '其它'}</span>},
+						// 题名两字:不在两字之间断(放大档窄表此前「核 / 心」逐字竖排);英文多词(Friends & Enemies)照常在空格处换行,不整段撑宽表
+						{key: 'category', title: '题', render: (v)=> <span data-horosa-i18n="lotcat" style={{ wordBreak: 'keep-all' }}>{v || '其它'}</span>},
 						{key: 'sign', title: '位置', render: (_v, row)=>fmtDegree(row)},
 					]}
 				/>

@@ -18,6 +18,10 @@ const MAX_FILE_BYTES = 60 * 1024 * 1024;
 const EN_TABLES = /scriptConvert[\\/](?:en[\\/][^\\/]+\.json|enT2s\.js)$/;
 // 只作正则区间端点出现的码位(不是正文用字;源字体里也没有)
 const RANGE_SENTINELS = new Set([0x4dbf, 0x9fff]);
+// 姓名学的康熙笔画表按用户输入的字查,印出来的是用户自己的姓名(与档案里的人名同类,不归本闸);
+// 拆字说明会写出部首字(「華 = 艸 6 + 8」),所以这个文件只查部首字那一行
+const STROKE_TABLE = /components[\\/]xingming[\\/]data[\\/]kangxiStrokes\.js$/;
+const strokeTableView = (text)=>((text.match(/^export const RADICAL_CHARS = .*$/m) || [''])[0]);
 
 const isBmpHan = (cp)=>(cp >= 0x3400 && cp <= 0x4dbf) || (cp >= 0x4e00 && cp <= 0x9fff);
 
@@ -58,7 +62,8 @@ describe('矢量 PDF 内嵌字体接得住全库语料里的汉字', ()=>{
 			let st;
 			try{ st = fs.statSync(f); }catch(e){ return; }
 			if(st.size > MAX_FILE_BYTES){ return; }
-			const text = fs.readFileSync(f, 'utf8');
+			const raw = fs.readFileSync(f, 'utf8');
+			const text = STROKE_TABLE.test(f) ? strokeTableView(raw) : raw;
 			const seen = new Set();
 			for(let i = 0; i < text.length; i += 1){
 				const cp = text.charCodeAt(i);

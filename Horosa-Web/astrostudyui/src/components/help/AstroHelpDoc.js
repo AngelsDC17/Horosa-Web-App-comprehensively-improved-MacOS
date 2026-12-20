@@ -59,12 +59,12 @@ export const HELP_BOOK = {
 									{kv('注', '软预设——选档只是把多个开关一次拨到那一派的常用值,不另起算法;选完后依然可以逐项手改')}</div>
 
 								<div style={card}><div style={ct}>六档取值对照</div>
-									{kv('Brennan（默认）', '回归黄道 · Alcabitus · 埃及界 · 多罗特三主 · 福点反转开 · 几何地平 · 默认容许度')}
+									{kv('Brennan（默认）', '回归黄道 · Alcabitius · 埃及界 · 多罗特三主 · 福点反转开 · 几何地平 · 默认容许度')}
 									{kv('Valens', '回归黄道 · 整宫制 · 埃及界 · 多罗特三主 · 福点反转开 · 几何地平 · 默认容许度')}
 									{kv('Ptolemy', '回归黄道 · Porphyry · 托勒密界·校勘本 · 托勒密二主 · 福点反转关(恒昼式) · 上升前 5° 缓冲 · 古典半径容许度 · 四点文档序公式开')}
 									{kv('Dykes', '回归黄道 · 整宫制 · 埃及界 · 多罗特三主 · 福点反转开 · 几何地平 · 古典半径容许度')}
 									{kv('Houlding', '回归黄道 · Regiomontanus · 托勒密界·校勘本 · 托勒密二主 · 福点反转开 · 几何地平 · 古典半径容许度')}
-									{kv('Zoller', '回归黄道 · Alcabitus · 埃及界 · 多罗特三主 · 福点反转开 · 几何地平 · 古典半径容许度')}
+									{kv('Zoller', '回归黄道 · Alcabitius · 埃及界 · 多罗特三主 · 福点反转开 · 几何地平 · 古典半径容许度')}
 									{kv('四点文档序公式', '只有 Ptolemy 一档开,其余五档关')}
 									{kv('默认 / 古典半径容许度之别', '「默认容许度」档用软件默认容许度表;「古典半径」档换成古典半径表(只差金星 8°→7°)。这两档都按度数判相位,成相判据依然按「容许度判据体系」(现行=两星任一容许度覆盖),不取半和')}</div>
 
@@ -87,8 +87,8 @@ export const HELP_BOOK = {
 								{kv('自定义(历元槽位)', '在「星盘设置」里打开「管理历元槽位…」:最多 10 个槽位,每个槽填名称、参考历元(儒略日 JD)和该历元的岁差度值(ayanamsa,°),点「设为当前」后这个下拉里的「恒星黄道 · 自定义」就会按这个槽位排盘(没填历元两个参数的不能设为当前;没设当前时这一档回落到 Lahiri);弹窗底部的换算器按每年 50.29″ 近似算出任一目标 JD 的岁差,仅供核对,排盘本身走的是星历精确岁差模型;载入的命盘如果随盘带了历元,改槽会把新历元写回本盘并重新排盘')}</div>
 
 							<div style={card}><div style={ct}>宫制（分宫制 / house system）</div>
-								{kv('默认', 'Alcabitus（不是整宫制;整宫制需手动选)')}
-								{kv('取值', '共 25 种,下拉列表按顺序列全了:整宫制 / Alcabitus / Regiomontanus / Placidus / Koch / Vehlow Equal / Polich Page / Sripati / 天顶为10宫中点等宫制 / Porphyry / Campanus / Equal / Equal MC / Meridian / Horizontal / Morinus / Carter Poli-Equatorial / Sunshine / Sunshine Alternate / Krusinski-Pisa-Goelzer / Pullen SD / Pullen SR / APC Houses / Savard-A / 福点整宫制')}
+								{kv('默认', 'Alcabitius（不是整宫制;整宫制需手动选)')}
+								{kv('取值', '共 25 种,下拉列表按顺序列全了:整宫制 / Alcabitius / Regiomontanus / Placidus / Koch / Vehlow Equal / Polich Page / Sripati / 天顶为10宫中点等宫制 / Porphyry / Campanus / Equal / Equal MC / Meridian / Horizontal / Morinus / Carter Poli-Equatorial / Sunshine / Sunshine Alternate / Krusinski-Pisa-Goelzer / Pullen SD / Pullen SR / APC Houses / Savard-A / 福点整宫制')}
 								{kv('区别', '整宫制:一个星座就是一宫、上升所在整座为命宫;其余大多是按时间或空间分割的不等宫(Placidus 是近世最常用的),宫头度数和星体落宫也会跟着不同')}
 								{kv('福点整宫制', '跟整宫制一样是一座一宫,不过是从福点所在整座起第 1 宫(不是上升所在座),适合以福点为轴的读法')}
 								{kv('注', '此下拉在本页展开为全表;别处若只见前 9 项,是那处刻意收窄的短表,不是全部宫制')}
@@ -160,12 +160,12 @@ export const HELP_BOOK = {
 							{/* 只有印度主流各家彼此相差几度;J2000 / J1900 / B1950 / Cochrane 这类历元档与 Lahiri 差 22–27°,近一整座 */}
 							<p style={{ ...p, color: MUTED }}>选了恒星黄道之后,行星栏里会附带「月宿」(nakshatra)信息;印度主流各家岁差彼此只差几度(不过落宿和临界度数仍可能因此变动),但历元类档(J2000 / J1900 / B1950 / Cochrane 等)跟 Lahiri 能差出 22–27°,行星所落的星座会整体挪近一整座——切换档位前先确认好你要的是哪一类。</p>
 
-							<div style={h}>分宫制要点（全表 25 种，默认 Alcabitus）</div>
+							<div style={h}>分宫制要点（全表 25 种，默认 Alcabitius）</div>
 							<div style={card}><div style={ct}>整宫制 Whole Sign（下拉第一项，非默认）</div>
 								{kv('规则', '上升点所在整个星座 = 第 1 宫,逐座顺推;宫界即星座界')}
 								{kv('特点', '古典占星标配,宫与座完全对齐,无「截夺」')}
 								{kv('独有豁免', '只有整宫制天然豁免「宫头前移」(五度律):落宫严格按星座界来判,不往前移(见「古典口径」页)')}</div>
-							<div style={card}><div style={ct}>象限制（Alcabitus（默认）/ Placidus / Koch / Regiomontanus / Campanus / Porphyry / Meridian / Morinus / Horizontal / Sunshine / Pullen / APC / Savard-A / Carter Poli-Equatorial / Krusinski …）</div>
+							<div style={card}><div style={ct}>象限制（Alcabitius（默认）/ Placidus / Koch / Regiomontanus / Campanus / Porphyry / Meridian / Morinus / Horizontal / Sunshine / Pullen / APC / Savard-A / Carter Poli-Equatorial / Krusinski …）</div>
 								{kv('规则', '从上升—天顶四轴出发,按时间或空间把天球分成不等的十二宫')}
 								{kv('特点', 'Placidus 近代以来最普及;同一颗行星的黄经,在不同象限制下可能落进不同的宫,宫头度数也各不相同')}
 								{kv('Porphyry', '把上升—天顶划出来的四个象限各三等分 —— 它属于象限制,不是等宫制,各宫宽度通常不等')}</div>
@@ -722,7 +722,7 @@ export const HELP_BOOK = {
 								{kv('空态', '哪个分区没内容时那个区就显示「无」')}
 								{kv('受控于', '「显示星体」勾了哪些星、容许度设置、以及正相位判据;「相位选择」只管盘面上的相位线,不会过滤这张表(六种相位一直都列出来)')}</div>
 							<div style={card}><div style={ct}>行星</div>
-								{kv('看什么', '每颗行星一张卡,行数看实际数据而定,可以包含:落座(含所在界)、落宫、月宿(恒星黄道盘才有)、映点、反映点、平均速度、当前速度、禀赋、分值、真地平纬度、视地平纬度、地坪经度、黄经、黄纬、赤经、赤纬、月限、太阳关系、出界、偕日相、喜乐、宗派、野逸、入垣宫、擢升宫、宰制星座、东出星、西入星、汇合恒星')}
+								{kv('看什么', '每颗行星一张卡,行数看实际数据而定,可以包含:落座(含所在界)、落宫、月宿(恒星黄道盘才有)、萨比恩度数(所在的那一整度,如 16 表示该座 15° 到 16° 之间;只给度数,不附各度象文)、映点、反映点、平均速度、当前速度、禀赋、分值、真地平纬度、视地平纬度、地坪经度、黄经、黄纬、赤经、赤纬、月限、太阳关系、出界、偕日相、喜乐、宗派、野逸、入垣宫、擢升宫、宰制星座、东出星、西入星、汇合恒星')}
 								{kv('底部希腊点区', '每点给落座(含落界)、落宫、汇合恒星')}
 								{kv('注意', '本标签和下面的希腊点区固定列出本盘已经算出的全部星体 / 点,不随「显示星体」勾选增减(勾选只管盘面和相位统计);所以这里往往比盘面上看到的还要多')}
 								{kv('注', '「汇合恒星」这一行按「古典口径」页的恒星轨档 / 平轨值统计,鼠标悬停就能看到误差')}</div>

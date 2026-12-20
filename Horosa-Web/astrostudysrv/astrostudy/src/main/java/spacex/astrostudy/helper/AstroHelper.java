@@ -338,7 +338,8 @@ public class AstroHelper {
 	public static Map<String, Object> getNongliMonth(Map<String, Object> params){
 		// w6:农历置闰按日期定冬至所在月(2033 / 2128 等年不再凭空闰秋月)
 		// w7:农历年号从正月起换(公元前 3200 年以前立春前的腊月此前标成下一年)
-		params.put("_v", "w7");
+		// w8:公元 1–9999 年农历月首照官方历书(与前端农历库同一份月表)
+		params.put("_v", "w8");
 		return request(Nongli, params);
 	}
 	

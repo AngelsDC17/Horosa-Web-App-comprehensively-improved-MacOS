@@ -668,6 +668,15 @@ export const SCOPED = {
 	// 雷诺曼单字牌名
 	tarot: { 树: 'Tree', 云: 'Clouds', 蛇: 'Snake', 鸟: 'Birds', 星: 'Star', 狗: 'Dog', 塔: 'Tower', 山: 'Mountain', 心: 'Heart', 书: 'Book', 鱼: 'Fish', 百合: 'Lily', 十字: 'Cross', 审慎: 'Prudence' },
 	// 灵棋经三层数性:与占星的太阳同字,这里是四象名
+	// 灵签问类 / 分类断:六甲在签簿里指孕产(别页是六甲旬首)
+	lingqian: {
+		六甲: 'Pregnancy', 丁口: 'Household', 生意: 'Business',
+		// 签等:上 / 中 / 下 三等再分,吉 / 平 / 大吉为断语(单字签等只在灵签页成立)
+		上上: 'Upper-Upper', 上中: 'Upper-Middle', 上: 'Upper', 中上: 'Middle-Upper', 中中: 'Middle-Middle', 中下: 'Middle-Lower', 中: 'Middle',
+		下上: 'Lower-Upper', 下中: 'Lower-Middle', 下下: 'Lower-Lower', 下: 'Lower', 吉: 'Auspicious', 平: 'Even', 大吉: 'Great Auspicious',
+		上吉: 'Upper Auspicious', 中吉: 'Middle Auspicious', 下吉: 'Lower Auspicious', 上平: 'Upper Even', 中平: 'Middle Even', 下平: 'Lower Even',
+		上大吉: 'Upper Great Auspicious', 上上吉: 'Upper-Upper Auspicious',
+	},
 	lingqi: { 太阳: 'Greater Yang', 少阳: 'Lesser Yang', 少阴: 'Lesser Yin', 老阴: 'Old Yin', 覆: 'Face Down', 耦: 'a mated pair', 敌: 'a hostile pair', 十二棋皆覆: 'All twelve pieces face down' },
 	// 五兆:乡支名词 / 四时王相 / 兆之所主(单字与「在家」等另有常义,只在五兆页用)
 	wuzhao: {
@@ -711,7 +720,25 @@ export const SCOPED = {
 	// 印度盘月宿档案:五大与人生四目标(同页的水 / 火是星名简称,另开一张表)
 	nakshatra: { 地: 'Earth', 水: 'Water', 火: 'Fire', 风: 'Air', 空: 'Ether', 乙太: 'Ether', 法: 'Dharma', 利: 'Artha', 欲: 'Kama', 解脱: 'Moksha', 阳: 'Male', 阴: 'Female', 中: 'Neutral' },
 	aianalysis: { 开: 'On', 关: 'Off', 状态: 'Status' },   // 输入框工具栏的「状态」展开钮(模型 / 用量 / 上下文一览)
-	mingother: { 本命星: 'Natal Star', 月命星: 'Monthly Star' },
+	mingother: { 本命星: 'Natal Star', 月命星: 'Monthly Star', 五运六气: 'Five Circuits and Six Qi' },
+	// 东亚 · 五运六气:运步 / 气步名、五音太少、中运太过不及、同化与平气(拼出来的短词,页面与右栏卡片共用)。
+	// 单列分区、由页签内容根与盘面标 data-horosa-i18n 进入:「天刑」「天符」「运气」「无」在同页的策天、演禽里另有译法
+	wuyun: {
+		五运六气: 'Five Circuits and Six Qi', 中运: 'Annual Circuit', 主运: 'Host Circuit', 客运: 'Guest Circuit', 主气: 'Host Qi', 客气: 'Guest Qi',
+		司天: 'Celestial Control', 在泉: 'Terrestrial Effect', 平气: 'Balanced Qi', 非平气: 'Not balanced', 同化: 'Assimilation', 否: 'No',
+		初运: '1st Circuit', 二运: '2nd Circuit', 三运: '3rd Circuit', 四运: '4th Circuit', 终运: 'Final Circuit',
+		初之气: '1st Qi', 二之气: '2nd Qi', 三之气: '3rd Qi', 四之气: '4th Qi', 五之气: '5th Qi', 终之气: 'Final Qi',
+		太角: 'Greater Jue', 少角: 'Lesser Jue', 太徵: 'Greater Zhi', 少徵: 'Lesser Zhi', 太宫: 'Greater Gong', 少宫: 'Lesser Gong',
+		太商: 'Greater Shang', 少商: 'Lesser Shang', 太羽: 'Greater Yu', 少羽: 'Lesser Yu',
+		木运太过: 'Wood circuit in excess', 木运不及: 'Wood circuit deficient', 火运太过: 'Fire circuit in excess', 火运不及: 'Fire circuit deficient',
+		土运太过: 'Earth circuit in excess', 土运不及: 'Earth circuit deficient', 金运太过: 'Metal circuit in excess', 金运不及: 'Metal circuit deficient',
+		水运太过: 'Water circuit in excess', 水运不及: 'Water circuit deficient',
+		天符: 'Heavenly Correspondence', 岁会: 'Year Convergence', 太乙天符: 'Supreme Correspondence', 同天符: 'Similar Heavenly Correspondence', 同岁会: 'Similar Year Convergence',
+		太过被司天所抑: 'excess restrained by Celestial Control', 不及得司天之助: 'deficiency aided by Celestial Control', 不及得岁支之助: 'deficiency aided by the year branch',
+		无: 'None', 加临: 'Guest–Host Overlay', 同气: 'Same Qi', 大寒起: 'from Major Cold', 运气: 'Yun-Qi', 出生运气年: 'Birth Yun-Qi Year',
+		顺化: 'Smooth Transformation', 天刑: 'Heavenly Punishment', 小逆: 'Minor Adversity', 不和: 'Disharmony',
+		气生运: 'qi generates circuit', 气克运: 'qi restrains circuit', 运生气: 'circuit generates qi', 运克气: 'circuit restrains qi', 运气同: 'same element',
+	},
 	kincorner: { 身: 'Body', 胎: 'Tai' },   // 盘格角上的小标记,位置只够一个短词
 	// 两字五行(神易数四柱「乙丑 · 木土」):逐字写成 Wood-Earth;不标这个分区时「木土」是七政的木星 · 土星
 	elempair: ELEM_PAIRS,

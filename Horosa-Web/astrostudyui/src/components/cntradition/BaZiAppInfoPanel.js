@@ -1,8 +1,10 @@
 import { XQSideNote } from '../xq-ui';
-import { Component } from 'react';
+import { Component, Fragment } from 'react';
 import { leapPrefix } from '../../utils/lunarText';
 import { BaZiMsg } from '../../msg/bazimsg';
 import { calcFlowShenSha, filterShenShaByGroups } from '../../utils/baziShenShaLocal';
+import { plainGlossReady, refreshWhenPlainGlossLoads } from '../../utils/plainGlossLazy';
+const baziShenshaPlain = (v)=>{ const m = plainGlossReady(); return m ? m.baziShenshaPlain(v) : ''; };   // 白话表按需加载,到了重画一次
 
 const PILLAR_KEYS = [
 	['year', '年柱'],
@@ -51,6 +53,10 @@ function infoPair(label, value){
 }
 
 class BaZiAppInfoPanel extends Component{
+	// 白话表按需加载:到了重画一次(悬停提示补上)
+	componentDidMount(){ this._detachPlainGloss = refreshWhenPlainGlossLoads(this); }
+	componentWillUnmount(){ if(this._detachPlainGloss){ this._detachPlainGloss(); } }
+
 	renderBasic(bazi, fields){
 		const nongli = bazi.nongli || {};
 		const name = fields && fields.name ? fields.name.value : '';
@@ -328,7 +334,10 @@ class BaZiAppInfoPanel extends Component{
 						const zhi = pzhi(p);
 						if(!gan && !zhi){ return null; }
 						const gods = filterShenShaByGroups(calcFlowShenSha(four, gan, zhi, { tianyiSchool: this.props.tianyiSchool }), this.props.shenshaGroups);
-						return <p key={label}><span className="horosa-bazi-flow-key">{label}<b>{gan}{zhi}</b></span><span className="horosa-bazi-flow-gods">{gods.length ? gods.join('、') : '—'}</span></p>;
+						return <p key={label}><span className="horosa-bazi-flow-key">{label}<b>{gan}{zhi}</b></span><span className="horosa-bazi-flow-gods">{gods.length ? gods.map((g, i)=>(
+							// 逐个神煞一段,鼠标停上去看白话一句
+							<Fragment key={g}>{i ? '、' : null}<span title={baziShenshaPlain(g) || undefined}>{g}</span></Fragment>
+						)) : '—'}</span></p>;
 					}) : <p className="horosa-bazi-flow-empty">在下方大运/流年/流月/流日栏点选，查看其神煞。</p>}
 				</div>
 			</section>

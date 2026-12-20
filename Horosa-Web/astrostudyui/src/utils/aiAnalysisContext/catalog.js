@@ -228,6 +228,7 @@ export const ANALYSIS_TECHNIQUE_LABELS = {
 	yizhangjing: '一掌经',
 	dongya: '东亚诸术',
 	zhufang: '诸方杂术',
+	xingming: '姓名学',
 	huangli: '老黄历日课', tongshu: '通书择日', rizi: '日子馆择日', jieqipan: '节气盘',
 	xianqin: '演禽',
 	cetian: '策天飞星',
@@ -248,6 +249,7 @@ export const ANALYSIS_TECHNIQUE_LABELS = {
 	geomancy: '天文地占',
 	tarot: '塔罗',
 	lingqi: '灵棋经',
+	lingqian: '灵签',
 };
 
 // AI 分析「使用技法」命盘类下拉。仅收录能按本盘数据返回结构化快照的技法。
@@ -318,6 +320,7 @@ export const ANALYSIS_CHART_TECHNIQUES = [
 	'yizhangjing',
 	'dongya',
 	'zhufang',
+	'xingming',
 	'xianqin',
 	'cetian',
 	'qizhengkin',
@@ -368,7 +371,10 @@ export const ANALYSIS_CASE_TECHNIQUES = [
 	'geomancy',
 	'tarot',
 	'lingqi',
+	'lingqian',
 	'huangji',
+	// 姓名:命盘侧按档案姓名重算(见上表);存成事盘的姓名按事盘内容重算(regenCase)
+	'xingming',
 ];
 
 // 「时间确定式法」：盘面完全由起课时间 + 默认设置(含地点)决定，可即时起盘。

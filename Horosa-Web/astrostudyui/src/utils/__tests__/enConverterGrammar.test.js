@@ -141,3 +141,48 @@ test('129 年系统口径行整句成英文', ()=>{
 	expect(t).not.toMatch(/[\u3400-\u9fff]/);
 	expect(t).toContain('sect light → Moon; order: zodiacal');
 });
+
+describe('补漏:繁体键 / 句号 / 破折号 / 引擎拼出的短码', ()=>{
+	it('对照键是繁体、页面显示简体:按简体折叠后同样认得(典籍页不折叠)', ()=>{
+		expect(toEn('校对', 'mingother')).not.toMatch(CJK);
+		expect(toEn('傷門', 'taiyi')).toBe('Harm Gate');
+	});
+	it('对照里整句带句号、页面上去了句号:照样整句译,不拆成碎句', ()=>{
+		const t = toEn('白虎为大凶之神，主路厄车祸、伤病丧血；占行人有路上之虞、占家宅防灾伤；逢之宜静守、不宜妄动远行，其煞可制', 'cnyibu');
+		expect(t).not.toMatch(CJK);
+		expect(t).not.toMatch(/\.$/);
+	});
+	it('破折号开头的补注:后面整段译出,前面补英文破折号', ()=>{
+		expect(toEn('——无限的起点与无限的终点互为一对', 'tarot')).toBe('— Infinite beginning and infinite end form a pair');
+		expect(toEn('——同为第3度——此牌为「光明/社会」层,对牌为其「暗夜/内在」八度', 'tarot')).not.toMatch(CJK);
+	});
+	it('小限行带各点位置:宫号只写一次 House', ()=>{
+		expect(toEn('小限上升落本命第 5 宫;太阳 ♈12°30′;月亮 ♉3°10′', 'direction')).toBe('Profected Ascendant in natal House 5; Sun ♈12°30′; Moon ♉3°10′');
+	});
+	it('太乙八门与宿曜:宫卦 + 门、八门分布、八宫旺衰(死 / 休按整串判门还是旺衰)', ()=>{
+		expect(toEn('離休', 'taiyi')).toBe('Li Rest');
+		expect(toEn('生门', 'taiyi')).toBe('Life Gate');
+		expect(toEn('4死、7休、6生、1傷、8杜、3景、9驚、2開', 'taiyi')).toBe('4 Death, 7 Rest, 6 Life, 1 Harm, 8 Block, 3 Scenery, 9 Fear, 2 Open');
+		expect(toEn('6旺、1相、8胎、3沒、9囚、2休、7廢、4死', 'taiyi')).toBe('6 Prosperous, 1 Supported, 8 Fetal, 3 Sinking, 9 Confined, 2 Resting, 7 Spent, 4 Dead');
+		expect(toEn('惊门·小凶', 'taiyi')).toBe('Fear Gate · Slightly Inauspicious');
+	});
+	it('「小凶」:中式术数页是吉凶程度,占星页是小凶星', ()=>{
+		expect(toEn('小凶', 'dunjia')).toBe('Slightly Inauspicious');
+		expect(toEn('小凶', 'astrochart')).toBe('Minor Malefic');
+		expect(toEn('小凶', 'zeri dunjia')).toBe('Slightly Inauspicious');   // 择日页的「小凶」出自奇门 / 太乙条文
+		expect(toEn('小凶')).toBe('Slightly Inauspicious');                  // 不在任何页面分区里也有译文
+	});
+	it('繁体键折简体只在整轮原样查不到时才用:页面表的繁体键不抢全站的简体原样键', ()=>{
+		expect(toEn('太阳 · 火 · 狮子座', 'geomancy cnyibu')).toBe('Sun · Fire · Leo');
+	});
+	it('整条(连破折号)已有现成译文的照现成的,不拆破折号', ()=>{
+		expect(toEn('——建议另择时再问', 'astrochart')).toBe(': better to ask again at another time');
+		expect(toEn('——荣耀', 'tarot')).toBe('— Glory');
+	});
+	it('九宫简称、通书日标签、七政宿度', ()=>{
+		expect(toEn('坤2宫', 'zeri')).toBe('Kun 2 Palace');
+		expect(toEn('中5宫', 'dunjia')).toBe('Center 5 Palace');
+		expect(toEn('正月·满寅日', 'calendar')).toBe('1st Month · Full Day (Yin)');
+		expect(toEn('12尾火54', 'guolao')).toBe('12 Wei-Fire 54');
+	});
+});

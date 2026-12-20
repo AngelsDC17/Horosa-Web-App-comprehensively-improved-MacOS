@@ -13,7 +13,20 @@ export function watchChartAppearance(redraw){
 	if(typeof redraw !== 'function'){
 		return ()=>{};
 	}
-	return subscribeAppearance(()=>{ try{ redraw(); }catch(e){ /* 重画失败不上抛:下一次真实更新仍会画 */ } });
+	THEME_REDRAWERS.add(redraw);
+	const off = subscribeAppearance(()=>{ try{ redraw(); }catch(e){ /* 重画失败不上抛:下一次真实更新仍会画 */ } });
+	return ()=>{ THEME_REDRAWERS.delete(redraw); off(); };
+}
+
+// 导出交互盘面网页要同时存亮 / 暗两套:导出件在同一段同步代码里把调色板与根属性临时切到另一套、当场重画、取下、再切回来重画,
+// 中间不让出主线程 = 屏幕上一帧都不会画出另一套。这里按登记顺序同步调一遍全部宿主的主题重画,回调收到 { now: true }:
+// 平时走下一帧合并重画的宿主(紫微)见到它就当场画。forceUpdate 型宿主经 flush(ReactDOM.flushSync)同步走完 componentDidUpdate。
+const THEME_REDRAWERS = new Set();
+export function redrawChartsNowForExport(flush){
+	const run = typeof flush === 'function' ? flush : (fn)=>fn();
+	Array.from(THEME_REDRAWERS).forEach((redraw)=>{
+		try{ run(()=>redraw({ now: true })); }catch(e){ /* 单个宿主画不了不拦别的 */ }
+	});
 }
 
 // 界面简繁切换后重画 canvas 上的字(单源;与主题重画同范式:合帧、去重、卸载后不回调 —— 由 subscribeScriptMode 保证)。

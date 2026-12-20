@@ -241,6 +241,14 @@ describe('对照器 toEn', ()=>{
 		expect(enMisses().map((m)=>m.text)).not.toContain('设置 / 某某未收录');
 		expect(toEn('是，我们先看命盘：太阳')).toBe('是，我们先看命盘：太阳');   // 长句不半中半英
 	});
+	it('后一道兜底译全了的,前面试过的碎片不记漏译(只记最后仍是中文的)', ()=>{
+		expect(toEn('强、正宫 · 戌 · 白羊', 'bazi glyphtext')).toBe('Strong, Cardinal Palace · Xu · Aries');
+		expect(enMisses().map((m)=>m.text)).toEqual([]);
+		expect(toEn('设置 / 某某未收录二', 'astrochart')).toBe('设置 / 某某未收录二');
+		expect(enMisses().find((m)=>m.text === '某某未收录二')).toMatchObject({ scope: 'astrochart' });   // 暂存后并入清单,页面分区照记
+		toEn('䷫', 'huangji');
+		expect(enMisses().map((m)=>m.text)).not.toContain('䷫');   // 卦符不算缺译
+	});
 	it('半角标点原样:时刻 / 时区 / 千分位 / 日期不被拆开加空格', ()=>{
 		expect(toEn('时区：+8:00')).toBe('Time Zone: +8:00');
 		expect(toEn('时间 12:30:00')).toBe('Time 12:30:00');

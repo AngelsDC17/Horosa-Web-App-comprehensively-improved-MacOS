@@ -4,6 +4,7 @@ import GuoLaoHelpDoc from '../guolao/GuoLaoHelpDoc';
 import AstroHelpDoc from './AstroHelpDoc';
 import DongyaHelpDoc from './DongyaHelpDoc';
 import ZhufangHelpDoc from './ZhufangHelpDoc';
+import XingMingHelpDoc from './XingMingHelpDoc';
 import GermanyHelpDoc from './GermanyHelpDoc';
 import ZiweiHelpDoc from './ZiweiHelpDoc';
 import BaziHelpDoc from './BaziHelpDoc';
@@ -58,6 +59,7 @@ export const TECHNIQUE_HELP_DOCS = {
 	yanqin: YanqinHelpDoc,
 	dongya: DongyaHelpDoc,
 	zhufang: ZhufangHelpDoc,
+	xingming: XingMingHelpDoc,
 	calendar: CalendarHelpDoc,
 	planetarium: PlanetariumHelpDoc,
 	cntradition: CntraditionHelpDoc,

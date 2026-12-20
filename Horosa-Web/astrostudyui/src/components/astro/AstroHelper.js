@@ -15,6 +15,16 @@ export function whichTerm(sign, deg, termsTable){
 	return '未知';
 }
 
+// 萨比恩度数(Sabian):星座内经度所在的那一整度 —— 有零头就算下一度,0°00′ 记第 1 度(15°23′ → 16)。只给度数,不收各度的象文。
+export function sabianDegree(signlon){
+	const x = Number(signlon);
+	if(signlon === null || signlon === undefined || signlon === '' || !Number.isFinite(x)){
+		return null;
+	}
+	const d = ((x % 30) + 30) % 30;
+	return Math.min(30, Math.max(1, Math.ceil(d)));
+}
+
 export function splitDegree(degree){
 	let res = [];
 	let degstr = degree + '';

@@ -26,7 +26,7 @@ import {
 	XQSettingRow,
 	XQToolbar, XQInputNumber, XQDropdown } from '../xq-ui';
 import XQIcon from '../xq-icons';
-import { SCRIPT_HANT, UI_EN, SCRIPT_KEEP_CLASS, SCRIPT_APPLIED_EVENT, currentScriptMode, setScriptMode } from '../../utils/scriptMode';
+import { SCRIPT_HANT, UI_EN, SCRIPT_KEEP_CLASS, SCRIPT_APPLIED_EVENT, currentScriptMode, setScriptMode, toDisplayScript } from '../../utils/scriptMode';
 import { normalizeDayBoundary, DAY_BOUNDARY_AFTER23, DAY_BOUNDARY_AFTER24, normalizeLateZiHourMode, LATE_ZI_HOUR_NEXT_DAY, LATE_ZI_HOUR_TODAY, announceDayBoundaryChange, announceLateZiHourChange } from '../../utils/dayBoundary';
 import { normalizeZeriSnapshotMaxRows, normalizeZeriSnapshotExplainRows, ZERI_SNAPSHOT_MAX_ROWS_MIN, ZERI_SNAPSHOT_MAX_ROWS_MAX, ZERI_SNAPSHOT_EXPLAIN_ROWS_MIN, ZERI_SNAPSHOT_EXPLAIN_ROWS_MAX } from '../../utils/zeriSnapshotPrefs';
 import { openExternalUrl, hasTauriInvoke, invokeDesktopCommand } from '../../utils/aiAnalysisDesktop';
@@ -253,7 +253,30 @@ function PageHeader(props){
 		setTimeout(()=>{ if(focusIsLost('.ant-dropdown-hidden')){ focusTrigger(aiExportBtnRef.current); } }, 0);
 		onAIExportClick(info);
 	}
+	// 交互盘面网页:不经 AI 导出抽取器,直接取此刻看到的盘(utils/chartHtmlExport)
+	async function exportChartHtml(){
+		try{
+			const [{ buildInteractiveChartHtml, chartHtmlFileName }, { saveBlobSmart }, { announceSave }] = await Promise.all([
+				import(/* webpackChunkName: "chart-html-export" */ '../../utils/chartHtmlExport'),
+				import('../../utils/fileSave'),
+				import('../../utils/saveNotice'),
+			]);
+			const title = toDisplayScript(PAGE_LABELS[props.currentTab] || '盘面');   // 存「此刻看到的」:标题与文件名随界面语言
+			const html = await buildInteractiveChartHtml({ title });
+			if(!html){
+				message.info('这一页没有能导出的盘面。');
+				return;
+			}
+			await announceSave(saveBlobSmart(chartHtmlFileName(title), new Blob([html], { type: 'text/html;charset=utf-8' })), '已导出交互盘面');
+		}catch(e){
+			message.error(`导出交互盘面没有成功:${(e && e.message) || e}`);
+		}
+	}
 	async function onAIExportClick({key}){
+		if(key === 'chartHtml'){
+			exportChartHtml();
+			return;
+		}
 		try{
 			const { runAIExport } = await import('../../utils/aiExport');
 			const ret = await runAIExport(key);
@@ -441,6 +464,11 @@ function PageHeader(props){
 	},{
 		key: 'pdf',
 		label: (<div>导出PDF</div>),
+	},{
+		type: 'divider',
+	},{
+		key: 'chartHtml',
+		label: (<div title="把此刻看到的盘存成一个网页文件:离线能开、亮暗两套、手机可看,盘上的字悬停或点按看说明">导出交互盘面(网页)</div>),
 	}];
 	const currentPageLabel = PAGE_LABELS[props.currentTab] || '导航';
 	// 设置下拉:按使用习惯三组(占星盘面 / AI 导出 / 应用),divider 分隔;
@@ -593,6 +621,7 @@ function PageHeader(props){
 			out('export.txt', '导出TXT', 'txt', '文本 text'),
 			out('export.word', '导出Word', 'word', 'docx 文档'),
 			out('export.pdf', '导出PDF', 'pdf', '文档'),
+			out('export.chartHtml', '导出交互盘面(网页)', 'chartHtml', 'html 网页 分享 离线 盘面 interactive chart share'),
 			set('settings.chart', '星盘设置', 'selectchartdisplay', 'chartPanel', '显示 chart settings'),
 			set('settings.planets', '显示星体', 'selectplanet', 'sidePlanets', '行星 虚点 planets'),
 			set('settings.aspects', '相位设置', 'selectasp', 'aspectGeo', 'aspects'),

@@ -158,7 +158,7 @@ def _period_for_hour(hour):
 
 
 # cnlunar 历表实测可用域:整年 1900–2099(2100 年 6 月起 IndexError;冬至还要查前一年,1899 年末可用)。
-# 域内农历 / 冬至走 cnlunar(逐字节不变);域外改走全年份域农历件(astrostudy.jieqi.NongLi:定朔 + 冬至所在月为冬月,
+# 域内农历 / 冬至走 cnlunar(逐字节不变);域外改走全年份域农历件(astrostudy.jieqi.NongLi:东八区公元 1–9999 年月首照官方月表、表外定朔,冬至所在月为冬月,
 # 与主链农历同一口径),取不到就回 None(界面显示「—」),绝不显示钳过的那一年。
 CNLUNAR_MIN_YEAR = 1900
 CNLUNAR_MAX_YEAR = 2099

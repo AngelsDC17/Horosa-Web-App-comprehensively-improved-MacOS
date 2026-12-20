@@ -1,9 +1,11 @@
-// 东亚诸术中栏图:随页签换图。藏占=八方八卦围九宫;蒙古=十二支环;算命学=三柱;九星=九宫飞星;洛书=身形九格;易卦=星与卦。
+// 东亚诸术中栏图:随页签换图。藏占=八方八卦围九宫;蒙古=十二支环;算命学=三柱;九星=九宫飞星;洛书=身形九格;
+// 运气=主运客运五步与主气客气六步四环;易卦=星与卦。
 // 调色板只在绘制时读(随明暗主题重画)。
 import React from 'react';
 import { watchChartAppearance } from '../../utils/chartDrawGuard';
 import * as AstroConst from '../../constants/AstroConst';
 import { PARKHA, MEWA_COLOR, EAST_ASIA_BRANCHES, EAST_ASIA_ANIMALS, hexTrigrams, hexName, trigramName } from '../../utils/eastAsiaArts';
+import { LIUQI, YUN_STEP_NAMES, QI_STEP_NAMES } from '../../utils/wuyunLiuqi';
 
 const ACCENT = 'var(--horosa-accent)';
 const ZHI_LIST = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];   // 每支一个整词
@@ -236,7 +238,68 @@ function ichingBoard(model, pal){
 	);
 }
 
-const BOARDS = { tibetan: tibetanBoard, zurkhai: zurkhaiBoard, sanmei: sanmeiBoard, ninestar: ninestarBoard, loshu: loshuBoard, iching: ichingBoard };
+// 环形扇区(r0 内径 r1 外径,a0→a1 角度,0° 在正右、顺时针)
+function annulus(r0, r1, a0, a1){
+	const rad = (d)=>d * Math.PI / 180;
+	const p = (r, a)=>`${(C + r * Math.cos(rad(a))).toFixed(2)},${(C + r * Math.sin(rad(a))).toFixed(2)}`;
+	const big = a1 - a0 > 180 ? 1 : 0;
+	return `M${p(r1, a0)} A${r1},${r1} 0 ${big} 1 ${p(r1, a1)} L${p(r0, a1)} A${r0},${r0} 0 ${big} 0 ${p(r0, a0)} Z`;
+}
+
+// 运气四环:一年从大寒起顺时针走一圈,三之气(司天)居上、终之气(在泉)居下;
+// 外 → 内:客气、主气(六步)、客运、主运(五步);出生所落的那一步描实框
+function wuyunBoard(model, pal){
+	const b = model.wuyun && model.wuyun.birth;
+	if(!b){
+		return <text x={C} y={C} textAnchor="middle" fontSize={16} fill={pal.ink} data-horosa-i18n="wuyun mingother">出生时刻不在节气表覆盖范围内,五运六气未排</text>;
+	}
+	const info = b.info;
+	const START = 120;   // 年首(大寒)所在角:初之气中心在 150°,三之气中心在正上(270°)
+	const rings = [
+		{ key: 'keqi', r0: 218, r1: 272, n: 6, label: (i)=>LIUQI[info.keqi[i]].full, sub: (i)=>(i === 2 ? `${QI_STEP_NAMES[i]} · 司天` : (i === 5 ? `${QI_STEP_NAMES[i]} · 在泉` : QI_STEP_NAMES[i])), hot: b.qiIndex },
+		{ key: 'zhuqi', r0: 166, r1: 218, n: 6, label: (i)=>LIUQI[info.zhuqi[i]].full, sub: null, hot: b.qiIndex },
+		{ key: 'keyun', r0: 120, r1: 166, n: 5, label: (i)=>info.keyun[i].label, sub: (i)=>YUN_STEP_NAMES[i], hot: b.yunIndex },
+		{ key: 'zhuyun', r0: 78, r1: 120, n: 5, label: (i)=>info.zhuyun[i].label, sub: null, hot: b.yunIndex },
+	];
+	// 运气术语的英文对照单列一个分区(「天刑」「天符」「运气」在策天、演禽里是别的意思,不能放进整页分区)
+	return (
+		<g data-horosa-i18n="wuyun mingother">
+			{rings.map((ring)=>Array.from({ length: ring.n }, (_, i)=>{
+				const span = 360 / ring.n;
+				const a0 = START + i * span;
+				const mid = a0 + span / 2;
+				const am = mid * Math.PI / 180;
+				const rm = (ring.r0 + ring.r1) / 2;
+				const x = C + rm * Math.cos(am);
+				const y = C + rm * Math.sin(am);
+				// 字沿切向排(环上每格都是一段弧,横排的长名在斜向格里会压到邻环);下半圈转 180° 保持字头朝上
+				let rot = (mid + 90) % 360;
+				if(rot > 90 && rot < 270){ rot -= 180; }
+				const hot = i === ring.hot;
+				return (
+					<g key={`${ring.key}-${i}`}>
+						<path d={annulus(ring.r0, ring.r1, a0, a0 + span)} fill={hot ? ACCENT : 'none'} fillOpacity={hot ? 0.16 : 0} stroke={hot ? ACCENT : pal.stroke} strokeWidth={hot ? 2.2 : 1} />
+						<g transform={`rotate(${rot} ${x} ${y})`}>
+							<text x={x} y={ring.sub ? y - 7 : y} textAnchor="middle" dominantBaseline="central" fontSize={ring.n === 6 ? 15 : 16} fill={hot ? ACCENT : pal.ink}>{ring.label(i)}</text>
+							{ring.sub ? <text x={x} y={y + 12} textAnchor="middle" dominantBaseline="central" fontSize={11} fill={pal.ink} opacity={0.75}>{ring.sub(i)}</text> : null}
+						</g>
+					</g>
+				);
+			}))}
+			<circle cx={C} cy={C} r={78} fill="none" stroke={pal.stroke} />
+			<text x={C} y={C - 22} textAnchor="middle" dominantBaseline="central" fontSize={26} fill={pal.ink}>{b.gz}</text>
+			<text x={C} y={C + 8} textAnchor="middle" dominantBaseline="central" fontSize={16} fill={ACCENT}>{info.zhongyun.label}</text>
+			<text x={C} y={C + 30} textAnchor="middle" dominantBaseline="central" fontSize={11} fill={pal.ink} opacity={0.8}>{info.zhongyun.text}</text>
+			{/* 图例放左下、右下两角(圆外的空处),英文长句也不压环 */}
+			<text x={8} y={VIEW - 40} fontSize={11} fill={pal.ink} opacity={0.75}>外 → 内:</text>
+			<text x={8} y={VIEW - 24} fontSize={11} fill={pal.ink} opacity={0.75}>客气 · 主气</text>
+			<text x={8} y={VIEW - 8} fontSize={11} fill={pal.ink} opacity={0.75}>客运 · 主运</text>
+			<text x={VIEW - 8} y={VIEW - 8} textAnchor="end" fontSize={11} fill={ACCENT}>实框 = 出生所落之步</text>
+		</g>
+	);
+}
+
+const BOARDS = { tibetan: tibetanBoard, zurkhai: zurkhaiBoard, sanmei: sanmeiBoard, ninestar: ninestarBoard, loshu: loshuBoard, wuyun: wuyunBoard, iching: ichingBoard };
 
 export default class EastAsiaBoard extends React.Component {
 	componentDidMount(){ this._detachAppearance = watchChartAppearance(()=>this.forceUpdate()); }

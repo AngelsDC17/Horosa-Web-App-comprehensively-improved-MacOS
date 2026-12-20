@@ -344,7 +344,8 @@ BACKEND_PORT=""
 
 printf '[8/8] inspect expanded pkg payload path\n'
 PAYLOAD_ROOT="$(find "${EXPANDED_OFFLINE_PKG}" -path '*/Payload' -type d | head -n 1)"
-PACKAGE_INFO="$(find "${EXPANDED_OFFLINE_PKG}" -path '*/PackageInfo' | head -n 1)"
+# 只认主组件包的 PackageInfo(界面语言的 ui-language-*.pkg 小包各有一份)
+PACKAGE_INFO="$(find "${EXPANDED_OFFLINE_PKG}" -path '*/PackageInfo' -not -path '*/ui-language-*' | head -n 1)"
 [ -n "${PAYLOAD_ROOT}" ]
 [ -n "${PACKAGE_INFO}" ]
 [ -d "${PAYLOAD_ROOT}/Applications/${APP_NAME}.app" ]

@@ -28,6 +28,10 @@ const EXEMPT = [
 		file: 'utils/zoomDomain.js',
 		reason: '换算层自身:内部探针元素写 style.left 用于实测映射,不能自我换算(会循环)。',
 	},
+	{
+		file: 'utils/chartHtmlExport.js',
+		reason: '写回点在导出网页自带的脚本字符串里:在另一个独立页面(无壳缩放)里用 clientX/Y 与 getBoundingClientRect 定位,两端同为那一页的视口坐标。',
+	},
 ];
 
 function scan(){

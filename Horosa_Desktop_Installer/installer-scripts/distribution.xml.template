@@ -1,11 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 安装器分发守卫:productbuild 默认自动生成的 Distribution 是 hostArchitectures="x86_64,arm64"
      且无 OS 最小版本门 —— Intel 用户与 macOS 11.x 的 M1 用户(2020 出厂 Big Sur)能装包但
-     首启即崩。本模板钉死 arm64-only + macOS 12+,并用 installation-check 给出中文友好拒绝。
+     首启即崩。本模板钉死 arm64-only + macOS 12+,并用 installation-check 给出友好拒绝。
+     多语言:标题 / 欢迎页 / 许可页 / 结束页 / 拒绝提示都从 productbuild 的 resources 参数交进来的
+     en / zh-Hans / zh-Hant 三套 .lproj 里取(scripts/render_installer_resources.py 生成),安装器按系统语言挑,
+     其他语言用英文。<title> 与各 choice 的 title / description 都是 Localizable.strings 的键。
+     界面语言:「安装类型」一步总是显示(customize="always"),列出 English / 简体中文 / 繁體中文(装过本应用时
+     或这个账户用过本应用时另有「保持现在的设置」),同一时刻只勾一项:一开始勾着的默认项是灰的、不能取消;点另一项即换过去;
+     把点过的那项再取消,回到默认项(安装器不重算用户刚点的那项自身,它点过后不变灰 —— 无论怎么点都恰好勾一项)。
+     新装默认勾安装器此刻的语言(= 系统语言挑中的那套),装过默认「保持」。选了某种语言就装对应的无载荷小包
+     (scripts/build_ui_language_pkgs.sh 出,postinstall 记下所选语言并交给屏幕前装的那个账户;命令行安装不写),
+     该账户下次打开 App 采用一次,别的账户不受影响。
+     安装器自己的页面语言由 macOS 在打开时按系统语言定,中途换不了;所选语言管的是装好后的 App。
      由 build_desktop_release.sh 渲染(__占位符__),经 productbuild 的 distribution 参数使用。 -->
 <installer-gui-script minSpecVersion="1.000001">
-    <title>__APP_NAME__</title>
-    <options customize="never" require-scripts="false" hostArchitectures="arm64"/>
+    <title>INSTALLER_TITLE</title>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <license file="license.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <options customize="always" require-scripts="false" hostArchitectures="arm64"/>
     <volume-check>
         <allowed-os-versions>
             <os-version min="12.0"/>
@@ -13,18 +26,70 @@
     </volume-check>
     <installation-check script="horosa_install_check()"/>
     <script><![CDATA[
+function horosa_text(key, fallback) {
+    // 按安装器当前语言(系统语言挑中的那套 .lproj)取文案;取不到(键缺失 / 老系统不支持)时用中英双语兜底
+    try {
+        var s = system.localizedString(key);
+        if (s && s != key) { return s; }
+    } catch (e) {}
+    return fallback;
+}
+// ── 界面语言(单选)──
+var HOROSA_UI_CHOICES = ['horosa.ui.keep', 'horosa.ui.en', 'horosa.ui.zh-Hans', 'horosa.ui.zh-Hant'];
+function horosa_installed_before() {
+    // 装过本应用:多给「保持现在的设置」一项并默认勾它 —— 目标盘上已有本应用,或正在装的这个账户用过它
+    // (应用数据目录 / 网页数据目录还在;App 拖进废纸篓、数据留着再重装也算,免得把原来的界面语言盖掉)
+    try {
+        var root = (my.target && my.target.mountpoint) ? String(my.target.mountpoint) : '/';
+        if (root.charAt(root.length - 1) != '/') { root += '/'; }
+        if (system.files.fileExistsAtPath(root + 'Applications/__APP_NAME__.app')) { return true; }
+        var home = system.env.HOME ? String(system.env.HOME) : '';
+        if (home) {
+            if (system.files.fileExistsAtPath(home + '/Library/Application Support/__BUNDLE_ID__')) { return true; }
+            if (system.files.fileExistsAtPath(home + '/Library/WebKit/__BUNDLE_ID__')) { return true; }
+        }
+        return false;
+    } catch (e) {
+        return false;
+    }
+}
+function horosa_ui_default(id) {
+    if (horosa_installed_before()) { return id == 'horosa.ui.keep'; }
+    // 新装:勾安装器此刻用的那套语言(Localizable.strings 里各套写着自己的目录名)
+    var lang = horosa_text('INSTALLER_UI_LANGUAGE', 'en');
+    var want = lang == 'zh-Hans' ? 'horosa.ui.zh-Hans' : (lang == 'zh-Hant' ? 'horosa.ui.zh-Hant' : 'horosa.ui.en');
+    return id == want;
+}
+function horosa_ui_winner() {
+    // 用户点选后,安装器重算其余各项(不重算刚点的那项自身):只勾着一项 = 就是它;勾着两项 = 刚点的那项胜出 ——
+    // 胜者是勾着的项里还能点的那一项(原先勾着的那项已被重算成灰的);一项都没勾(把点过的那项取消了)= 回到默认项。
+    // 实际点选行为以 scripts/check_installer_language_choices.py 用系统 installer 命令模拟点选的结果为准
+    var on = [], i, c;
+    for (i = 0; i < HOROSA_UI_CHOICES.length; i++) {
+        c = HOROSA_UI_CHOICES[i];
+        if (choices[c] && choices[c].selected) { on.push(c); }
+    }
+    if (on.length == 1) { return on[0]; }
+    for (i = 0; i < on.length; i++) {
+        if (choices[on[i]].enabled) { return on[i]; }
+    }
+    if (on.length > 0) { return on[0]; }
+    for (i = 0; i < HOROSA_UI_CHOICES.length; i++) {
+        if (horosa_ui_default(HOROSA_UI_CHOICES[i])) { return HOROSA_UI_CHOICES[i]; }
+    }
+    return 'horosa.ui.en';
+}
 function horosa_install_check() {
-    // 拒绝文案中英双语:安装器 JS 拿不到可靠的系统语言,而被拦下的人群(Intel/旧系统)
-    // 遍布全球——单语文案会让非中文用户不知道为什么装不了。
+    // 兜底文案中英双语:万一取不到本地化文案,被拦下的人群(Intel/旧系统)遍布全球,单语会让人不知道为什么装不了。
     if (system.sysctl('hw.optional.arm64') != '1') {
-        my.result.title = '需要 Apple Silicon 芯片 / Apple Silicon Required';
-        my.result.message = '__APP_NAME__ 仅支持 Apple Silicon (M1 及更新) 的 Mac,无法安装在 Intel 处理器的电脑上。\nThis app runs only on Apple Silicon (M1 or later) Macs and cannot be installed on Intel-based Macs.';
+        my.result.title = horosa_text('CHECK_ARCH_TITLE', '需要 Apple Silicon 芯片 / Apple Silicon Required');
+        my.result.message = horosa_text('CHECK_ARCH_MESSAGE', '__APP_NAME__ 仅支持 Apple Silicon (M1 及更新) 的 Mac,无法安装在 Intel 处理器的电脑上。\nThis app runs only on Apple Silicon (M1 or later) Macs and cannot be installed on Intel-based Macs.');
         my.result.type = 'Fatal';
         return false;
     }
     if (system.compareVersions(system.version.ProductVersion, '12.0') < 0) {
-        my.result.title = '需要 macOS 12 或更高版本 / macOS 12+ Required';
-        my.result.message = '__APP_NAME__ 需要 macOS 12 (Monterey) 或更高版本,请先升级系统后再安装。\nPlease upgrade to macOS 12 (Monterey) or later, then run this installer again.';
+        my.result.title = horosa_text('CHECK_OS_TITLE', '需要 macOS 12 或更高版本 / macOS 12+ Required');
+        my.result.message = horosa_text('CHECK_OS_MESSAGE', '__APP_NAME__ 需要 macOS 12 (Monterey) 或更高版本,请先升级系统后再安装。\nPlease upgrade to macOS 12 (Monterey) or later, then run this installer again.');
         my.result.type = 'Fatal';
         return false;
     }
@@ -35,10 +100,35 @@ function horosa_install_check() {
         <line choice="default">
             <line choice="__BUNDLE_ID__"/>
         </line>
+        <line choice="horosa.ui.keep"/>
+        <line choice="horosa.ui.en"/>
+        <line choice="horosa.ui.zh-Hans"/>
+        <line choice="horosa.ui.zh-Hant"/>
     </choices-outline>
-    <choice id="default"/>
+    <choice id="default" visible="false"/>
     <choice id="__BUNDLE_ID__" visible="false">
         <pkg-ref id="__BUNDLE_ID__"/>
     </choice>
+    <choice id="horosa.ui.keep" title="CHOICE_UI_KEEP" description="CHOICE_UI_KEEP_DESC" visible="horosa_installed_before()"
+            start_selected="horosa_ui_default('horosa.ui.keep')" start_enabled="!horosa_ui_default('horosa.ui.keep')"
+            selected="horosa_ui_winner() == 'horosa.ui.keep'" enabled="horosa_ui_winner() != 'horosa.ui.keep'"/>
+    <choice id="horosa.ui.en" title="CHOICE_UI_EN" description="CHOICE_UI_EN_DESC"
+            start_selected="horosa_ui_default('horosa.ui.en')" start_enabled="!horosa_ui_default('horosa.ui.en')"
+            selected="horosa_ui_winner() == 'horosa.ui.en'" enabled="horosa_ui_winner() != 'horosa.ui.en'">
+        <pkg-ref id="__BUNDLE_ID__.ui-language.en"/>
+    </choice>
+    <choice id="horosa.ui.zh-Hans" title="CHOICE_UI_HANS" description="CHOICE_UI_HANS_DESC"
+            start_selected="horosa_ui_default('horosa.ui.zh-Hans')" start_enabled="!horosa_ui_default('horosa.ui.zh-Hans')"
+            selected="horosa_ui_winner() == 'horosa.ui.zh-Hans'" enabled="horosa_ui_winner() != 'horosa.ui.zh-Hans'">
+        <pkg-ref id="__BUNDLE_ID__.ui-language.zh-Hans"/>
+    </choice>
+    <choice id="horosa.ui.zh-Hant" title="CHOICE_UI_HANT" description="CHOICE_UI_HANT_DESC"
+            start_selected="horosa_ui_default('horosa.ui.zh-Hant')" start_enabled="!horosa_ui_default('horosa.ui.zh-Hant')"
+            selected="horosa_ui_winner() == 'horosa.ui.zh-Hant'" enabled="horosa_ui_winner() != 'horosa.ui.zh-Hant'">
+        <pkg-ref id="__BUNDLE_ID__.ui-language.zh-Hant"/>
+    </choice>
     <pkg-ref id="__BUNDLE_ID__" version="__APP_VERSION__" onConclusion="none">#__COMPONENT_PKG_NAME__</pkg-ref>
+    <pkg-ref id="__BUNDLE_ID__.ui-language.en" version="__APP_VERSION__" onConclusion="none">#ui-language-en.pkg</pkg-ref>
+    <pkg-ref id="__BUNDLE_ID__.ui-language.zh-Hans" version="__APP_VERSION__" onConclusion="none">#ui-language-zh-Hans.pkg</pkg-ref>
+    <pkg-ref id="__BUNDLE_ID__.ui-language.zh-Hant" version="__APP_VERSION__" onConclusion="none">#ui-language-zh-Hant.pkg</pkg-ref>
 </installer-gui-script>

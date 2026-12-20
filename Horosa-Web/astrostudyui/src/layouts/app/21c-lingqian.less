@@ -1,0 +1,239 @@
+// 全站样式 · 灵签。
+// 由 layouts/app.less 按原顺序 @import(顺序即层叠次序);新规则要包在本文件的 :global { } 里。
+
+// ═══════════════ 灵签(lingqian)· 签筒、签题与签文 ═══════════════
+// 三栏骨架复用 huangji-redesign 族(零新栅格);颜色全走 --horosa-huangji-* 一族,亮暗两套由那一族切换。
+// 字号只用 --horosa-fs-* 令牌;签文容器挂 horosa-script-keep(界面简繁 / 英文不改签文)。
+:global {
+.horosa-lingqian-page { min-width: 0; }
+// 主题金的几档透明度(与 huangji 令牌定义在同一元素上,亮暗切换时随 --horosa-huangji-accent-rgb 一起变)
+.horosa-workspace-shell .horosa-lingqian-page {
+	--horosa-lingqian-a02: rgba(var(--horosa-huangji-accent-rgb), 0.02);
+	--horosa-lingqian-a06: rgba(var(--horosa-huangji-accent-rgb), 0.06);
+	--horosa-lingqian-a09: rgba(var(--horosa-huangji-accent-rgb), 0.09);
+	--horosa-lingqian-a10: rgba(var(--horosa-huangji-accent-rgb), 0.1);
+	--horosa-lingqian-a14: rgba(var(--horosa-huangji-accent-rgb), 0.14);
+	--horosa-lingqian-a16: rgba(var(--horosa-huangji-accent-rgb), 0.16);
+	--horosa-lingqian-a18: rgba(var(--horosa-huangji-accent-rgb), 0.18);
+	--horosa-lingqian-a22: rgba(var(--horosa-huangji-accent-rgb), 0.22);
+	--horosa-lingqian-a28: rgba(var(--horosa-huangji-accent-rgb), 0.28);
+	--horosa-lingqian-a55: rgba(var(--horosa-huangji-accent-rgb), 0.55);
+	--horosa-lingqian-a70: rgba(var(--horosa-huangji-accent-rgb), 0.7);
+	--horosa-lingqian-a75: rgba(var(--horosa-huangji-accent-rgb), 0.75);
+}
+
+// ── 中栏 ──
+.horosa-lingqian-board {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	height: 100%;
+	min-height: 0;
+	padding: 18px 22px;
+	border-radius: 12px;
+	border: 1px solid var(--horosa-huangji-line-strong);
+	background: var(--horosa-huangji-card-bg);
+	color: var(--horosa-huangji-text);
+	overflow-y: auto;
+}
+.horosa-workspace-shell .horosa-lingqian-board .horosa-cnx-board-badge.is-idle { color: var(--horosa-huangji-muted, var(--horosa-muted)); border-style: dashed; }
+
+.horosa-lingqian-stage {
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	gap: 28px;
+	flex: 0 0 auto;
+	padding-top: 8px;
+}
+
+// 签筒:竹筒 + 露头的签
+.horosa-lingqian-tube {
+	position: relative;
+	width: 86px;
+	height: 150px;
+	transform-origin: 50% 100%;
+}
+.horosa-lingqian-tube-sticks {
+	position: absolute;
+	left: 12px;
+	right: 12px;
+	top: 0;
+	height: 70px;
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-end;
+}
+.horosa-lingqian-tube-stick {
+	width: 5px;
+	height: calc(52px + (var(--i, 0) * 7px) - (var(--i, 0) * var(--i, 0) * 0.8px));
+	border-radius: 2px 2px 0 0;
+	background: var(--horosa-lingqian-a55);
+	border: 1px solid var(--horosa-lingqian-a70);
+}
+.horosa-lingqian-tube-body {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 96px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 8px 8px 12px 12px;
+	border: 1px solid var(--horosa-huangji-line-strong);
+	background: linear-gradient(90deg, var(--horosa-lingqian-a16), var(--horosa-lingqian-a06) 45%, var(--horosa-lingqian-a18));
+	span {
+		font-size: var(--horosa-fs-title);
+		color: var(--horosa-huangji-accent);
+		letter-spacing: 2px;
+	}
+}
+@keyframes ~":global(horosa-lingqian-shake)" {
+	0% { transform: rotate(0deg); }
+	15% { transform: rotate(-9deg); }
+	30% { transform: rotate(8deg); }
+	45% { transform: rotate(-7deg); }
+	60% { transform: rotate(6deg); }
+	75% { transform: rotate(-3deg); }
+	100% { transform: rotate(0deg); }
+}
+.horosa-lingqian-tube.is-shaking { animation: horosa-lingqian-shake 0.9s ease-in-out both; }
+@media (prefers-reduced-motion: reduce) {
+	.horosa-lingqian-tube.is-shaking { animation: none; }
+}
+
+// 落出的那一支签(竖写签号)
+.horosa-lingqian-stick-drawn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	min-height: 150px;
+	padding: 10px 0;
+	border-radius: 4px;
+	border: 1px solid var(--horosa-huangji-line-strong);
+	background: linear-gradient(180deg, var(--horosa-lingqian-a22), var(--horosa-lingqian-a10));
+	span {
+		writing-mode: vertical-rl;
+		font-size: var(--horosa-fs-body);
+		letter-spacing: 3px;
+		color: var(--horosa-huangji-text);
+	}
+}
+
+// ── 签题带 ──
+.horosa-lingqian-result-band {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 9px;
+	padding: 16px 16px 13px;
+	border-radius: 12px;
+	border: 1px solid var(--horosa-huangji-line-strong);
+	background: linear-gradient(180deg, var(--horosa-lingqian-a09), var(--horosa-lingqian-a02));
+}
+.horosa-lingqian-result-main {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 12px;
+}
+.horosa-lingqian-result-ordinal { font-size: var(--horosa-fs-title); color: var(--horosa-huangji-accent); letter-spacing: 2px; }
+.horosa-lingqian-result-grade,
+.horosa-lingqian-result-stems {
+	font-size: var(--horosa-fs-small);
+	padding: 1px 8px;
+	border-radius: 10px;
+	border: 1px solid var(--horosa-huangji-line-strong);
+	color: var(--horosa-huangji-text);
+}
+.horosa-lingqian-result-story { font-size: var(--horosa-fs-small); color: var(--horosa-huangji-muted); letter-spacing: 1px; text-align: center; }
+.horosa-lingqian-verse {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 0 2px;
+	font-size: var(--horosa-fs-subtitle);
+	line-height: 1.7;
+	letter-spacing: 2px;
+	color: var(--horosa-huangji-text);
+}
+.horosa-lingqian-missing { color: var(--horosa-huangji-muted); font-size: var(--horosa-fs-small); }
+.horosa-lingqian-result-sub {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+}
+.horosa-lingqian-origin-tag { margin: 0; font-size: var(--horosa-fs-caption); }
+.horosa-lingqian-rounds { font-size: var(--horosa-fs-caption); color: var(--horosa-huangji-muted); text-align: center; }
+
+// 掷筊结果
+.horosa-lingqian-jiao { display: flex; gap: 6px; }
+.horosa-lingqian-jiao-pill {
+	font-size: var(--horosa-fs-caption);
+	padding: 1px 8px;
+	border-radius: 10px;
+	border: 1px solid var(--horosa-huangji-line-strong);
+	color: var(--horosa-huangji-text);
+	&.is-sheng { border-color: var(--horosa-lingqian-a75); background: var(--horosa-lingqian-a14); }
+	&.is-xiao,
+	&.is-yin { color: var(--horosa-huangji-muted); border-style: dashed; }
+}
+
+.horosa-lingqian-empty-hint {
+	font-size: var(--horosa-fs-small);
+	line-height: 1.8;
+	color: var(--horosa-huangji-muted);
+	text-align: center;
+	padding: 6px 12px;
+}
+
+// ── 左栏 ──
+.horosa-lingqian-actions { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.horosa-lingqian-actions-row { display: flex; gap: 6px; > * { flex: 1; } }
+.horosa-lingqian-cast-btn { letter-spacing: 4px; }
+.horosa-lingqian-seed-hint {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: var(--horosa-fs-caption);
+	color: var(--horosa-huangji-muted);
+	i { font-style: normal; }
+	code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+}
+.horosa-lingqian-vis-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+	gap: 4px 8px;
+}
+
+// ── 右栏 ──
+.horosa-lingqian-vcard .horosa-cnx-body p { margin: 0 0 6px; line-height: 1.85; }
+.horosa-lingqian-mark {
+	padding: 0 1px;
+	border-radius: 2px;
+	color: inherit;
+	background: var(--horosa-lingqian-a28);
+}
+.horosa-lingqian-fenlei { display: flex; flex-direction: column; gap: 6px; }
+.horosa-lingqian-fenlei-row {
+	display: flex;
+	gap: 10px;
+	padding: 6px 10px;
+	border-radius: 8px;
+	border: 1px solid var(--horosa-huangji-line);
+	font-size: var(--horosa-fs-small);
+	line-height: 1.7;
+	b { flex: 0 0 auto; color: var(--horosa-huangji-accent); font-weight: 500; }
+	span { min-width: 0; }
+	&.is-asked { border-color: var(--horosa-lingqian-a70); background: var(--horosa-lingqian-a10); }
+}
+.horosa-lingqian-source p,
+.horosa-lingqian-notes p { margin: 0 0 4px; font-size: var(--horosa-fs-small); color: var(--horosa-huangji-muted); }
+.horosa-lingqian-url { word-break: break-all; }
+}

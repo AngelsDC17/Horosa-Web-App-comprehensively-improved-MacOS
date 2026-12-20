@@ -207,6 +207,9 @@
         & > :is(.is-wide, .horosa-tarot-field-full, .horosa-india-variant-group-title) { flex-basis: 100%; }
         .ant-select { width: 100%; min-width: 0; }
     }
+    //    印占流派框:定位小注(「Overall natal · Personality · Career …」)英文比中文长出数倍,框里两行也放不下被截 ——
+    //    英文档框里只显流派名;小注仍在下拉列表里与悬停提示中
+    :root[data-horosa-script='en'] .horosa-workspace-shell .ant-select-selection-item .horosa-india-school-gloss { display: none; }
     //    独占一行仍放不下的长选项(带传本名的)折成两行,框高不变(36px 的框正好两行);两行仍放不下才省略号
     :root[data-horosa-script='en'] .horosa-workspace-shell .xq-side-section-body-inner .ant-select-single:not(.ant-select-sm) .ant-select-selector.ant-select-selector .ant-select-selection-item,
     :root[data-horosa-script='en'] .horosa-workspace-shell .xq-side-section-body-inner .horosa-field-grid .ant-select-single .ant-select-selector.ant-select-selector .ant-select-selection-item,
@@ -231,7 +234,9 @@
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-castpad-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-castpad-toss-yao { width: auto; white-space: nowrap; }
     //   「0 backs」四个按钮各自不折行;一行放不下时整组按钮折到爻名下一行(行本身可折,见 22b),每个按钮够宽
-    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-castpad-toss-btn { white-space: nowrap; padding: 0 6px; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-castpad-toss-btn { white-space: nowrap; padding: 0 6px; flex: 1 0 auto; }
+    //    整组按四钮一行的宽度起算(先整组落到爻名下一行);那一行仍放不下四钮(放大档左栏)才在组内折行,不再把「3 backs」挤出栏外
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-castpad-toss-btns { flex: 1 1 auto; flex-wrap: wrap; }
     //    字占 / 声占 / 方位:「Form Hexagram」比「成卦」宽,一行三格会把两个输入框挤没 —— 输入框各半行,按钮落到下一行
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-castpad-row { flex-wrap: wrap; }
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-castpad-row > * { flex: 1 1 40%; min-width: 0; }
@@ -726,13 +731,20 @@
     }
     // 荆诀三分:标签 / 余数按字宽,不再定宽截断
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-3d-control-grid .ant-select-selection-item { font-size: var(--horosa-fs-small); }
+    //   放大档栏窄时三格一行放不下:改成可折行的弹性行,「N Count」不收缩(此前中间格被压成 0 宽),余数放不下就落到下一行靠右
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jingjue-group-row {
-        grid-template-columns: minmax(58px, auto) minmax(0, 1fr) auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 10px;
     }
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jingjue-group-row :is(span, strong, em) {
         min-width: 0;
         white-space: normal;
     }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jingjue-group-row span { flex: 0 0 auto; min-width: 58px; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jingjue-group-row strong { flex: 1 0 auto; white-space: nowrap; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jingjue-group-row em { flex: 0 0 auto; margin-left: auto; }
     // 通摄法:五友方牌 / 世应圆牌里的英文词比汉字宽,改成按字宽的小牌
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tongshefa-relation-row {
         grid-template-columns: 72px minmax(0, 1fr);
@@ -754,6 +766,15 @@
         border-radius: 10px;
         white-space: nowrap;
     }
+    //   世应行的说明「Line 3 (Spirituality) · Chen Earth · Control」比汉字长:可收缩、按词折行;栏窄到圆牌旁放不下时整段落到圆牌下一行
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tongshefa-mark-row { flex-wrap: wrap; }
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-tongshefa-mark-row > :not(.horosa-tongshefa-round-mark) {
+        flex: 1 1 8em;
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+    // 六壬 / 三式合一「三传旺衰」三格:旺衰词(Prosperous / Supported)比单字宽,每格下限放到 96px,栏窄时两格一行(不再撑出卡片)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-lr-ws-grid { --lr-ws-min: 96px; }
 
     // ㊻ 太玄四位爻画(等宽方块串):英文左侧标签译名更长,放大档爻画列比中文窄一截被省略 —— 英文爻画字号下限收到 12px
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-taixuan-line-row strong {
@@ -798,6 +819,12 @@
     }
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jinkou-sixiang-pos em {
         white-space: nowrap;
+    }
+
+    // 东亚 · 五运六气的运名 / 气名 / 表头:中文整段不折(「厥阴风木」);英文译名(Shaoyang Minister Fire)长出几倍,
+    //    整段不折会把表撑出右栏 —— 英文可折(交运 / 交气日期仍整段不断)
+    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-dongya-wuyun .horosa-wuyun-name {
+        white-space: normal;
     }
 
     // 灵棋爻位行:「Minister / Center」比「臣 / 中」宽,去掉中文的字距,行名不伸到棋子上
@@ -1012,11 +1039,10 @@
     :root[data-horosa-script='en'] .xuanshi-facet-row { --xuanshi-facet-cols: 96px minmax(0, 1fr); }
     :root[data-horosa-script='en'] .xuanshi-facet-key { letter-spacing: 0; }
 
-    // 走页量出仍被截的几处:地名换行;3D 盘的三个下拉改两列;荆诀余数列放宽
+    // 走页量出仍被截的几处:地名换行;3D 盘的三个下拉改两列
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-place-field:not(.horosa-place-field-compact) strong { white-space: normal; overflow-wrap: anywhere; @supports not (overflow-wrap: anywhere) { overflow-wrap: break-word; word-wrap: break-word; } }
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-3d-control-grid { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
     :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-3d-control-grid .ant-select-selection-item { font-size: var(--horosa-fs-small); }
-    :root[data-horosa-script='en'] .horosa-workspace-shell .horosa-jingjue-group-row { grid-template-columns: 64px minmax(0, 1fr) 76px; }
     // ⑳ 英文版面细查(逐页截图核对):
     //    a. 按钮 / 页签 / 勾选框 / 分段本来就会折行的,折成两行时均分(「Random / Line 1」不再剩一个数字孤行);
     //       长词实在放不下时按英文音节加连字符断(Correspon-dences),不在任意字母处硬断。旧内核不认这两条时照旧

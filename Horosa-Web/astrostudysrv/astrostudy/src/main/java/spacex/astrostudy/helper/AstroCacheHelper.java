@@ -392,8 +392,9 @@ public class AstroCacheHelper {
 		// " w7" 代次后缀:农历值依赖节气窗算法,代次升级后旧持久缓存整体失效(w5:交节时刻改为精确黄经;w6:置闰按日期定冬至所在月;
 		// w7:加「当日 0 点当令节气」字段 jieqiAtDayStart —— 旧缓存没有这个字段,不失效就一直回落只认节的旧兜底;
 		// w8:农历年号从正月起换 —— 公元前 3200 年以前立春前的腊月此前标成下一年;
-		// w9:「当日交气」「合朔时刻」按年月日数值认日 —— 公元前与公元 1000 年以前此前一律查不到)
-		String key = String.format("%s %s w9", date, zone);
+		// w9:「当日交气」「合朔时刻」按年月日数值认日 —— 公元前与公元 1000 年以前此前一律查不到;
+		// w10:公元 1–9999 年农历月首照官方历书,与前端农历库同一份月表)
+		String key = String.format("%s %s w10", date, zone);
 		nongli.put("key", key);
 		nongliCache.setMap(key, nongli);
 	}
@@ -402,7 +403,7 @@ public class AstroCacheHelper {
 		if(nongliCache == null) {
 			return null;
 		}
-		String key = String.format("%s %s w9", date, zone);
+		String key = String.format("%s %s w10", date, zone);
 		FilterCond idCond = new FilterCond("key", CondOperator.Eq, key);
 		List<Map<String, Object>> list = nongliCache.findValues(idCond);
 		return list.isEmpty() ? null : list.get(0);		

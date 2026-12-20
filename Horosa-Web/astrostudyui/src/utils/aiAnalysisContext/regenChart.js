@@ -569,6 +569,13 @@ export async function regenerateChartTechniqueSnapshot(record, key, opts){
 			const zfRemote = await fetchZhufangRemote(zfParams, zfSettings);
 			return zhufangSnapshotLines(localZhufangModel(zfParams, zfSettings), zfRemote, zfSettings).join('\n');
 		}
+		case 'xingming': {
+			// 姓名学(其他/命):纯前端按命盘的姓名 / 性别 + 记录里逐字选的繁体 / 手填笔画 / 比名候选重算(与姓名页同一份快照正文)
+			// 两个口径字段记录缺键时已由入口 fillPageBoundDefaults 按姓名页保存值补上;笔画表随动态加载,不进挂载主链
+			const xm = await import('../../components/xingming/xingmingSnapshot');
+			const xmSettings = { surnameMode: record.xingmingSurnameMode === 'single' ? 'single' : 'auto', detail: record.xingmingDetail === 'full' ? 'full' : 'brief' };
+			return xm.buildXingmingSnapshotText(xm.xingmingInputFromRecord(record, xmSettings), xmSettings);
+		}
 		case 'yizhangjing':
 			// 一掌经（其他/命）：纯前端；挂载齿轮可调十项流派开关 → record.* → opts（未改回秘传默认）。
 			return await buildYizhangjingSnapshotForRecord(record, {

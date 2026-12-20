@@ -32,6 +32,8 @@ const REGISTRY = {
 	'components/xuanshi/xuanshiTheme.less|@media (max-width: 860px)': 1,
 	'components/xuanshi/xuanshiTheme.less|@media (max-width: 900px)': 8,
 	'css/styles.less|@media (max-width: 1180px)': 1,
+	// 导出的交互盘面网页:在用户自己的浏览器里单独打开(不在本 App 的壳缩放里),按物理窗宽收窄页边距正合适
+	'utils/chartHtmlExport.js|@media (max-width:640px)': 1,
 	'layouts/app/06-guolao-modules.less|@media (max-width: 760px)': 2,
 	'layouts/app/07-qizheng-ziwei.less|@media (max-width: 1360px)': 1,
 	'layouts/app/08c-dunjia-taiyi.less|@media (max-width: 1480px)': 1,

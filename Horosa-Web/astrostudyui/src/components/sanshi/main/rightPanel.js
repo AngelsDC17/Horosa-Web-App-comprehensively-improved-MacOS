@@ -94,7 +94,8 @@ export const rightPanelMethods = {
 							<span style={{ fontWeight: 600 }}>三传旺衰</span>
 							<Tag color='gold'>以月令</Tag>
 						</div>
-						<div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
+						{/* 三传旺衰格:每格有宽度下限,栏窄放不下三格时两格一行(英文旺衰词比单字宽,下限另放宽,见 21b-english) */}
+						<div className="horosa-lr-ws-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(var(--lr-ws-min, 64px), 1fr))', gap: 6 }}>
 							{wsList.map((w)=>(
 								<div key={w.pos} style={cellBase}>
 									<span style={{ fontSize: 11, color: 'var(--horosa-muted, #8c8c8c)' }}>{w.pos}·{w.zhi}{w.wx}</span>

@@ -106,7 +106,7 @@ export const HELP_BOOK = {
 								{kv('数量', '两组共 24 制（Vedic 常用 6 / 其他象限·等分制 18）')}
 								{kv('默认', '整宫制 Whole Sign（整座为一宫，吠陀传统主流）')}
 								{kv('Vedic 常用（6）', '整宫制 Whole Sign（默认）/ 等宫·命起宫 Equal / Vehlow 等宫·命居宫中 / Sripati（Bhāva Chalit）/ Porphyry 波菲 / KP / Placidus')}
-								{kv('其他象限·等分（18）', 'Koch / Campanus / Regiomontanus / Alcabitus / Morinus / Meridian / Axial / Polich-Page / Topocentric / Equal MC / Azimuthal / Horizon / Carter Poli-Equatorial / Sunshine / Sunshine Alt / Krusinski / Pullen SD / Pullen SR / APC Houses / Savard-A / Equal 2(其中 Meridian 和 Axial、Polich-Page 和 Topocentric、Azimuthal 和 Horizon 分别是同一制的两个叫法,只算一项)')}
+								{kv('其他象限·等分（18）', 'Koch / Campanus / Regiomontanus / Alcabitius / Morinus / Meridian / Axial / Polich-Page / Topocentric / Equal MC / Azimuthal / Horizon / Carter Poli-Equatorial / Sunshine / Sunshine Alt / Krusinski / Pullen SD / Pullen SR / APC Houses / Savard-A / Equal 2(其中 Meridian 和 Axial、Polich-Page 和 Topocentric、Azimuthal 和 Horizon 分别是同一制的两个叫法,只算一项)')}
 								{kv('整宫制', '宫界就是星座界，一座算一宫，行星落在哪座就在哪宫。吠陀首选这一种')}
 								{kv('Sripati/Bhāva Chalit', '按度均分的不等宫：宫头 cusp 落在座中而非座界，居星可能因 cusp 重归到相邻宫')}
 								{kv('KP·Placidus', '真象限分宫：按上升、天顶来分割时间弧。KP 派非用它不可，宫头次主星（CSL）就是照这个真 cusp 算出来的')}</div>

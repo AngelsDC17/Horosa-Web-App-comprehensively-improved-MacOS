@@ -30,6 +30,40 @@ export const settingsStateMethods = {
 		sync();
 	},
 
+	/** 表头真高观测:列名折成两行(英文「Significator」「Date (UTC)」、窄列)时表头比固定预留高,
+	 *  表体照旧按固定值算高会把分页整行挤出可视区。观测外包盒(表格重建时换表头)+ 当前表头本身(切语言只换字、盒不变)。 */
+	bindTableWrapRef(el){
+		this.tableWrapRef = el;
+		if(this._tableHeadRO){
+			try{ this._tableHeadRO.disconnect(); }catch(e){ /* noop */ }
+			this._tableHeadRO = null;
+		}
+		this._observedTableHead = null;
+		if(!el || typeof ResizeObserver === 'undefined'){
+			return;
+		}
+		const sync = ()=>{
+			const wrap = this.tableWrapRef;
+			if(!wrap || !this._tableHeadRO){ return; }
+			const head = wrap.querySelector('.ant-table-header');
+			if(head && head !== this._observedTableHead){
+				// 表格重建换了表头:先撤掉旧表头(已脱离文档,留着会连带旧表数据一直不释放)
+				if(this._observedTableHead){ try{ this._tableHeadRO.unobserve(this._observedTableHead); }catch(e){ /* noop */ } }
+				try{ this._tableHeadRO.observe(head); }catch(e){ /* noop */ }
+				this._observedTableHead = head;
+			}
+			// 布局域读数(offsetHeight),同工具栏
+			const h = head ? Math.round(head.offsetHeight || 0) : 0;
+			if(h > 0 && Math.abs(h - (this.state.tableHeaderH || 0)) > 1){
+				this.setState({ tableHeaderH: h });
+			}
+		};
+		this._tableHeadRO = createDeferredResizeObserver(sync);
+		if(!this._tableHeadRO){ return; }
+		this._tableHeadRO.observe(el);
+		sync();
+	},
+
 	handlePdMethodChange(value){
 		this.setState({
 			pdMethodValue: value,
